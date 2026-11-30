@@ -29,10 +29,14 @@ def images(out):
         ImageDraw.Draw(top).text((x + 110, 410), title, fill='#26382b')
     top.save(out / 'home-drawer-qr.png')
     frames = []
+    above_drawer = (0, 0, 360, 104)
+    home_background = Image.open(out / 'drawer-open-00.png').crop(above_drawer)
     for prefix in ['drawer-open', 'drawer-snap']:
         for index in range(12):
+            screen = Image.open(out / f'{prefix}-{index:02d}.png')
+            assert not ImageChops.difference(home_background, screen.crop(above_drawer)).getbbox(), 'Drawer changed pixels above its travel'
             frame = Image.new('RGB', (400, 410), '#eceee8')
-            frame.paste(Image.open(out / f'{prefix}-{index:02d}.png'), (20, 15), mask)
+            frame.paste(screen, (20, 15), mask)
             ImageDraw.Draw(frame).text((118, 386), 'SUGARAT / SWIPE UP', fill='#26382b')
             frames.append(frame)
     frames.extend([frames[-1].copy() for _ in range(18)])
@@ -57,6 +61,7 @@ def main():
         core = subprocess.run([str(out / 'build/card-core'), directory], capture_output=True, text=True, check=True)
     http = subprocess.run([str(out / 'build/card-http')], capture_output=True, text=True, check=True)
     language = subprocess.run([str(out / 'build/card-language')], capture_output=True, text=True, check=True)
+    storage = subprocess.run([str(out / 'build/card-storage')], capture_output=True, text=True, check=True)
     ui = subprocess.run([str(out / 'build/card-ui'), str(out)], capture_output=True, text=True, check=True)
     expected = ROOT / 'tests/expected/ui-text.txt'
     if args.record:
@@ -64,7 +69,7 @@ def main():
     elif expected.read_bytes() != (out / 'ui-text.txt').read_bytes():
         raise SystemExit(f'UI text differs: review {out / "ui-text.txt"}')
     images(out)
-    result = core.stdout + http.stdout + language.stdout + ui.stdout + 'PASS: owner-local visible-text snapshot\n'
+    result = core.stdout + http.stdout + language.stdout + storage.stdout + ui.stdout + 'PASS: owner-local visible-text snapshot\n'
     (out / 'validation.txt').write_text(result)
     print(result)
     print(out)

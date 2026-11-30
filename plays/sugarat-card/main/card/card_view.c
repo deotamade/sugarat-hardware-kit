@@ -1,10 +1,11 @@
 /* Copyright (c) 2026 Deotaland. SPDX-License-Identifier: Apache-2.0 */
 #include "card_view.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
 #define T(zh,en) (v->language==CARD_EN?(en):(zh))
-enum {BG=0xf7f2e7,INK=0x26382b,MUTED=0x5e685c,SURFACE=0xe2e7da,ACCENT=0xd4ef79};
+enum {BG=0x121110,INK=0xf3f0e8,MUTED=0xaaa49b,SURFACE=0x2b2925,ACCENT=0xc54b2c};
 static lv_obj_t *box(lv_obj_t *parent,int x,int y,int w,int h,uint32_t color,int radius)
 {
     lv_obj_t *o=lv_obj_create(parent);lv_obj_remove_style_all(o);lv_obj_set_pos(o,x,y);lv_obj_set_size(o,w,h);
@@ -133,9 +134,31 @@ static void profile_content(card_view_t *v,const card_profile_t *p)
 }
 static void home(card_view_t *v)
 {
-    label(v->content,"Sugarat",128,56,104,SW_FONT_CAPTION,MUTED,LV_TEXT_ALIGN_CENTER);
-    profile_content(v,&v->state->profile);
-    if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),272);
+    const card_profile_t *p=&v->state->profile;
+    char initials[9]="S",meta[sizeof(p->role)+sizeof(p->company)+8];
+    if(p->name[0]) {
+        uint32_t end=0;_lv_txt_encoded_next(p->name,&end);
+        memcpy(initials,p->name,end);initials[end]=0;
+        const char *last=strrchr(p->name,' ');
+        if(last&&last[1]) {
+            uint32_t size=0;_lv_txt_encoded_next(last+1,&size);
+            memcpy(initials+end,last+1,size);initials[end+size]=0;
+        }
+        for(unsigned i=0;initials[i];++i)if((unsigned char)initials[i]<128)initials[i]=(char)toupper((unsigned char)initials[i]);
+    }
+    lv_obj_t *avatar=box(v->content,150,54,60,44,ACCENT,18);
+    label(avatar,initials,4,12,52,SW_FONT_BODY,INK,LV_TEXT_ALIGN_CENTER);
+    marquee_label(v->content,p->name[0]?p->name:T("先编辑名片","Edit your card"),112,SW_FONT_TITLE,INK);
+    if(p->role[0]&&p->company[0])snprintf(meta,sizeof(meta),"%s · %s",p->role,p->company);
+    else snprintf(meta,sizeof(meta),"%s",p->role[0]?p->role:p->company[0]?p->company:"Sugarat");
+    marquee_label(v->content,meta,154,SW_FONT_BODY,MUTED);
+    box(v->content,88,190,184,1,SURFACE,0);
+    marquee_label(v->content,p->contact[0]?p->contact:T("尚未添加联系方式","No contact added"),208,SW_FONT_BODY,INK);
+    lv_obj_t *share=button(v,v->content,T("我的名片码","My card QR"),80,248,200,44,CARD_ACT_QR);
+    lv_obj_add_flag(share,LV_OBJ_FLAG_EVENT_BUBBLE);
+    lv_obj_set_style_bg_color(share,lv_color_hex(ACCENT),0);
+    lv_obj_set_style_bg_color(share,lv_color_hex(0xe17b57),LV_STATE_PRESSED);
+    if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),296);
     box(v->content,160,320,40,4,MUTED,2);
 }
 static void make_qr(card_view_t *v,const char *data,size_t size,int x,int y,int width)
@@ -236,7 +259,8 @@ void card_view_create(card_view_t *v,const card_state_t *state,const card_exchan
     v->screen=sw_screen();lv_obj_set_style_bg_color(v->screen,lv_color_hex(BG),0);
     lv_obj_add_flag(v->screen,LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_PRESS_LOCK);lv_obj_add_event_cb(v->screen,gesture,LV_EVENT_ALL,v);
     v->content=box(v->screen,0,0,360,360,BG,0);
-    v->shade=box(v->screen,0,0,360,360,INK,0);lv_obj_set_style_bg_opa(v->shade,LV_OPA_40,0);
+    lv_obj_add_flag(v->content,LV_OBJ_FLAG_EVENT_BUBBLE);
+    v->shade=box(v->screen,0,0,360,360,INK,0);lv_obj_set_style_bg_opa(v->shade,LV_OPA_TRANSP,0);
     lv_obj_add_flag(v->shade,LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_EVENT_BUBBLE);sdgoods_tap_bind(v->shade,&v->shade_tap,outside,v);
     v->drawer=box(v->screen,0,360,360,256,BG,40);lv_obj_add_flag(v->drawer,LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_EVENT_BUBBLE|LV_OBJ_FLAG_PRESS_LOCK);
     box(v->drawer,160,16,40,4,MUTED,2);

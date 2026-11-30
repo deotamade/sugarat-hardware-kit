@@ -35,6 +35,10 @@ static void data_tests(void)
     assert(card_profile_parse(invalid,strlen(invalid),&parsed)==CARD_INVALID);
     p.kind=CARD_WECHAT;strcpy(p.contact,"xiaolin_01");strcpy(p.company,"A;B,C\\D");
     assert(card_profile_vcard(&p,vcard,sizeof(vcard))&&strstr(vcard,"ORG:A\\;B\\,C\\\\D\r\n")&&strstr(vcard,"NOTE:WeChat xiaolin_01"));
+    assert(strstr(vcard,"N:;小林;;;\r\n"));
+    strcpy(p.name,"Will; Ling, Jr\\");
+    assert(card_profile_vcard(&p,vcard,sizeof(vcard))&&strstr(vcard,"N:;Will\\; Ling\\, Jr\\\\;;;\r\n"));
+    assert(!card_profile_vcard(&p,vcard,24));
     p.name[0]=(char)0xc0;p.name[1]=(char)0x80;p.name[2]=0;assert(!card_profile_valid(&p,true));
     p=sample("小林");strcpy(p.name,"bad\nname");assert(!card_profile_valid(&p,true));
     disk_t *disk=calloc(1,sizeof(*disk));card_state_t *state=calloc(1,sizeof(*state)),*copy=calloc(1,sizeof(*copy));assert(disk&&state&&copy);
@@ -87,14 +91,19 @@ static void exchange_test(bool loss,bool tamper,bool reverse,bool reject)
     endpoint_t *a=calloc(1,sizeof(*a)),*b=calloc(1,sizeof(*b));bus_t *bus=calloc(1,sizeof(*bus));assert(a&&b&&bus);
     bus->endpoints[0]=a;bus->endpoints[1]=b;bus->lossy=loss;bus->tamper=tamper;bus->reverse=reverse;
     a->index=0;b->index=1;a->bus=b->bus=bus;b->reject=reject;a->state.id[0]=1;b->state.id[0]=2;
-    a->state.profile=sample("小林");b->state.profile=sample("阿宁");
+    a->state.profile=sample("小林");b->state.profile=sample("龘宁");
     assert(card_exchange_open(&a->exchange,&a->state,send_frame,save_received,a,0));
     assert(card_exchange_open(&b->exchange,&b->state,send_frame,save_received,b,0));run(bus,0,2500);
     assert(a->exchange.count==1&&b->exchange.count==1);
     assert(card_exchange_select(&a->exchange,0,2500)&&card_exchange_select(&b->exchange,0,2500));assert(a->exchange.code==b->exchange.code);
     card_exchange_confirm(&a->exchange);run(bus,2500,3000);assert(!a->saves&&!b->saves&&!bus->chunks);
     card_exchange_confirm(&b->exchange);run(bus,5500,20000);
-    if(!reject){assert(a->exchange.phase==CARD_EX_DONE&&b->exchange.phase==CARD_EX_DONE);assert(a->saves==1&&b->saves==1&&a->state.count==1&&b->state.count==1);}
+    if(!reject){
+        assert(a->exchange.phase==CARD_EX_DONE&&b->exchange.phase==CARD_EX_DONE);
+        assert(a->saves==1&&b->saves==1&&a->state.count==1&&b->state.count==1);
+        assert(strcmp(a->state.contacts[0].profile.name,b->state.profile.name)==0);
+        assert(strcmp(b->state.contacts[0].profile.name,a->state.profile.name)==0);
+    }
     else {assert(b->exchange.phase==CARD_EX_ERROR);assert(a->exchange.phase!=CARD_EX_DONE&&!b->state.count);run(bus,25500,45000);assert(a->exchange.phase==CARD_EX_ERROR);}
     card_exchange_close(&a->exchange);card_exchange_close(&b->exchange);assert(a->exchange.phase==CARD_EX_OFF);
     free(bus);free(a);free(b);
@@ -103,8 +112,8 @@ static void file_tests(const char *directory)
 {
     card_store_t store;card_state_t state={0},loaded={0};uint8_t id[16]={7};
     assert(card_store_files_open(&store,directory));assert(card_store_load(&store,&state,id)==CARD_OK);
-    state.profile=sample("小林");assert(card_store_save(&store,&state)==CARD_OK);strcpy(state.profile.name,"阿宁");assert(card_store_save(&store,&state)==CARD_OK);
-    card_store_close(&store);assert(card_store_files_open(&store,directory));assert(card_store_load(&store,&loaded,id)==CARD_OK&&!strcmp(loaded.profile.name,"阿宁"));card_store_close(&store);
+    state.profile=sample("小林");assert(card_store_save(&store,&state)==CARD_OK);strcpy(state.profile.name,"龘宁");assert(card_store_save(&store,&state)==CARD_OK);
+    card_store_close(&store);assert(card_store_files_open(&store,directory));assert(card_store_load(&store,&loaded,id)==CARD_OK&&!strcmp(loaded.profile.name,"龘宁"));card_store_close(&store);
     char path[2048];snprintf(path,sizeof(path),"%s/card-a.dat",directory);FILE *f=fopen(path,"r+b");assert(f);fputc('!',f);fclose(f);
     assert(card_store_files_open(&store,directory));assert(card_store_load(&store,&loaded,id)==CARD_IO&&!store.writable);
     assert(card_store_save(&store,&state)==CARD_READONLY);card_store_close(&store);

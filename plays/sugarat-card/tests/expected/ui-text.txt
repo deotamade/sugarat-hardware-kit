@@ -1,15 +1,15 @@
 [home]
-Sugarat
+小
 小林
 硬件开发者 · Deotaland
-邮箱 · lin@example.org
-主页 · example.org/lin
+lin@example.org
+我的名片码
 [drawer]
-Sugarat
+小
 小林
 硬件开发者 · Deotaland
-邮箱 · lin@example.org
-主页 · example.org/lin
+lin@example.org
+我的名片码
 名片码
 
 交换
@@ -19,11 +19,11 @@ Sugarat
 名片夹
 English
 [drawer-en]
-Sugarat
+小
 小林
 硬件开发者 · Deotaland
-Email · lin@example.org
-Web · example.org/lin
+lin@example.org
+My card QR
 QR code
 
 Exchange
@@ -105,11 +105,11 @@ Wi-Fi: Sugarat-DEMO
 编辑热点已到期，请重新打开
 从左侧向右滑返回
 [zh-page-0]
-Sugarat
+小
 小林
 硬件开发者 · Deotaland
-邮箱 · lin@example.org
-主页 · example.org/lin
+lin@example.org
+我的名片码
 编辑热点已到期，请重新打开
 [zh-page-1]
 我的名片码
@@ -145,11 +145,11 @@ Wi-Fi: Sugarat-DEMO
 编辑热点已到期，请重新打开
 从左侧向右滑返回
 [en-page-0]
-Sugarat
+小
 小林
 硬件开发者 · Deotaland
-Email · lin@example.org
-Web · example.org/lin
+lin@example.org
+My card QR
 Hotspot expired. Open Edit again.
 [en-page-1]
 My card QR
@@ -185,23 +185,23 @@ Unable to continue
 Hotspot expired. Open Edit again.
 Swipe right from the left edge
 [long-fields-start]
-Sugarat
+喜
 喜欢开源硬件与电子设计的开发者
 嵌入式系统与智能硬件开发工程师 · Deotaland Hardware Research Lab
-邮箱 · a-long-public-contact-address@example.org
-主页 · example.org/hardware/projects/social-card-profile
+a-long-public-contact-address@example.org
+我的名片码
 [community-cover-en]
-Sugarat
+A
 Alex
 Maker · Deotaland
-Email · alex@example.org
-Web · example.org/alex
+alex@example.org
+My card QR
 [community-drawer-en]
-Sugarat
+A
 Alex
 Maker · Deotaland
-Email · alex@example.org
-Web · example.org/alex
+alex@example.org
+My card QR
 QR code
 
 Exchange
@@ -210,3 +210,12 @@ Edit
 
 Contacts
 中文
+[home-will-en]
+WL
+Will Ling
+CTO · Sugarat
+will@sugarat.ai
+My card QR
+[qr-will-en]
+My card QR
+Scan to save contact

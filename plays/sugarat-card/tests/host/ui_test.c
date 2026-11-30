@@ -55,6 +55,30 @@ static void shot(const char *name,bool record_text)
     FILE *saved=snapshot_text;if(!record_text)snapshot_text=NULL;else fprintf(snapshot_text,"[%s]\n",name);visible_text(view->screen);snapshot_text=saved;
 }
 static void reset_home(void){card_view_pause(view,false);view->page=CARD_PAGE_HOME;view->notice=(card_message_t){0};card_view_refresh(view);pump(60);}
+static void font_coverage(void)
+{
+    const lv_font_t *fonts[] = {sw_font(SW_FONT_BODY), sw_font(SW_FONT_TITLE)};
+    lv_font_glyph_dsc_t glyph;
+    for (unsigned i = 0; i < sizeof(fonts) / sizeof(fonts[0]); ++i) {
+        const lv_font_t *font = fonts[i];
+        assert(lv_font_get_glyph_dsc(font, &glyph, 0x4e2d, 0) && glyph.resolved_font == font && glyph.bpp == 2);
+        assert(lv_font_get_glyph_dsc(font, &glyph, 0x9f98, 0) && glyph.resolved_font != font && glyph.bpp == 1);
+        for (uint32_t cp = 0x4e00; cp < 0xa000; ++cp) {
+            assert(lv_font_get_glyph_dsc(font, &glyph, cp, 0) && glyph.adv_w && glyph.box_w && glyph.box_h);
+            const uint8_t *bitmap = lv_font_get_glyph_bitmap(glyph.resolved_font, cp);
+            assert(bitmap);
+            if (glyph.resolved_font == font) continue;
+            assert(glyph.bpp == 1);
+            size_t bytes = ((size_t)glyph.box_w * glyph.box_h + 7) / 8;
+            bool visible = false;
+            for (size_t j = 0; j < bytes; ++j) visible |= bitmap[j] != 0;
+            assert(visible);
+        }
+        assert(!lv_font_get_glyph_dsc(font, &glyph, 0x1f600, 0));
+    }
+    puts("PASS: 20,992 CJK glyphs resolve in body and title fonts, common glyphs retain antialiasing");
+}
+
 static void drawer_tests(void)
 {
     reset_home();unsigned count=action_count();tap(180,327);assert(!view->visible&&action_count()==count);
@@ -83,6 +107,7 @@ static void drawer_tests(void)
 int main(int argc,char **argv)
 {
     assert(argc==2);directory=argv[1];lv_init();sw_init();
+    font_coverage();
     static lv_color_t pixels[360*12];static lv_disp_draw_buf_t draw;lv_disp_draw_buf_init(&draw,pixels,NULL,360*12);
     lv_disp_drv_t driver;lv_disp_drv_init(&driver);driver.hor_res=driver.ver_res=360;driver.draw_buf=&draw;driver.flush_cb=flush;lv_disp_t *display=lv_disp_drv_register(&driver);assert(display);
     lv_indev_drv_t input;lv_indev_drv_init(&input);input.type=LV_INDEV_TYPE_POINTER;input.read_cb=read_pointer;lv_indev_t *device=lv_indev_drv_register(&input);assert(device);
@@ -90,8 +115,17 @@ int main(int argc,char **argv)
     card_exchange_t exchange={0};card_view_t instance;view=&instance;card_view_create(view,&state,&exchange,action,view);assert(view->language==CARD_EN);view->language=CARD_ZH;card_view_refresh(view);
     lv_scr_load(view->screen);sdgoods_swipe_back_bind(view->screen,back);pump(60);
     char path[2048];snprintf(path,sizeof(path),"%s/ui-text.txt",directory);snapshot_text=fopen(path,"w");assert(snapshot_text);
-    assert(card_view_profile_supported(&state.profile));card_profile_t cjk=state.profile;strcpy(cjk.name,"璃");strcpy(cjk.company,"璃");assert(card_view_profile_supported(&cjk));card_profile_t emoji=state.profile;strcpy(emoji.name,"🙂");assert(!card_view_profile_supported(&emoji));
+    assert(card_view_profile_supported(&state.profile));
+    card_profile_t cjk = {.name = "龘", .company = "龖"};
+    assert(card_view_profile_supported(&cjk));
+    card_profile_t emoji = {.name = "🙂"};
+    assert(!card_view_profile_supported(&emoji));
     shot("home",true);drawer_tests();
+    card_profile_t common_profile = state.profile;
+    state.profile = cjk;
+    reset_home();
+    shot("rare-cjk-home", false);
+    state.profile = common_profile;
     reset_home();card_view_drawer(view,true);pump(240);unsigned language=actions[CARD_ACT_LANGUAGE];tap(180,308);assert(actions[CARD_ACT_LANGUAGE]==language+1&&view->language==CARD_EN&&view->open);shot("drawer-en",true);tap(180,308);assert(view->language==CARD_ZH&&view->open);reset_home();view->page=CARD_PAGE_QR;card_view_refresh(view);shot("qr",true);
     view->page=CARD_PAGE_NEARBY;card_view_refresh(view);shot("nearby-empty",true);
     exchange.count=1;strcpy(exchange.peers[0].name,"阿宁");card_view_refresh(view);shot("nearby",true);
@@ -111,7 +145,7 @@ int main(int argc,char **argv)
     move(240,180,140,180);assert(view->selected==1);unsigned at_end=action_count();move(240,180,140,180);assert(view->selected==1&&action_count()==at_end);
     move(140,180,240,180);assert(view->selected==0);move(12,180,115,180);assert(view->page==CARD_PAGE_HOME);state.count=1;
     view->page=CARD_PAGE_NOTICE;view->notice=(card_message_t){"编辑热点已到期，请重新打开","Hotspot expired. Open Edit again."};card_view_refresh(view);shot("notice",true);
-    
+
     for(unsigned lang=0;lang<2;++lang){
         view->language=(card_language_t)lang;
         for(unsigned page=CARD_PAGE_HOME;page<=CARD_PAGE_NOTICE;++page){
@@ -130,7 +164,11 @@ int main(int argc,char **argv)
     state.profile=(card_profile_t){.name="Alex",.company="Deotaland",.role="Maker",.contact="alex@example.org",.link="https://example.org/alex"};
     view->language=CARD_EN;reset_home();shot("community-cover-en",true);
     card_view_drawer(view,true);pump(240);shot("community-drawer-en",true);
-    card_view_pause(view,false);state.profile=original;
+    card_view_pause(view,false);
+    state.profile=(card_profile_t){.name="Will Ling",.company="Sugarat",.role="CTO",.contact="will@sugarat.ai",.link="https://www.linkedin.com/in/will-ling/"};
+    reset_home();shot("home-will-en",true);unsigned qr_actions=actions[CARD_ACT_QR];
+    tap(180,270);assert(view->page==CARD_PAGE_QR&&actions[CARD_ACT_QR]==qr_actions+1);shot("qr-will-en",true);
+    state.profile=original;
     fclose(snapshot_text);snapshot_text=NULL;lv_mem_monitor_t memory;lv_mem_monitor(&memory);printf("LVGL used bytes: %u\n",(unsigned)(memory.total_size-memory.free_size));
     lv_scr_load(blank);card_view_dispose(view);pump(240);_lv_font_clean_up_fmt_txt();lv_mem_buf_free_all();lv_mem_monitor(&memory);unsigned baseline=memory.total_size-memory.free_size;
     for(unsigned i=0;i<12;++i){card_view_create(view,&state,&exchange,action,view);lv_scr_load(view->screen);card_view_drawer(view,true);pump(40);lv_scr_load(blank);card_view_dispose(view);pump(240);_lv_font_clean_up_fmt_txt();lv_mem_buf_free_all();lv_mem_monitor(&memory);assert(memory.total_size-memory.free_size==baseline);}

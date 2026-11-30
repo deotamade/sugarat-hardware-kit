@@ -5,5 +5,6 @@ idf_component_register(
     INCLUDE_DIRS "." "apps" "card"
     REQUIRES sdgoods_board sdgoods_launcher sugarat_watch lvgl driver esp_timer heap log
         sugarat_portal_dns nvs_flash esp_wifi esp_event esp_netif esp_http_server json mbedtls
+    PRIV_REQUIRES esp_app_format
 )
 target_link_options(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=sdgoods_launcher_return_to_launcher")

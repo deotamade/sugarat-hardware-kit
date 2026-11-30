@@ -1,7 +1,7 @@
 {
   "id": "sugarat-card",
   "name": "Sugarat Social Card",
-  "version": "0.1.2",
+  "version": "0.1.6",
   "stage": 1,
   "target": "esp32s3",
   "productId": "sugarat-esp32s3-round",
@@ -43,15 +43,14 @@
     "playId": 33,
     "productKey": "sugarat_card",
     "title": "Sugarat Social Card",
-    "publishedVersion": "0.1.2",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-card",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-card.tar.gz"
+    "publishedVersion": "0.1.6",
+    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.12/plays/sugarat-card",
+    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.12/sugarat-card.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",
     "lvgl": "shared/components/lvgl",
     "sdgoods_board": "shared/components/sdgoods_board",
-    "sdgoods_launcher": "shared/components/sdgoods_launcher",
     "sugarat_pixel": "assets/components/sugarat-pixel-characters/components/sugarat_pixel",
     "sugarat_portal_dns": "shared/components/sugarat_portal_dns"
   }

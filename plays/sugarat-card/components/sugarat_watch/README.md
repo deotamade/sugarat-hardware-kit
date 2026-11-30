@@ -1,12 +1,12 @@
-# Sugarat Watch UI components
+# SDGOODS Watch UI components
 
 English | [中文](README.zh.md)
 
-`sugarat_watch` is a watchOS-style LVGL 8.3.11 component library for the 360x360 round Sugarat badge: black background, rounded cards, capsule buttons, anti-aliased Chinese text and 71 icons. Build every application screen from it instead of styling raw LVGL widgets, drawing icons or adding fonts. Install `sugarat-ui-watch` with `target=esp-idf` under the firmware project root, which also installs `sugarat-pixel-characters`, and add `sugarat_watch` to `main/REQUIRES`. `include/sugarat_watch.h` documents every function; `examples/sw_gallery.c` shows each component in a complete screen.
+`sugarat_watch` is a watchOS-style LVGL 8.3.11 component library for the 360x360 round SDGOODS badge: black background, rounded cards, capsule buttons, anti-aliased Chinese text and 71 icons. Build every application screen from it instead of styling raw LVGL widgets, drawing icons or adding fonts. Install `sdgoods-ui-watch` with `target=esp-idf` under the firmware project root, which also installs `sdgoods-pixel-characters`, and add `sugarat_watch` to `main/REQUIRES`. `include/sugarat_watch.h` documents every function; `examples/sw_gallery.c` shows each component in a complete screen.
 
 ## Choosing a style
 
-`sugarat-ui-game` (`sugarat_game`, prefix `sg_`) has the same functions, enums, icon names and argument order with a retro pixel-game look and extra RPG components. Pick one style per application. A screen written for one switches style by renaming `sw_`/`SW_` to `sg_`/`SG_`, `sugarat_watch.h` to `sugarat_game.h` and the `REQUIRES` entry; only `sw_activity_rings` has no Game counterpart.
+`sdgoods-ui-game` (`sugarat_game`, prefix `sg_`) has the same functions, enums, icon names and argument order with a retro pixel-game look and extra RPG components. Pick one style per application. A screen written for one switches style by renaming `sw_`/`SW_` to `sg_`/`SG_`, `sugarat_watch.h` to `sugarat_game.h` and the `REQUIRES` entry; only `sw_activity_rings` has no Game counterpart.
 
 ## Building a screen
 
@@ -54,14 +54,14 @@ Icons are `SW_ICON_*` in `include/sw_icons.h` at 16, 20, 28 and 40 px (`SW_SIZE_
 
 ## Text and fonts
 
-Text fonts are 4-bit anti-aliased Source Han Sans subsets at 14, 16, 20 and 28 px, with Montserrat digits at 24, 40 and 80 px. This application expands 20 px to the basic CJK block and gives 28 px that fallback; 14 px and 16 px retain common and source-text glyphs. Emoji are unsupported. Use the application's `tools/prepare_assets.py --font-dir <lvgl>/scripts/built_in_font` to preserve those choices. `tools/make_icons.py` regenerates the fixed icon fonts.
+The Social Card includes Source Han Sans subsets at 14, 16, 20 and 28 px, with Montserrat digits at 24, 40 and 80 px. The 16 px and 28 px subsets use two-bit anti-aliasing and share a paged, one-bit fallback for the basic CJK block. The title fallback scales the shared glyphs from 16 to 28 px. Emoji are unsupported. Use the application's `tools/prepare_assets.py --font-dir <lvgl>/scripts/built_in_font` to preserve those choices. `tools/make_icons.py` regenerates the fixed icon fonts.
 
 ## Memory and performance
 
 The shared Chinese subsets include the time-case labels and companion character names. New application text still needs its own glyph-coverage check or font regeneration.
 
-The application-generated 20 px basic CJK font dominates flash usage. Labels share static font and tone styles. Application memory and image evidence live in [validation.json](../../validation.json). Keep object and animation ownership explicit when replacing screens; the social card retains one screen and its drawer.
+The fallback decompresses one page at a time and caches glyphs on the LVGL thread. Labels share static font and tone styles. Keep object and animation ownership explicit when replacing screens; the social card retains one screen and its drawer.
 
 ## Licenses and verification
 
-The code is Apache-2.0. Font subsets follow `OFL.txt`; Font Awesome icon designs also follow `FONT-AWESOME-LICENSE.txt` (CC BY 4.0). The component and gallery compile without warnings against the Sugarat template with ESP-IDF 5.5.4. Every gallery screen was rendered on a host LVGL 8.3.11 build with a 32 KB heap and reviewed visually; the component has not yet run on the device. Verify touch targets, scrolling smoothness, text coverage and memory of each new application on the device.
+The code is Apache-2.0. Font subsets follow `OFL.txt`; Font Awesome icon designs also follow `FONT-AWESOME-LICENSE.txt` (CC BY 4.0). The component and gallery compile without warnings against the SDGOODS template with ESP-IDF 5.5.4. Every gallery screen was rendered on a host LVGL 8.3.11 build with a 32 KB heap and reviewed visually; the component has not yet run on the device. Verify touch targets, scrolling smoothness, text coverage and memory of each new application on the device.

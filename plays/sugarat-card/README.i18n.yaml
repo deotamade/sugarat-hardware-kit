@@ -3,32 +3,32 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plays/sugarat-card/README.md
 /:
-  en: 2bc4b5a4b63638b0
-  zh: 019420a738aaf844
+  en: ee3595bcddeb7108
+  zh: 8b51d79677d195c2
 /sugarat-social-card:
   en: 4f5a624725f65322
   zh: 84d8f59ac92b4f14
 /sugarat-social-card/summary:
-  en: 663a6a791cd7657e
-  zh: bd959c19eb83beba
+  en: dd1a757c3719eb78
+  zh: 26d34f68d185005e
 /sugarat-social-card/contents:
   en: 8760c8f489428a36
   zh: d47f41dc8c8035c7
 /sugarat-social-card/controls:
-  en: 2160ca049d993d0f
-  zh: e85f0d0f7a3905b8
+  en: 096bb868d7f4782e
+  zh: db71a9dfc47643ac
 /sugarat-social-card/phone-editing:
-  en: 0791670cd4561043
-  zh: a3ef14f8fca88904
+  en: f54c88a3fc6b3f15
+  zh: fedb7b68a2c33988
 /sugarat-social-card/device-exchange:
   en: afed95a56f04a870
   zh: c4973bbb9f719df7
 /sugarat-social-card/saving:
-  en: b394669b4d652ab6
-  zh: 2ad4e048a9e2c917
+  en: 513c77f82cb3c1e8
+  zh: 446a9e8ede4d54a4
 /sugarat-social-card/build-and-checks:
-  en: 8b87607bc07eb593
-  zh: 65c7b4eb6c983259
+  en: e43357aac3ab80a5
+  zh: 9e7b992e39a81cb0
 /sugarat-social-card/limits-and-sources:
-  en: 26d59559543deae8
-  zh: b50f206f46cf7742
+  en: 1cee8082fa8caa5f
+  zh: 1a0cb2430f82584b

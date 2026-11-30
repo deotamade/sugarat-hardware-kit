@@ -1,4 +1,4 @@
-# Sugarat firmware foundation
+# Sugarat SDGOODS firmware foundation
 
 This source template targets the documented ESP32-S3 round badge: 32MB Flash, 8MB Octal PSRAM, ST77916 360x360 display and CST816 touch. It derives from the supplied HelloApp baseline and retains upstream licensing. Sources: https://github.com/SDGOODS/SDGOODS-ESP32S3 and https://github.com/lvgl/lvgl/tree/v8.3.11.
 
@@ -8,6 +8,6 @@ Develop the requested application in main/apps/ui_helloapp.c. Keep apps_registry
 
 Sugarat modifications: project naming is supplied at installation; ESP-IDF is pinned to 5.5.4; LVGL is a local 8.3.11 component with the retained GIF/PSRAM patches; the greeting wraps within the safe width; startup does not run the persistence example; failed FAT mounts and NVS initialization do not erase user data; the panel color-done callback requests the context switch that esp_lcd drops, so synchronous panel writes no longer wait about 1.5 ms for the next interrupt; internal-RAM panel writes skip the heap statistics walk; sdgoods_lvgl_fast_loop() lets a continuously animating application keep the 2 ms loop wakeup without touch. Files bearing the Sugarat modification notice carry these changes. No vendor cloud, marketplace scripts, credentials, personal paths, SDK installation, build outputs or historical device observations are distributed.
 
-The partition table is the reference single-application layout, not a detected device layout or a managed update system. Compare the actual device layout and obtain backup/reset/overwrite acceptance before device writes. Never call launcher host cleanup from application firmware. An unformatted or damaged data partition requires a separately designed explicit recovery flow.
+The partition table is the reference single-application layout, not a detected device layout or a managed update system. Compare the actual device layout and obtain backup/reset/overwrite acceptance before device writes. Never call launcher host cleanup from application firmware. A failed mount permits first-use filesystem creation only after every usable wear-levelled byte is confirmed erased and the failed mount handle is released. Nonempty or unreadable storage remains unavailable and requires explicit recovery.
 
 A successful build establishes compilation only. Inspect each connected device and separately verify written bytes, boot, display, touch, power and other requested behavior. The device preview needs a project-owned native adapter; this firmware template does not emulate peripherals.

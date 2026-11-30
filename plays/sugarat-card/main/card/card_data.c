@@ -87,7 +87,7 @@ static bool append(char *out,size_t capacity,size_t *n,const char *s)
 {
     size_t size=strlen(s);if(*n+size>=capacity)return false;memcpy(out+*n,s,size+1);*n+=size;return true;
 }
-static bool vfield(char *out,size_t capacity,size_t *n,const char *key,const char *value)
+static bool vfield_end(char *out,size_t capacity,size_t *n,const char *key,const char *value,const char *ending)
 {
     if(!value[0])return true;
     if(!append(out,capacity,n,key))return false;
@@ -95,13 +95,16 @@ static bool vfield(char *out,size_t capacity,size_t *n,const char *key,const cha
         if((*p==','||*p==';'||*p=='\\')&&!append(out,capacity,n,"\\"))return false;
         char s[]={*p,0};if(!append(out,capacity,n,s))return false;
     }
-    return append(out,capacity,n,"\r\n");
+    return append(out,capacity,n,ending);
 }
+static bool vfield(char *out,size_t capacity,size_t *n,const char *key,const char *value)
+{return vfield_end(out,capacity,n,key,value,"\r\n");}
 size_t card_profile_vcard(const card_profile_t *p,char *out,size_t capacity)
 {
     size_t n=0;if(!card_profile_valid(p,true)||!capacity)return 0;out[0]=0;
     const char *contact_keys[]={"EMAIL:","TEL;TYPE=CELL:","NOTE:WeChat "};
     if(!append(out,capacity,&n,"BEGIN:VCARD\r\nVERSION:3.0\r\n")||!vfield(out,capacity,&n,"FN:",p->name)||
+       !vfield_end(out,capacity,&n,"N:;",p->name,";;;\r\n")||
        !vfield(out,capacity,&n,"ORG:",p->company)||!vfield(out,capacity,&n,"TITLE:",p->role)||
        !vfield(out,capacity,&n,contact_keys[p->kind],p->contact)||!vfield(out,capacity,&n,"URL:",p->link)||
        !append(out,capacity,&n,"END:VCARD\r\n"))return 0;

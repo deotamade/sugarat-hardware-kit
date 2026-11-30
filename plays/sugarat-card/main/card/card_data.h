@@ -27,7 +27,7 @@ bool card_profile_valid(const card_profile_t *profile, bool require_name);
 card_result_t card_profile_parse(const char *json, size_t size, card_profile_t *out);
 /** Encode a validated profile; returns bytes excluding NUL, or zero on insufficient capacity. */
 size_t card_profile_json(const card_profile_t *profile, char *out, size_t capacity);
-/** Encode an escaped vCard 3.0; a WeChat identifier uses NOTE rather than a phone number. */
+/** Encode escaped vCard 3.0 with the unsplit name in FN and N's given-name component; WeChat uses NOTE. */
 size_t card_profile_vcard(const card_profile_t *profile, char *out, size_t capacity);
 /** Encode the complete version-one state as JSON. */
 size_t card_state_json(const card_state_t *state, char *out, size_t capacity);

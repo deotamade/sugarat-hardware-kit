@@ -121,6 +121,33 @@ const assert=require('node:assert/strict');
   await page.click('#save');await status('仍在处理');await page.click('#language');await status('still processing');await page.unroute('**/api/profile');
   await page.goto(origin+'/edit#ffffffffffffffffffffffffffffffff');await status('authorization expired');
   await page.evaluate(token=>location.hash=token,token);await ready();assert.equal(await page.inputValue('#name'),'小林');
+  for(const [kind,ua] of [
+   ['ios','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'],
+   ['android','Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.0.0 Mobile Safari/537.36']]){
+   const captive=await browser.newContext({viewport:{width:390,height:844},userAgent:ua});
+   await captive.addInitScript(()=>{document.execCommand=()=>false});
+   const screen=await captive.newPage();screen.on('pageerror',e=>errors.push(e.message));
+   await screen.goto(origin+'/');await screen.locator('#shell-mask').waitFor();
+   assert.equal(await screen.locator('#shell-url').textContent(),origin);
+   assert.match(await screen.locator('#shell-mask').textContent(),/permissions are restricted/);
+   assert.equal(await screen.locator('#shell-steps li').count(),3);
+   await screen.locator('#shell-copy').click();await screen.getByText('Copy is unavailable in this window.',{exact:false}).waitFor();
+   assert.ok(screen.url().endsWith('/edit#'+token));
+   await screen.screenshot({path:out+'/browser-guide-'+kind+'-en.png',fullPage:true});
+   for(const width of [320,390,430]){await screen.setViewportSize({width,height:720});assert.equal(await screen.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)}
+   await screen.locator('#shell-continue').click();await screen.locator('#shell-mask').waitFor({state:'hidden'});
+   await screen.waitForFunction(()=>!document.querySelector('#save').disabled);
+   if(kind==='ios'){
+    // Use the device address for the host preview; requests still reach the real local C-store adapter.
+    await screen.route('http://192.168.4.1/**',async route=>{const address=new URL(route.request().url());const response=await route.fetch({url:origin+address.pathname+address.search});await route.fulfill({response})});
+    await screen.goto('http://192.168.4.1/edit#'+token);await screen.locator('#shell-mask').waitFor();
+    await screen.waitForFunction(()=>!document.querySelector('#save').disabled);
+    await screen.setViewportSize({width:390,height:1080});
+    await screen.screenshot({path:out+'/browser-guide-device-address-en.png'});
+    await screen.unrouteAll({behavior:'wait'});
+   }
+   await captive.close();
+  }
   assert.deepEqual(errors,[]);await context.close();
   console.log('PASS: bilingual mobile editor, error translation, reload/hash authorization, narrow viewport, URL/byte limits and unconfirmed save');
  }finally{await browser.close()}

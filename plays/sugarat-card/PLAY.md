@@ -2,32 +2,34 @@
 
 A pocket social card for your round Sugarat badge. Show your name, role, company, contact and personal link; edit from a phone and exchange cards with another badge. English by default, with Chinese available.
 
-Community play: Sugarat 玩法社区 #33 (`sugarat_card`), published version 0.1.2.
-Source version in this directory: 0.1.2.
+Community play: Sugarat 玩法社区 #33 (`sugarat_card`), published version 0.1.6.
+Source version in this directory: 0.1.6.
 
 ## About the play
 
 ## Your card, on your badge
 
-Display your name, role and company, one contact and a personal link on the round screen. Long fields scroll automatically. Swipe up to open QR code, Exchange, Edit, Contacts and language controls. Swipe right from the left edge to return.
+A warm black, ivory and terracotta interface shows your name monogram, name, role, company and contact address. Tap My card QR to share directly, or swipe up for Exchange, Edit, Contacts and language controls. Long fields scroll automatically. The personal link remains in your QR data and received-card details. Swipe right from the left edge to return.
 
 ## Edit from your phone
 
-Open Edit, join the displayed Sugarat Wi-Fi hotspot in your phone settings, and stay connected if the phone reports no internet. After connecting, scan the page QR or open http://192.168.4.1. Edit the five fields and save. The page reports success only after the badge confirms saving. No account or mobile app is required. A temporary hotspot password is optional.
+Open Edit, join the displayed Sugarat Wi-Fi hotspot and stay connected if your phone reports no internet. After connecting, scan the editor-page QR or open http://192.168.4.1. Wi-Fi sign-in windows show a browser guide explaining their restricted features and permissions. Copy the address, close that window while keeping Wi-Fi connected, then open the address in Safari, Chrome or another browser. If copying is unavailable, enter the address manually. Save reports success only after the badge confirms persistence. No account or mobile app is required. A temporary hotspot password is optional.
 
-## Share and keep contacts
+## Share offline
 
-Show a vCard QR for a phone to scan. For badge-to-badge exchange, open Exchange on both badges, select the other badge, compare the six-digit code and confirm on both screens. The application uses encrypted ESP-NOW transfer and acknowledges a card after local saving. Contacts holds up to twelve identities; exchanging again with the same identity updates its entry.
+Your card QR contains contact data directly. Recipients do not need to join your hotspot or open a website. Version 0.1.6 includes both the display name and structured name to improve contact-reader compatibility. The phone or scanner controls its contact preview layout and portrait; iPhone name display still needs physical-device acceptance.
 
-## English edition
+For badge-to-badge exchange, open Exchange on both badges, select the other badge, compare the six-digit code and confirm on both screens. Encrypted ESP-NOW transfer acknowledges a card after local saving. Contacts holds twelve identities; another exchange with the same identity updates its entry.
 
-Fresh installations start in English. The phone editor also defaults to English. You can choose Chinese from the drawer, and saved device language preferences remain in effect after an update. Changing language preserves the card fields. The cover shows an example profile rendered by the actual application UI.
+## English by default
+
+Fresh installations start in English. Chinese remains available from the drawer. Existing language preferences and saved card fields are retained. The cover is an example profile rendered by the actual application UI.
 
 ## Validation and current limits
 
-Version 0.1.2 passed native storage, protocol, HTTP, language and LVGL checks, browser editor checks, and ESP32-S3 compilation. These checks do not run the ESP32 Wi-Fi driver. The preceding 0.1.1 build passed standalone flashing and independent byte verification; the owner confirmed a normal physical screen after reconnecting USB. Version 0.1.2 has not been flashed or physically tested. Physical touch, phone hotspot association, QR scanning, two-badge radio exchange and managed launcher installation remain unverified. Serial diagnostics and a diagnostic software restart could not be verified in the preceding device session.
+First-use storage initialization checks every usable wear-levelled byte before creating a filesystem. Existing contents and read or cleanup failures block initialization; no fallback formatting is attempted for populated storage.
 
-Card fields are public information used for display and sharing. Local card storage is plaintext. Only enter details you want to share.
+Version 0.1.6 fits within 2.5 MiB. Host checks cover storage, simulated encrypted exchange, pointer gestures, browser editing and QR decoding. Firmware compilation and repository build checks pass. These checks do not establish real iPhone contact rendering, physical touch or radio behavior; device testing is pending. Card fields are public and stored locally in plaintext. Only enter details you want to share.
 
 ## Requirements
 
@@ -35,7 +37,7 @@ Sugarat ESP32-S3 round badge with a 360x360 touch screen, 32 MB Flash and 8 MB P
 
 ## Make your own (做同款)
 
-1. Download the attachment `sugarat-card.tar.gz` of release `v0.3.0`: https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-card.tar.gz. It is this folder plus every shared component it uses, including LVGL; nothing else needs to be downloaded. From a repository checkout, `python3 scripts/kit.py export-play --id sugarat-card --directory <new-folder>` writes the same project.
+1. Download the attachment `sugarat-card.tar.gz` of release `v0.3.12`: https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.12/sugarat-card.tar.gz. It is this folder plus every shared component it uses, including LVGL; nothing else needs to be downloaded. From a repository checkout, `python3 scripts/kit.py export-play --id sugarat-card --directory <new-folder>` writes the same project.
 2. Make the requested changes in that standalone project. Keep the components, partition table and license files; do not start from the basic template instead.
 3. Raise the version in `version.txt` (and `PROJECT_VER` when CMakeLists.txt sets it).
 4. Build with ESP-IDF 5.5.4 for `esp32s3`. The application image is `build/sugarat_card.bin`; it is the only file to install.

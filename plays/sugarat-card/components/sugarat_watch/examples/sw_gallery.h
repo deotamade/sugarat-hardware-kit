@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * Sugarat Watch gallery: one screen per component group, built only from the public API.
- * Read it as usage examples. The scenes also draw sugarat_pixel avatars (sugarat-pixel-characters).
+ * Read it as usage examples. The scenes also draw sugarat_pixel avatars (sdgoods-pixel-characters).
  * Call on the LVGL thread after sw_init(); load a returned screen with lv_scr_load().
  */
 #ifndef SW_GALLERY_H

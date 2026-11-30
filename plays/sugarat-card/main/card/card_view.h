@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Deotaland. SPDX-License-Identifier: Apache-2.0 */
-/** One LVGL owner, five-field home and finger-tracked bottom action drawer. */
+/** One LVGL owner, compact profile home and finger-tracked bottom action drawer. */
 #pragma once
 #include "card_exchange.h"
 #include "sugarat_watch.h"

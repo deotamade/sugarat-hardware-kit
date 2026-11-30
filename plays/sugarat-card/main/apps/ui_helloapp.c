@@ -8,6 +8,7 @@
 #include "sdgoods_cc.h"
 #include "sdgoods_input.h"
 #include "sdgoods_swipe_back.h"
+#include "esp_app_desc.h"
 #include "esp_timer.h"
 #include "esp_log.h"
 #include <stdlib.h>
@@ -138,7 +139,8 @@ void ui_helloapp_start(void)
     if(result!=CARD_OK){a->view.notice=T("存储不可用，原有资料不会覆盖","Storage unavailable. Existing cards are kept.");a->store.writable=false;card_view_refresh(&a->view);}
     lv_scr_load(a->view.screen);sdgoods_swipe_back_bind(a->view.screen,back);sdgoods_app_shell_bind(a->view.screen);
     sdgoods_app_shell_set_pause_cb(pause_app);sdgoods_app_shell_set_resume_cb(resume_app);a->ready=true;
-    ESP_LOGI("sugarat_card","SUGARAT_CARD_READY version=0.1.2 writable=%d contacts=%u",a->store.writable,a->state.count);
+    ESP_LOGI("sugarat_card","SUGARAT_CARD_READY version=%s writable=%d contacts=%u",
+             esp_app_get_description()->version,a->store.writable,a->state.count);
 }
 void ui_helloapp_poll(void)
 {

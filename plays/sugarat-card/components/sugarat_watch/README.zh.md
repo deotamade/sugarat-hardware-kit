@@ -1,12 +1,12 @@
-# Sugarat Watch 风格界面组件
+# 谷仓 Watch 风格界面组件
 
 [English](README.md) | 中文
 
-`sugarat_watch` 是面向 360x360 Sugarat 圆屏徽章的 watchOS 风格 LVGL 8.3.11 组件库：黑色背景、圆角卡片、胶囊按钮、抗锯齿中文和 71 个图标。所有应用界面都应由它构建，不要自行给原生 LVGL 控件写样式、绘制图标或添加字体。安装时选择 `sugarat-ui-watch`、`target=esp-idf`，目录使用固件工程根目录，会同时安装 `sugarat-pixel-characters`；再在 `main/REQUIRES` 中添加 `sugarat_watch`。`include/sugarat_watch.h` 记录了每个函数，`examples/sw_gallery.c` 用完整界面展示每个组件。
+`sugarat_watch` 是面向 360x360 谷仓圆屏徽章的 watchOS 风格 LVGL 8.3.11 组件库：黑色背景、圆角卡片、胶囊按钮、抗锯齿中文和 71 个图标。所有应用界面都应由它构建，不要自行给原生 LVGL 控件写样式、绘制图标或添加字体。安装时选择 `sdgoods-ui-watch`、`target=esp-idf`，目录使用固件工程根目录，会同时安装 `sdgoods-pixel-characters`；再在 `main/REQUIRES` 中添加 `sugarat_watch`。`include/sugarat_watch.h` 记录了每个函数，`examples/sw_gallery.c` 用完整界面展示每个组件。
 
 ## 选择风格
 
-`sugarat-ui-game`（`sugarat_game`，前缀 `sg_`）的函数、枚举、图标名和参数顺序与本库相同，外观为复古像素游戏风格，并额外提供 RPG 组件。每个应用只选一种风格。为其中一种写的界面，把 `sw_`/`SW_` 改为 `sg_`/`SG_`、`sugarat_watch.h` 改为 `sugarat_game.h` 并替换 `REQUIRES` 条目即可切换风格；只有 `sw_activity_rings` 没有 Game 对应组件。
+`sdgoods-ui-game`（`sugarat_game`，前缀 `sg_`）的函数、枚举、图标名和参数顺序与本库相同，外观为复古像素游戏风格，并额外提供 RPG 组件。每个应用只选一种风格。为其中一种写的界面，把 `sw_`/`SW_` 改为 `sg_`/`SG_`、`sugarat_watch.h` 改为 `sugarat_game.h` 并替换 `REQUIRES` 条目即可切换风格；只有 `sw_activity_rings` 没有 Game 对应组件。
 
 ## 构建界面
 
@@ -54,14 +54,14 @@ lv_scr_load(screen);
 
 ## 文字与字体
 
-文字字体为 14、16、20、28 像素的 4 位抗锯齿思源黑体子集，数字为 24、40、80 像素的 Montserrat。本应用将 20 像素扩展到基本中日韩统一表意文字区，并作为 28 像素字体的回退；14、16 像素保留常用字和源码字符。不支持表情符号。使用应用的 `tools/prepare_assets.py --font-dir <lvgl>/scripts/built_in_font` 保留这些配置；`tools/make_icons.py` 重新生成固定图标字体。
+社交名片包含 14、16、20、28 像素的思源黑体子集，数字为 24、40、80 像素的 Montserrat。16 和 28 像素子集使用两位抗锯齿，共用一套覆盖基本中日韩统一表意文字区的分页单色回退字库。标题回退字形从 16 像素放大到 28 像素。不支持表情符号。使用应用的 `tools/prepare_assets.py --font-dir <lvgl>/scripts/built_in_font` 保留这些配置；`tools/make_icons.py` 重新生成固定图标字体。
 
 ## 内存与性能
 
 共享中文字库包含时间案例的标签和陪伴角色的名字。新应用文案仍需单独检查字形覆盖或重新生成字体。
 
-应用生成的 20 像素基本中日韩文字字体占用主要 Flash 空间。标签共享字体和色调样式。应用内存与镜像证据见 [validation.json](../../validation.json)。替换屏幕时需要明确对象和动画的所有权；社交名片保留一块屏幕及其面板。
+回退字库逐页解压，并在 LVGL 线程缓存字形。标签共享静态字体和色调样式。替换屏幕时需要明确对象和动画的所有权；社交名片保留一块屏幕及其面板。
 
 ## 许可与验证
 
-代码采用 Apache-2.0。字体子集遵循 `OFL.txt`；Font Awesome 图标设计同时遵循 `FONT-AWESOME-LICENSE.txt`（CC BY 4.0）。组件和示例界面已用 ESP-IDF 5.5.4 在Sugarat 模板中无警告编译。所有示例界面已在使用 32 KB 堆的主机 LVGL 8.3.11 构建上渲染并人工检查画面；组件尚未在设备上运行。每个新应用都须在设备上验证点击区域、滚动流畅度、字符覆盖和内存。
+代码采用 Apache-2.0。字体子集遵循 `OFL.txt`；Font Awesome 图标设计同时遵循 `FONT-AWESOME-LICENSE.txt`（CC BY 4.0）。组件和示例界面已用 ESP-IDF 5.5.4 在谷仓模板中无警告编译。所有示例界面已在使用 32 KB 堆的主机 LVGL 8.3.11 构建上渲染并人工检查画面；组件尚未在设备上运行。每个新应用都须在设备上验证点击区域、滚动流畅度、字符覆盖和内存。
