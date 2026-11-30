@@ -3,5 +3,5 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plays/sugarat-card/main/patches/README.md
 /retained-lvgl-gif-patches:
-  en: 542233bab45319d4
-  zh: 9b800dc42415928a
+  en: a7ae6c770898428e
+  zh: 685451c9e5a66c54

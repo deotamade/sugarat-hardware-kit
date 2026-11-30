@@ -38,7 +38,7 @@
       "manifest": "plays/sugarat-bird/play.json"
     },
     "sugarat-card": {
-      "version": "0.1.6",
+      "version": "0.1.7",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-card",
       "manifest": "plays/sugarat-card/play.json"

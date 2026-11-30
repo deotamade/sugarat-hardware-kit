@@ -4,7 +4,7 @@ Recorded results for the community release. They describe the recorded build and
 
 ## Community release notes
 
-An attached device running v0.1.5 reported an unavailable filesystem and disabled editing. Version 0.1.6 adds conservative first-use initialization. Host storage regression checks cover erased data, non-erased bytes throughout the logical volume, read errors and cleanup errors. Physical acceptance of v0.1.6, including iPhone name display, awaits user testing.
+Native LVGL rendering, curved-text pixel checks, bilingual snapshots, long-name scrolling, touch gestures, repeated cleanup and storage initialization regressions pass. The generated contact QR decodes to offline vCard. ESP32-S3 firmware compilation is checked before publication. Physical acceptance of the Arc edition, phone hotspot operation and iPhone name display await user testing.
 
 ## Machine-readable record
 

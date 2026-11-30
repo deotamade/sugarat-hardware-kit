@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plays/sugarat-card/components/sugarat_watch/README.md
 /sdgoods-watch-ui-components:
-  en: a8f4ce931e7768bc
-  zh: df53cd1c2376ca62
+  en: a0b74fee5a461297
+  zh: e26f20b853525606
 /sdgoods-watch-ui-components/choosing-a-style:
   en: c36507e2cddc64fc
   zh: 1c3de3e951e2b415

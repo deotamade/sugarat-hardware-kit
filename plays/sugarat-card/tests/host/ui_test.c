@@ -43,6 +43,7 @@ static void visible_text(lv_obj_t *o)
         while(s[i]){uint32_t cp=_lv_txt_encoded_next(s,&i);lv_font_glyph_dsc_t d;if(!lv_font_get_glyph_dsc(f,&d,cp,0)){fprintf(stderr,"Missing U+%04X: %s\n",cp,s);abort();}}
         if(snapshot_text&&s[0])fprintf(snapshot_text,"%s\n",s);
     }
+    if(lv_obj_check_type(o,&lv_label_class)&&lv_obj_get_style_text_opa(o,0)==LV_OPA_TRANSP)return;
     for(unsigned i=0;i<lv_obj_get_child_cnt(o);++i)visible_text(lv_obj_get_child(o,i));
 }
 static void shot(const char *name,bool record_text)
@@ -51,7 +52,18 @@ static void shot(const char *name,bool record_text)
     uint32_t size=lv_snapshot_buf_size_needed(view->screen,LV_IMG_CF_TRUE_COLOR);void *bytes=malloc(size);assert(bytes);lv_img_dsc_t image;
     assert(lv_snapshot_take_to_buf(view->screen,LV_IMG_CF_TRUE_COLOR,&image,bytes,size)==LV_RES_OK);
     char path[2048];snprintf(path,sizeof(path),"%s/%s.ppm",directory,name);FILE *f=fopen(path,"wb");assert(f);fprintf(f,"P6\n360 360\n255\n");
-    for(unsigned i=0;i<360*360;++i){unsigned c=image.data[i*2]<<8|image.data[i*2+1];uint8_t rgb[]={(c>>11)*255/31,((c>>5)&63)*255/63,(c&31)*255/31};fwrite(rgb,1,3,f);}fclose(f);free(bytes);
+    for(unsigned i=0;i<360*360;++i){unsigned c=image.data[i*2]<<8|image.data[i*2+1];uint8_t rgb[]={(c>>11)*255/31,((c>>5)&63)*255/63,(c&31)*255/31};fwrite(rgb,1,3,f);}fclose(f);
+    if(!strcmp(name,"home-will-en")) {
+        unsigned heading=0,hint=0;
+        for(unsigned y=10;y<350;++y)for(unsigned x=30;x<330;++x) {
+            unsigned pixel=image.data[(y*360+x)*2]<<8|image.data[(y*360+x)*2+1];
+            bool light=(pixel>>11)>15&&((pixel>>5)&63)>30&&(pixel&31)>15;
+            if(light&&y<78)++heading;
+            if(light&&y>310)++hint;
+        }
+        assert(heading>100&&hint>100);
+    }
+    free(bytes);
     FILE *saved=snapshot_text;if(!record_text)snapshot_text=NULL;else fprintf(snapshot_text,"[%s]\n",name);visible_text(view->screen);snapshot_text=saved;
 }
 static void reset_home(void){card_view_pause(view,false);view->page=CARD_PAGE_HOME;view->notice=(card_message_t){0};card_view_refresh(view);pump(60);}
@@ -168,6 +180,10 @@ int main(int argc,char **argv)
     state.profile=(card_profile_t){.name="Will Ling",.company="Sugarat",.role="CTO",.contact="will@sugarat.ai",.link="https://www.linkedin.com/in/will-ling/"};
     reset_home();shot("home-will-en",true);unsigned qr_actions=actions[CARD_ACT_QR];
     tap(180,270);assert(view->page==CARD_PAGE_QR&&actions[CARD_ACT_QR]==qr_actions+1);shot("qr-will-en",true);
+    view->page=CARD_PAGE_EDIT;view->ssid="Sugarat-1E15";view->password="";view->edit_connected=false;
+    card_view_refresh(view);shot("edit-wifi-en",true);
+    view->password="12345678";card_view_refresh(view);shot("edit-password-en",true);
+    view->edit_connected=true;card_view_refresh(view);shot("edit-url-en",true);
     state.profile=original;
     fclose(snapshot_text);snapshot_text=NULL;lv_mem_monitor_t memory;lv_mem_monitor(&memory);printf("LVGL used bytes: %u\n",(unsigned)(memory.total_size-memory.free_size));
     lv_scr_load(blank);card_view_dispose(view);pump(240);_lv_font_clean_up_fmt_txt();lv_mem_buf_free_all();lv_mem_monitor(&memory);unsigned baseline=memory.total_size-memory.free_size;

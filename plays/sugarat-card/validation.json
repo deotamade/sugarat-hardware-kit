@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "playId": "sugarat-card",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "productId": "sdgoods-esp32s3-round",
   "artifact": {
     "projectName": "sugarat_card",
-    "filename": "Sugarat-Social-Card-v0.1.6.bin",
-    "bytes": 2536192,
-    "sha256": "4c8fd09c28ed636e5be3de337515ac4af1954603417ef0bf5353e118efc8c823",
+    "filename": "Sugarat-Social-Card-v0.1.7.bin",
+    "bytes": 2609824,
+    "sha256": "883ea8f2018cdccc6900a3343e2e10de391bb1c3836ce0e83e9d41cc1a4415b9",
     "applicationOnly": true,
     "imageFormatVerified": true,
     "partitionTableChanged": false,
@@ -18,7 +18,7 @@
     "kitVersion": "0.2.1",
     "espIdf": "5.5.4",
     "lvgl": "8.3.11",
-    "mainDigest": "8b092a04f4dc7060af6a1ccd958f2fdebbd3418a82dc0f4a745c4d8e8338f2a1",
+    "mainDigest": "c67469eb25b9857298387ac0e3b35175354eb75327269ae137f6a4f31754b8f0",
     "mainDigestMethod": "SHA256 of sorted main-relative POSIX path UTF-8 bytes followed by each file bytes",
     "fontDigest": "1fc951ff98dee34946564f17088fa29f73fecfbbac8641814b6ba872431fbe2a",
     "fontDigestMethod": "SHA256 of sorted Watch font directory relative UTF-8 paths followed by each file bytes"
@@ -93,7 +93,7 @@
     "defaultLanguage": "en",
     "textSnapshot": "tests/expected/ui-text.txt",
     "lvglPoolBytes": 65536,
-    "observedLvglUsedBytes": 25080,
+    "observedLvglUsedBytes": 36296,
     "basicCjkFontPixels": [
       16,
       28
@@ -109,7 +109,20 @@
       200,
       44
     ],
-    "palette": "warm black, ivory, terracotta"
+    "palette": "warm black, ivory, terracotta",
+    "curvedNamesAndPageTitles": true,
+    "curvedShortFooterHints": true,
+    "oversizedNameFullMarquee": true,
+    "englishFont": "Montserrat",
+    "englishFontPixels": [
+      14,
+      16,
+      20,
+      28
+    ],
+    "englishBitmapBitsPerPixel": 4,
+    "curvedTextPixelChecks": true,
+    "alphaLayerCompileGuard": true
   },
   "firmware": {
     "compiled": true,
@@ -135,28 +148,28 @@
     "launcherInstallationVerified": false
   },
   "evidence": {
-    "nativeChecks": "/tmp/sugarat-card-storage-fix/run-kl9jw41f",
+    "nativeChecks": "/tmp/sugarat-card-arc-edition/run-kvyie2p9",
     "mobileEditor": "/tmp/sugarat-card-launcher-refresh-editor.log",
-    "firmwareBuildLog": "/tmp/sugarat-card-v0.1.6/firmware-build.log",
-    "repositoryBuildLog": "/tmp/sugarat-card-launcher-refresh-repo-build.log",
-    "repositoryBuildCheckLog": "/tmp/sugarat-card-launcher-refresh-repo-check.log",
-    "communityPublish": "/tmp/sugarat-card-v0.1.6/community-publish.json",
-    "hostQrDecode": "/tmp/sugarat-card-launcher-refresh-qr-software.log"
+    "firmwareBuildLog": "/tmp/sugarat-card-v0.1.7/firmware-build.log",
+    "repositoryBuildLog": "/tmp/sugarat-card-v0.1.7/repository-build.log",
+    "repositoryBuildCheckLog": "/tmp/sugarat-card-v0.1.7/repository-check.log",
+    "communityPublish": "/tmp/sugarat-card-v0.1.7/community-publish.json",
+    "hostQrDecode": "/tmp/sugarat-card-v0.1.7/qr-check.log"
   },
   "community": {
     "productId": 33,
     "productKey": "sugarat_card",
-    "firmwareId": 97,
-    "downloadCode": "100089",
-    "version": "0.1.6",
-    "versionCode": 106,
-    "coverUrl": "https://draft-user.s3.us-east-2.amazonaws.com/bot/products/covers/official/274acf4a-b94d-4752-ba64-dc9708eb4dc6.jpg",
-    "thumbnailUrl": "https://draft-user.s3.us-east-2.amazonaws.com/bot/products/covers/official/f461a108-d0f3-4a50-8aa2-888c842b0d25.jpg",
+    "firmwareId": 98,
+    "downloadCode": "100090",
+    "version": "0.1.7",
+    "versionCode": 107,
+    "coverUrl": "https://draft-user.s3.us-east-2.amazonaws.com/bot/products/covers/official/803cd581-c8f8-4449-b7d2-9302e8d24189.jpg",
+    "thumbnailUrl": "https://draft-user.s3.us-east-2.amazonaws.com/bot/products/covers/official/777c0c56-ce07-4221-a894-11756aa4a81b.jpg",
     "isOfficial": true,
     "isPublic": true,
     "reviewStatus": "approved",
     "isPublished": true,
-    "sha256": "4c8fd09c28ed636e5be3de337515ac4af1954603417ef0bf5353e118efc8c823"
+    "sha256": "883ea8f2018cdccc6900a3343e2e10de391bb1c3836ce0e83e9d41cc1a4415b9"
   },
   "previousDeviceObservation": {
     "version": "0.1.5",

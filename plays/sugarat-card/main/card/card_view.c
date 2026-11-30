@@ -1,8 +1,13 @@
 /* Copyright (c) 2026 Deotaland. SPDX-License-Identifier: Apache-2.0 */
 #include "card_view.h"
 #include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
+
+#if !LV_COLOR_SCREEN_TRANSP || !LV_DRAW_COMPLEX
+#error "Social Card curved text requires alpha layers and complex drawing"
+#endif
 
 #define T(zh,en) (v->language==CARD_EN?(en):(zh))
 enum {BG=0x121110,INK=0xf3f0e8,MUTED=0xaaa49b,SURFACE=0x2b2925,ACCENT=0xc54b2c};
@@ -12,11 +17,29 @@ static lv_obj_t *box(lv_obj_t *parent,int x,int y,int w,int h,uint32_t color,int
     lv_obj_set_style_bg_color(o,lv_color_hex(color),0);lv_obj_set_style_bg_opa(o,LV_OPA_COVER,0);lv_obj_set_style_radius(o,radius,0);
     lv_obj_clear_flag(o,LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_SCROLLABLE);return o;
 }
+static bool font_covers(const lv_font_t *font,const char *text)
+{
+    uint32_t offset=0;
+    while(text[offset]) {
+        uint32_t cp=_lv_txt_encoded_next(text,&offset);lv_font_glyph_dsc_t glyph;
+        if(!lv_font_get_glyph_dsc(font,&glyph,cp,0))return false;
+    }
+    return true;
+}
+static const lv_font_t *text_font(const char *text,sw_font_t kind)
+{
+    const lv_font_t *font=kind==SW_FONT_TITLE?&lv_font_montserrat_28_compressed:kind==SW_FONT_HEADLINE?&lv_font_montserrat_20:
+        kind==SW_FONT_BODY?&lv_font_montserrat_16:kind==SW_FONT_CAPTION?&lv_font_montserrat_14:sw_font(kind);
+    if(font_covers(font,text))return font;
+    font=sw_font(kind);
+    return font_covers(font,text)?font:sw_font(SW_FONT_BODY);
+}
 static lv_obj_t *label(lv_obj_t *parent,const char *value,int x,int y,int width,sw_font_t font,uint32_t color,lv_text_align_t align)
 {
     lv_obj_t *o=sw_label(parent,value,font,SW_TONE_TEXT);lv_obj_set_pos(o,x,y);lv_obj_set_width(o,width);
     lv_obj_set_style_text_color(o,lv_color_hex(color),0);lv_obj_set_style_text_align(o,align,0);
-    lv_obj_set_height(o,sw_font(font)->line_height);
+    lv_obj_set_style_text_font(o,text_font(value,font),0);
+    lv_obj_set_height(o,text_font(value,font)->line_height);
     lv_label_set_long_mode(o,LV_LABEL_LONG_DOT);lv_obj_clear_flag(o,LV_OBJ_FLAG_CLICKABLE);return o;
 }
 static lv_obj_t *marquee_label(lv_obj_t *parent,const char *value,int y,sw_font_t font,uint32_t color)
@@ -29,8 +52,50 @@ static void footnote(card_view_t *v,const char *text,int y)
     lv_obj_t *o=label(v->content,text,64,y,232,SW_FONT_CAPTION,MUTED,LV_TEXT_ALIGN_CENTER);
     lv_label_set_long_mode(o,LV_LABEL_LONG_WRAP);lv_obj_set_height(o,36);
 }
+/* The transparent label owns the complete string; its children draw tangent glyphs on the circular inset. */
+static bool arc_text(card_view_t *v,const char *text,sw_font_t kind,bool bottom,uint32_t color,int spacing)
+{
+    const lv_font_t *font=text_font(text,kind);
+    uint32_t count=_lv_txt_get_encoded_length(text);
+    int width=lv_txt_get_width(text,strlen(text),font,spacing,LV_TEXT_FLAG_NONE);
+    const double radius=bottom?154.0:142.0;
+    if(!count||width>radius*2.35)return false;
+    lv_obj_t *arc=lv_label_create(v->content);lv_obj_remove_style_all(arc);lv_label_set_text(arc,text);
+    lv_obj_set_pos(arc,0,0);lv_obj_set_size(arc,360,360);lv_obj_clear_flag(arc,LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_style_text_font(arc,font,0);lv_obj_set_style_text_opa(arc,LV_OPA_TRANSP,0);
+    if(!bottom&&width<250) {
+        static const lv_point_t marks[2][2]={{{58,103},{65,92}},{{295,92},{302,103}}};
+        for(unsigned i=0;i<2;++i) {
+            lv_obj_t *mark=lv_line_create(arc);lv_line_set_points(mark,marks[i],2);
+            lv_obj_set_style_line_color(mark,lv_color_hex(ACCENT),0);lv_obj_set_style_line_width(mark,2,0);
+            lv_obj_set_style_line_rounded(mark,true,0);lv_obj_clear_flag(mark,LV_OBJ_FLAG_CLICKABLE);
+        }
+    }
+    int advance=-width/2;uint32_t offset=0;
+    while(text[offset]) {
+        uint32_t start=offset,cp=_lv_txt_encoded_next(text,&offset),next_offset=offset;
+        uint32_t next=text[offset]?_lv_txt_encoded_next(text,&next_offset):0;
+        int glyph_width=lv_font_get_glyph_width(font,cp,next);
+        double angle=(advance+glyph_width/2.0)/radius;
+        char glyph[5];memcpy(glyph,text+start,offset-start);glyph[offset-start]=0;
+        if(cp!=' ') {
+            lv_obj_t *letter=lv_label_create(arc);lv_obj_remove_style_all(letter);lv_label_set_text(letter,glyph);
+            lv_obj_set_style_text_font(letter,font,0);lv_obj_set_style_text_color(letter,lv_color_hex(color),0);
+            lv_obj_set_style_text_opa(letter,LV_OPA_COVER,0);lv_obj_set_size(letter,LV_SIZE_CONTENT,LV_SIZE_CONTENT);
+            lv_obj_update_layout(letter);int w=lv_obj_get_width(letter),h=lv_obj_get_height(letter);
+            lv_obj_set_pos(letter,(int)lround(180+radius*sin(angle)-w/2.0),(int)lround(180+(bottom?1:-1)*radius*cos(angle)-h/2.0));
+            lv_obj_set_style_transform_pivot_x(letter,w/2,0);lv_obj_set_style_transform_pivot_y(letter,h/2,0);
+            lv_obj_set_style_transform_angle(letter,(int)lround((bottom?-angle:angle)*1800/3.141592653589793),0);
+            lv_obj_clear_flag(letter,LV_OBJ_FLAG_CLICKABLE|LV_OBJ_FLAG_SCROLLABLE);
+        }
+        advance+=glyph_width+spacing;
+    }
+    return true;
+}
 static void title(card_view_t *v,const char *text)
-{label(v->content,text,64,56,232,SW_FONT_HEADLINE,INK,LV_TEXT_ALIGN_CENTER);}
+{arc_text(v,text,SW_FONT_HEADLINE,false,INK,1);}
+static void rim_hint(card_view_t *v,const char *text)
+{if(!arc_text(v,text,SW_FONT_CAPTION,true,MUTED,0))footnote(v,text,304);}
 static void act(void *context)
 {
     card_button_context_t *c=context;card_view_t *v=c->view;
@@ -146,20 +211,22 @@ static void home(card_view_t *v)
         }
         for(unsigned i=0;initials[i];++i)if((unsigned char)initials[i]<128)initials[i]=(char)toupper((unsigned char)initials[i]);
     }
-    lv_obj_t *avatar=box(v->content,150,54,60,44,ACCENT,18);
-    label(avatar,initials,4,12,52,SW_FONT_BODY,INK,LV_TEXT_ALIGN_CENTER);
-    marquee_label(v->content,p->name[0]?p->name:T("先编辑名片","Edit your card"),112,SW_FONT_TITLE,INK);
+    bool curved_name=arc_text(v,p->name[0]?p->name:T("先编辑名片","Edit your card"),SW_FONT_TITLE,false,INK,1);
+    if(!curved_name)title(v,T("我的名片","MY CARD"));
+    lv_obj_t *avatar=box(v->content,148,curved_name?82:72,64,58,ACCENT,18);
+    label(avatar,initials,4,17,56,SW_FONT_HEADLINE,INK,LV_TEXT_ALIGN_CENTER);
+    if(!curved_name)marquee_label(v->content,p->name,140,SW_FONT_TITLE,INK);
     if(p->role[0]&&p->company[0])snprintf(meta,sizeof(meta),"%s · %s",p->role,p->company);
     else snprintf(meta,sizeof(meta),"%s",p->role[0]?p->role:p->company[0]?p->company:"Sugarat");
-    marquee_label(v->content,meta,154,SW_FONT_BODY,MUTED);
-    box(v->content,88,190,184,1,SURFACE,0);
-    marquee_label(v->content,p->contact[0]?p->contact:T("尚未添加联系方式","No contact added"),208,SW_FONT_BODY,INK);
-    lv_obj_t *share=button(v,v->content,T("我的名片码","My card QR"),80,248,200,44,CARD_ACT_QR);
+    marquee_label(v->content,meta,curved_name?166:182,SW_FONT_BODY,INK);
+    box(v->content,162,205,36,2,MUTED,1);
+    marquee_label(v->content,p->contact[0]?p->contact:T("尚未添加联系方式","No contact added"),222,SW_FONT_BODY,INK);
+    lv_obj_t *share=button(v,v->content,T("我的名片码","My card QR"),80,262,200,44,CARD_ACT_QR);
     lv_obj_add_flag(share,LV_OBJ_FLAG_EVENT_BUBBLE);
     lv_obj_set_style_bg_color(share,lv_color_hex(ACCENT),0);
     lv_obj_set_style_bg_color(share,lv_color_hex(0xe17b57),LV_STATE_PRESSED);
-    if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),296);
-    box(v->content,160,320,40,4,MUTED,2);
+    if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),302);
+    else rim_hint(v,T("上滑查看更多","SWIPE UP FOR MORE"));
 }
 static void make_qr(card_view_t *v,const char *data,size_t size,int x,int y,int width)
 {
@@ -169,10 +236,10 @@ static void make_qr(card_view_t *v,const char *data,size_t size,int x,int y,int 
 }
 static void qr(card_view_t *v)
 {
-    title(v,T("我的名片码","My card QR"));
+    title(v,T("我的名片码","MY CARD QR"));
     char card[1600];size_t size=card_profile_vcard(&v->state->profile,card,sizeof(card));
-    if(size)make_qr(v,card,size,92,112,176);else footnote(v,T("请先编辑并保存名片","Edit and save your card first."),168);
-    footnote(v,T("扫码保存联系人","Scan to save contact"),312);
+    if(size)make_qr(v,card,size,92,96,176);else footnote(v,T("请先编辑并保存名片","Edit and save your card first."),168);
+    rim_hint(v,T("扫码保存联系人","SCAN TO SAVE CONTACT"));
 }
 static void nearby(card_view_t *v)
 {
@@ -208,37 +275,43 @@ static void verify(card_view_t *v)
 static void edit(card_view_t *v)
 {
     lv_obj_t *s=v->content;char value[96];
-    title(v,v->edit_connected?T("手机编辑","Edit on phone"):T("连接手机","Connect phone"));
+    title(v,T("手机编辑","EDIT ON PHONE"));
     if(v->edit_connected) {
-        footnote(v,T("2  用手机相机扫码打开","2  Scan with your phone camera"),104);
-        static const char entry[]="http://192.168.4.1/";make_qr(v,entry,strlen(entry),108,152,144);
-        footnote(v,"http://192.168.4.1",312);
+        footnote(v,T("用手机相机扫码打开","Scan with your phone camera"),82);
+        static const char entry[]="http://192.168.4.1/";make_qr(v,entry,strlen(entry),108,132,144);
+        if(!v->notice.zh)rim_hint(v,"http://192.168.4.1");
     } else {
-        footnote(v,T("1  打开手机 Wi-Fi 设置","1  Open phone Wi-Fi settings"),112);
-        snprintf(value,sizeof(value),"Wi-Fi: %s",v->ssid?v->ssid:"");
-        label(s,value,64,152,232,SW_FONT_HEADLINE,INK,LV_TEXT_ALIGN_CENTER);
+        lv_obj_t *badge=box(s,150,82,60,52,SURFACE,18);
+        lv_obj_t *wifi=sw_icon(badge,SW_ICON_WIFI,SW_SIZE_L,SW_TONE_TEXT);
+        lv_obj_set_style_text_color(wifi,lv_color_hex(ACCENT),0);lv_obj_center(wifi);lv_obj_clear_flag(wifi,LV_OBJ_FLAG_CLICKABLE);
+        label(s,T("连接设备热点","JOIN BADGE WI-FI"),64,154,232,SW_FONT_CAPTION,MUTED,LV_TEXT_ALIGN_CENTER);
+        label(s,v->ssid?v->ssid:"",64,180,232,SW_FONT_HEADLINE,INK,LV_TEXT_ALIGN_CENTER);
         bool secured=v->password&&v->password[0];
         if(secured)snprintf(value,sizeof(value),T("密码：%s","Password: %s"),v->password);else snprintf(value,sizeof(value),"%s",T("无需密码，直接连接","No password needed"));
-        label(s,value,64,192,232,SW_FONT_BODY,INK,LV_TEXT_ALIGN_CENTER);
-        footnote(v,T("提示无互联网时保持连接","No internet? Stay connected."),224);
-        button(v,s,secured?T("移除密码","Remove password"):T("使用密码","Use password"),72,256,216,48,CARD_ACT_EDIT_SECURITY);
+        label(s,value,64,212,232,SW_FONT_BODY,MUTED,LV_TEXT_ALIGN_CENTER);
+        button(v,s,secured?T("移除密码","Remove password"):T("使用密码","Use password"),72,248,216,44,CARD_ACT_EDIT_SECURITY);
+        if(!v->notice.zh)rim_hint(v,T("提示无互联网时保持连接","NO INTERNET? STAY CONNECTED"));
     }
-    if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),312);
+    if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),302);
 }
 static void contacts(card_view_t *v)
 {
     char text[64];snprintf(text,sizeof(text),T("名片夹 %u / %u","Contacts %u / %u"),v->state->count?v->selected+1:0,v->state->count);title(v,text);
     if(!v->state->count){footnote(v,T("还没有收到名片","No cards received yet."),168);return;}
     profile_content(v,&v->state->contacts[v->selected%v->state->count].profile);
-    footnote(v,T("左右滑动切换名片","Swipe to browse contacts"),288);
+    rim_hint(v,T("左右滑动切换名片","SWIPE TO BROWSE CONTACTS"));
 }
 void card_view_refresh(card_view_t *v)
 {
     if(v->dragging||v->animating){v->render_pending=true;return;}v->render_pending=false;
     if(v->page!=CARD_PAGE_HOME){v->open=v->visible=false;lv_obj_add_flag(v->shade,LV_OBJ_FLAG_HIDDEN);lv_obj_add_flag(v->drawer,LV_OBJ_FLAG_HIDDEN);lv_obj_set_y(v->drawer,360);}
     const char *names[]={T("名片码","QR code"),T("交换","Exchange"),T("编辑","Edit"),T("名片夹","Contacts")};
-    for(unsigned i=0;i<4;++i)lv_label_set_text(v->button_labels[i],names[i]);
+    for(unsigned i=0;i<4;++i) {
+        lv_label_set_text(v->button_labels[i],names[i]);
+        lv_obj_set_style_text_font(v->button_labels[i],text_font(names[i],SW_FONT_CAPTION),0);
+    }
     lv_label_set_text(v->language_label,T("English","中文"));
+    lv_obj_set_style_text_font(v->language_label,text_font(T("English","中文"),SW_FONT_BODY),0);
     lv_obj_clean(v->content);v->button_count=5;
     switch(v->page) {
     case CARD_PAGE_HOME:home(v);break;
@@ -250,7 +323,7 @@ void card_view_refresh(card_view_t *v)
     case CARD_PAGE_NOTICE:
         title(v,T("暂时无法继续","Unable to continue"));
         footnote(v,v->notice.zh?T(v->notice.zh,v->notice.en):T("请返回重试","Go back and try again."),152);
-        footnote(v,T("从左侧向右滑返回","Swipe right from the left edge"),272);break;
+        rim_hint(v,T("从左侧向右滑返回","SWIPE RIGHT TO GO BACK"));break;
     }
 }
 void card_view_create(card_view_t *v,const card_state_t *state,const card_exchange_t *exchange,card_action_fn action,void *context)
