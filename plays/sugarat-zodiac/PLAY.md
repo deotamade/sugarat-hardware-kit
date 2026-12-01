@@ -23,7 +23,7 @@ Sugarat badge with the Sugarat launcher (multi-app mode). No network needed; the
 
 ## Make your own (做同款)
 
-1. Download the attachment `sugarat-zodiac.tar.gz` of release `v0.3.11`: https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.11/sugarat-zodiac.tar.gz. It is this folder plus every shared component it uses, including LVGL; nothing else needs to be downloaded. From a repository checkout, `python3 scripts/kit.py export-play --id sugarat-zodiac --directory <new-folder>` writes the same project.
+1. Download the attachment `sugarat-zodiac.tar.gz` of release `v0.3.11`: https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.11/sugarat-zodiac.tar.gz. It is this folder plus every shared component it uses, including LVGL; nothing else needs to be downloaded. From a repository checkout, `python3 scripts/kit.py export-play --id sugarat-zodiac --directory <new-folder>` writes the same project.
 2. Make the requested changes in that standalone project. Keep the components, partition table and license files; do not start from the basic template instead.
 3. Raise the version in `version.txt` (and `PROJECT_VER` when CMakeLists.txt sets it).
 4. Build with ESP-IDF 5.5.4 for `esp32s3`. The application image is `build/sugarat_zodiac.bin`; it is the only file to install.

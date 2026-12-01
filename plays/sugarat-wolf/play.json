@@ -24,8 +24,8 @@
     "productKey": "sugarat_wolf",
     "title": "Wolf Companion",
     "publishedVersion": "1.1.0",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.7/plays/sugarat-wolf",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.7/sugarat-wolf.tar.gz"
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.7/plays/sugarat-wolf",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.7/sugarat-wolf.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",

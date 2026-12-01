@@ -1,6 +1,6 @@
 # Sugarat firmware foundation
 
-This source template targets the Sugarat ESP32-S3 Round Badge with 32 MiB Flash, 8 MiB Octal PSRAM, a 360x360 ST77916 display and CST816 touch. The [Sugarat hardware kit](https://github.com/suoyousheng-bot/sugarat-hardware-kit) documents this board. See the included NOTICE for source credits and licenses.
+This source template targets the Sugarat ESP32-S3 Round Badge with 32 MiB Flash, 8 MiB Octal PSRAM, a 360x360 ST77916 display and CST816 touch. The [Sugarat hardware kit](https://github.com/deotamade/sugarat-hardware-kit) documents this board. See the included NOTICE for source credits and licenses.
 
 Use ESP-IDF 5.5.4 and the Sugarat-managed Python/toolchain environment. LVGL 8.3.11 core sources are pinned locally under components/lvgl; no component-registry download is needed. LVGL examples, demos, tests and documentation are excluded. The minimal application has ASCII fonts and no Wi-Fi/BLE integration. Add and validate requested networking or Chinese font support explicitly.
 

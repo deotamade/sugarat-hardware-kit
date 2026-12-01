@@ -24,8 +24,8 @@
     "productKey": "sugarat_hamster",
     "title": "Hamster Wheel",
     "publishedVersion": "1.0.0",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.6/plays/sugarat-hamster",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.6/sugarat-hamster.tar.gz"
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.6/plays/sugarat-hamster",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.6/sugarat-hamster.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",

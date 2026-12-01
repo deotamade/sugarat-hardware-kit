@@ -64,7 +64,7 @@ python3 plays/squad-talk/tests/check_host.py --output /tmp/squad-talk
 
 工程由Sugarat 板级开发包 0.2.1 初始化：ESP-IDF 5.5.4、LVGL 8.3.11、360×360 ST77916、CST816 触摸、32 MiB Flash 和 8 MiB Octal PSRAM。麦克风与扬声器保留 BSP 的 I2S 接线。应用基于随包 Game 控件，采用奶油白、紫色与荧光绿配色、220×350 像素、下半部伸出屏幕的椭圆指纹区域和 Nunito Black 英文字形。文字位于实际圆形屏幕内，指针测试区分椭圆点击区域和矩形角落。[Nunito 的 OFL 许可](assets/fonts/OFL.txt)覆盖随包字体源文件和生成的子集，运行 `python3 plays/squad-talk/tools/make_ui_fonts.py` 可重新生成。[upstream.json](upstream.json) 固定已检查的 atomic14 对讲项目来源，[MIT 声明](licenses/atomic14-MIT.txt) 和基础工程声明随项目分发。多人通话协议、独立编码数据块及硬件适配由本应用维护。
 
-按开发包的[部署说明](https://github.com/suoyousheng-bot/sugarat-hardware-kit/blob/v0.3.10/references/deployment.md)操作。只有用户明确要求时才跳过完整私有备份。启动器安装、单应用烧录、写入字节校验、启动、触摸、麦克风、扬声器、半双工对话、距离和电源行为分别验收。固件编译成功或模拟对话通过不代表真实设备行为已验证。
+按开发包的[部署说明](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.10/references/deployment.md)操作。只有用户明确要求时才跳过完整私有备份。启动器安装、单应用烧录、写入字节校验、启动、触摸、麦克风、扬声器、半双工对话、距离和电源行为分别验收。固件编译成功或模拟对话通过不代表真实设备行为已验证。
 
 <a id="dev-note"></a>
 ## 开发备注

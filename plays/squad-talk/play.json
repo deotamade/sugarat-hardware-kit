@@ -39,8 +39,8 @@
     "productKey": "squad_talk",
     "title": "Squad Talk",
     "publishedVersion": "0.2.0",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.10/plays/squad-talk",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.10/squad-talk.tar.gz"
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.10/plays/squad-talk",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.10/squad-talk.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",

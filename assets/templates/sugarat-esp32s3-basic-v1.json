@@ -3,12 +3,12 @@
   "id": "sugarat-esp32s3-basic-v1",
   "version": 1,
   "productId": "sugarat-esp32s3-round",
-  "source": "https://github.com/suoyousheng-bot/sugarat-hardware-kit",
+  "source": "https://github.com/deotamade/sugarat-hardware-kit",
   "lvgl": "8.3.11",
   "idf": "5.5.4",
-  "archiveBytes": 3851519,
-  "archiveSha256": "278c5c47564da77d1298f41061f01ef2a26c42b433113a68092887f5b2c7707f",
-  "unpackedBytes": 16227384,
+  "archiveBytes": 3851517,
+  "archiveSha256": "0eba1662a56c90edebd11220d53c58b77a547708dc0b79f025461ae0dac76bb9",
+  "unpackedBytes": 16227378,
   "files": [
     {
       "path": ".gitignore",
@@ -37,8 +37,8 @@
     },
     {
       "path": "SUGARAT_TEMPLATE.md",
-      "bytes": 2596,
-      "sha256": "b3f6fec9a19ee27ea010117810deb1cf293e3a1497c4bf429d503eca7dd955c4"
+      "bytes": 2590,
+      "sha256": "61392e6f70f3fa979743b4b8ca429cee20173c77897196ca34cd84c60f40b12b"
     },
     {
       "path": "TRADEMARK.md",

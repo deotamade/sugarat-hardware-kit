@@ -24,8 +24,8 @@
     "productKey": "sugarat_recorder",
     "title": "Sugarat Voice Recorder",
     "publishedVersion": "0.1.4",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-recorder",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-recorder.tar.gz"
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-recorder",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-recorder.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",

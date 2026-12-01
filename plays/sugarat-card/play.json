@@ -44,8 +44,8 @@
     "productKey": "sugarat_card",
     "title": "Sugarat Social Card",
     "publishedVersion": "0.1.7",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.13/plays/sugarat-card",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.13/sugarat-card.tar.gz"
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.13/plays/sugarat-card",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.13/sugarat-card.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",
