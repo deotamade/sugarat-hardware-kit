@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <title>Sugarat Cover</title>
 <link rel="stylesheet" href="/style.css">
@@ -28,6 +28,20 @@
   <button class="primary" id="upload" data-copy="upload">Upload to badge</button>
   <p class="foot" id="upload-note" data-copy="afterUpload">Choose whether to display it after uploading</p>
 </main>
-<dialog id="photo-dialog"><img id="detail-image" alt=""><h2 id="detail-name"></h2><button class="primary" id="show-photo" data-copy="show">Set as cover</button><button class="secondary" id="delete-photo" data-copy="delete">Delete photo</button><button class="quiet" id="close-dialog" data-copy="close">Close</button></dialog>
+<dialog id="photo-dialog"><img id="detail-image" alt=""><h2 id="detail-name"></h2><button class="primary" id="show-photo" data-copy="show">Set as cover</button><button class="secondary" id="delete-photo" data-copy="delete">Delete photo</button><p class="dialog-note" id="dialog-note" role="status" hidden></p><button class="quiet" id="close-dialog" data-copy="close">Close</button></dialog>
+<dialog class="shell-mask" id="shell-mask" aria-labelledby="shell-title" hidden>
+  <div class="shell-card">
+    <div class="shell-brand">Sugarat</div>
+    <h2 id="shell-title" data-copy="shellTitle" tabindex="-1" autofocus>Open in your phone browser</h2>
+    <div class="shell-icon" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="34" height="28" rx="4"/><path d="M3 14h34"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="10" r="1"/></svg></div>
+    <p data-copy="shellBody"></p>
+    <p data-copy="shellConnection"></p>
+    <div class="shell-url"><input id="shell-url" type="text" readonly aria-label="Badge web address"><button id="shell-copy" type="button" data-copy="shellCopy">Copy address</button></div>
+    <ol class="shell-steps" id="shell-steps"></ol>
+    <p data-copy="shellQR"></p>
+    <p class="shell-status" id="shell-status" role="status" hidden></p>
+    <button class="quiet" id="shell-continue" type="button" data-copy="shellContinue">Continue in this window</button>
+  </div>
+</dialog>
 <script src="/app.js" defer></script>
 </html>

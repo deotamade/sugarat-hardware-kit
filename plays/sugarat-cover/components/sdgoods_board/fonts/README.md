@@ -1,5 +1,5 @@
 ---
-description: "Bundled Sugarat symbol-font subsets and their redistribution license."
+description: "Bundled SDGOODS symbol-font subsets and their redistribution license."
 ---
 
 # Badge symbol fonts

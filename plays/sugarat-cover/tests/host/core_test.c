@@ -97,6 +97,10 @@ int main(int argc,char **argv)
     {char forged[256];const char *wrong="0123456789abcdef0123456789abcdef";snprintf(forged,sizeof(forged),"%s/%s.jpg",store.directory,wrong);
      FILE *file=fopen(forged,"wb");assert(file&&fwrite(photo,1,size,file)==size&&fclose(file)==0);
      assert(cv_store_load(&store,wrong,&bytes,&length)==CV_CORRUPT&&!bytes);assert(remove(forged)==0);}
+    {cv_store_t stale;const char *gone="fedcba9876543210fedcba9876543210";assert(cv_store_open(&stale,directory,gone,CV_EN,settings,&preferences)==CV_OK);
+     assert(stale.library.writable&&stale.library.count==1&&!strcmp(stale.current,a));
+     char empty[512];snprintf(empty,sizeof(empty),"%s/removed",argv[2]);assert(mkdir(empty,0700)==0);
+     assert(cv_store_open(&stale,empty,gone,CV_EN,settings,&preferences)==CV_OK);assert(stale.library.writable&&!stale.library.count&&!*stale.current);assert(remove(empty)==0);}
     cv_gesture_t gesture;cv_gesture_press(&gesture,180,200,3);cv_gesture_move(&gesture,230,200);cv_gesture_move(&gesture,180,200);assert(!cv_gesture_tap(&gesture,3,true));assert(cv_gesture_swipe(&gesture,80,200)==0);
     sdg_touch_window_t window={0};sdg_touch_window_begin(&window,100,3000);assert(sdg_touch_window_busy(&window,120));sdg_touch_window_end(&window,125,40);assert(sdg_touch_window_busy(&window,164));assert(!sdg_touch_window_busy(&window,165));
     sdg_touch_window_begin(&window,INT32_MAX-10,100);assert(sdg_touch_window_busy(&window,(int32_t)((uint32_t)INT32_MAX+20)));sdg_touch_window_end(&window,(int32_t)((uint32_t)INT32_MAX+20),40);assert(!sdg_touch_window_busy(&window,(int32_t)((uint32_t)INT32_MAX+60)));

@@ -6,7 +6,6 @@
 #include "sdgoods_nvs.h"
 #include "sdgoods_input.h"
 #include "esp_event.h"
-#include "esp_mac.h"
 #include "esp_now.h"
 #include "esp_random.h"
 #include "esp_timer.h"
@@ -50,7 +49,8 @@ static bool transmit(void *user,const uint8_t mac[6],const uint8_t *bytes,size_t
 static cv_error_t save_incoming(void *user,const uint8_t *bytes,size_t size,char id[CV_ID_LENGTH+1])
 {
     cv_device_t *d=user;xSemaphoreTake(d->library_mutex,portMAX_DELAY);sdgoods_touch_flash_window(3000);
-    cv_error_t error=cv_store_add(&d->store,bytes,size,id);sdgoods_touch_flash_window_end();
+    cv_error_t error=cv_store_add(&d->store,bytes,size,id);
+    sdgoods_touch_flash_window_end();
     cv_device_library_changed(d);xSemaphoreGive(d->library_mutex);return error;
 }
 static bool network_fault(cv_device_t *d)
@@ -142,7 +142,8 @@ static void worker(void *user)
         if(d->faulted)continue;
         if(d->now) {
             cv_link_tick(&d->link,milliseconds());packet_t packet;
-            for(unsigned i=0;i<4&&xQueueReceive(d->packets,&packet,0)==pdTRUE;i++)cv_link_receive(&d->link,packet.mac,packet.bytes,packet.size);
+            for(unsigned i=0;i<4&&xQueueReceive(d->packets,&packet,0)==pdTRUE;i++)
+                cv_link_receive(&d->link,packet.mac,packet.bytes,packet.size);
             xSemaphoreTake(d->mutex,portMAX_DELAY);d->status.phase=d->link.phase;d->status.peer_count=d->link.peer_count;
             for(unsigned i=0;i<d->link.peer_count;i++)memcpy(d->status.peers[i],d->link.peers[i].mac,6);
             memcpy(d->status.peer,d->link.peer,6);d->status.code=d->link.code;strcpy(d->status.saved,d->link.saved);
@@ -226,11 +227,13 @@ bool cv_device_start(cv_device_t *d,cv_backend_t *backend)
     char directory[192];sdgoods_touch_flash_window(3000);
     bool mounted=sdgoods_appdata_begin("sugarat_cover",directory,sizeof(directory))==ESP_OK;
     cv_error_t stored=cv_store_open(&d->store,mounted?directory:NULL,current,language==1?CV_ZH:CV_EN,write_settings,d);
-    if(stored==CV_OK&&!d->seeded&&!d->store.library.count&&d->settings_ready) {
+    /* The current cover cannot be deleted, so an empty folder means fresh or removed app data: seed it again. */
+    if(stored==CV_OK&&!d->store.library.count&&d->settings_ready) {
+        d->seeded=false;
         char id[CV_ID_LENGTH+1];stored=cv_store_add(&d->store,sample_start,(size_t)(sample_end-sample_start),id);
         if(stored==CV_OK)stored=cv_store_select(&d->store,id);
     }
-    if(stored==CV_OK&&!d->seeded&&d->store.library.count&&d->settings_ready){d->seeded=true;if(!write_settings(d,d->store.current,d->store.library.locale))stored=CV_SETTINGS;}
+    if(stored==CV_OK&&(!d->seeded||strcmp(current,d->store.current))&&d->store.library.count&&d->settings_ready){d->seeded=true;if(!write_settings(d,d->store.current,d->store.library.locale))stored=CV_SETTINGS;}
     sdgoods_touch_flash_window_end();
     if(!d->settings_ready&&stored==CV_OK)stored=CV_SETTINGS;
     if(settings_error!=CV_OK)stored=settings_error;

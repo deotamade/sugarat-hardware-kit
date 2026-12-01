@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-19",
+  "version": "0.1.0",
+  "stage": "internal-flash-candidate",
+  "application": {
+    "projectName": "threejs_badge",
+    "target": "esp32s3",
+    "espIdf": "v5.5.4",
+    "file": "threejs-paris-sdgoods-v0.1.0.bin",
+    "bytes": 2072656,
+    "sha256": "d10ed516c3be8002b68d26ce934f2ad87f39a4dac6aef9e8ffd65017e4ed009f",
+    "imageChecksumAndHashValid": true,
+    "applicationOnly": true,
+    "referencePartitionTableUnchanged": true
+  },
+  "host": {
+    "testsPassed": 14,
+    "pixelExactUpstreamScreens": [
+      "boot", "buddy", "encounter", "home", "play", "snake", "pong", "sphere-run", "roundtris"
+    ],
+    "simulatedTwoEndpointRecovery": true,
+    "familyRecordsAndCompactNvs": true
+  },
+  "device": {
+    "flashed": false,
+    "started": false,
+    "physicalTouchVerified": false,
+    "phoneSetupAndDrawingVerified": false,
+    "dualBadgeRadioVerified": false,
+    "dualBadgeHatchVerified": false
+  }
+}

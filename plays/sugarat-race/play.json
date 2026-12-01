@@ -1,7 +1,7 @@
 {
   "id": "sugarat-race",
   "name": "Round Race",
-  "version": "1.0.0",
+  "version": "0.2.1",
   "stage": 1,
   "target": "esp32s3",
   "productId": "sugarat-esp32s3-round",
@@ -25,15 +25,14 @@
     "productKey": "sugarat_race",
     "title": "Round Race",
     "publishedVersion": "0.2.1",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-race",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-race.tar.gz"
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/sugarat-race",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-race.tar.gz"
   },
   "sharedComponents": {
     "jpegenc": "shared/components/jpegenc",
     "lvgl": "shared/components/lvgl",
     "sdgoods_launcher": "shared/components/sdgoods_launcher",
     "sugarat_frame": "assets/components/sugarat-frame-stream/components/sugarat_frame",
-    "sugarat_game": "shared/components/sugarat_game",
     "sugarat_pixel": "assets/components/sugarat-pixel-characters/components/sugarat_pixel"
   }
 }

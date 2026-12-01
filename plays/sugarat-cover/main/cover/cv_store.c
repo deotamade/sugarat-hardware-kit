@@ -57,8 +57,9 @@ cv_error_t cv_store_open(cv_store_t *s,const char *directory,const char *current
     cv_error_t error=refresh(s);s->library.writable=error==CV_OK;s->library.error=error;
     if(error==CV_OK&&s->library.count&&!*s->current)strcpy(s->current,s->library.photos[0].id);
     else if(error==CV_OK&&*s->current) {
+        /* Uninstalling removes the photo folder but not saved settings; a missing cover falls back to the first remaining photo. */
         bool found=false;for(unsigned i=0;i<s->library.count;i++)if(!strcmp(s->current,s->library.photos[i].id))found=true;
-        if(!found){s->library.writable=false;s->library.error=CV_CORRUPT;return CV_CORRUPT;}
+        if(!found){*s->current=0;if(s->library.count)strcpy(s->current,s->library.photos[0].id);s->library.selected=0;}
     }
     return error;
 }

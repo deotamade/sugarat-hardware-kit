@@ -1,4 +1,4 @@
-# Sugarat firmware foundation
+# Sugarat SDGOODS firmware foundation
 
 This source template targets the documented ESP32-S3 round badge: 32MB Flash, 8MB Octal PSRAM, ST77916 360x360 display and CST816 touch. It derives from the supplied HelloApp baseline and retains upstream licensing. Sources: https://github.com/SDGOODS/SDGOODS-ESP32S3 and https://github.com/lvgl/lvgl/tree/v8.3.11.
 

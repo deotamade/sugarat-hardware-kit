@@ -7,7 +7,7 @@ typedef struct {
     char directory[192], current[CV_ID_LENGTH+1]; cv_library_t library;
     cv_settings_write_t save_settings; void *user;
 } cv_store_t;
-/** Read the private directory without formatting or deleting user photos. Empty current uses its first image. */
+/** Read the private directory without formatting or deleting user photos. An empty or missing current uses its first image, or none in an empty directory. */
 cv_error_t cv_store_open(cv_store_t *store, const char *directory, const char *current,
                         cv_locale_t locale, cv_settings_write_t save_settings, void *user);
 /** Validate, fsync and atomically publish a new photo; errors preserve every existing photo.

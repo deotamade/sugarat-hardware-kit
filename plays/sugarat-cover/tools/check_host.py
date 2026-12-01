@@ -5,6 +5,7 @@ import argparse
 import difflib
 import subprocess
 import tempfile
+import sys
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]

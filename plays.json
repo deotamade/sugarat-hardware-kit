@@ -7,6 +7,12 @@
       "sourceDirectory": "plays/lz-3d",
       "manifest": "plays/lz-3d/play.json"
     },
+    "orbit-musicbox": {
+      "version": "1.1.0",
+      "productId": "sugarat-esp32s3-round",
+      "sourceDirectory": "plays/orbit-musicbox",
+      "manifest": "plays/orbit-musicbox/play.json"
+    },
     "pomodoro-alarm": {
       "version": "1.1.0",
       "productId": "sugarat-esp32s3-round",
@@ -20,7 +26,7 @@
       "manifest": "plays/squad-talk/play.json"
     },
     "sugarat-armor": {
-      "version": "0.1.12",
+      "version": "0.1.13",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-armor",
       "manifest": "plays/sugarat-armor/play.json"
@@ -44,7 +50,7 @@
       "manifest": "plays/sugarat-card/play.json"
     },
     "sugarat-cover": {
-      "version": "0.1.4",
+      "version": "0.2.3",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-cover",
       "manifest": "plays/sugarat-cover/play.json"
@@ -61,6 +67,12 @@
       "sourceDirectory": "plays/sugarat-hamster",
       "manifest": "plays/sugarat-hamster/play.json"
     },
+    "sugarat-helm": {
+      "version": "1.4.1",
+      "productId": "sugarat-esp32s3-round",
+      "sourceDirectory": "plays/sugarat-helm",
+      "manifest": "plays/sugarat-helm/play.json"
+    },
     "sugarat-lunch": {
       "version": "0.1.6",
       "productId": "sugarat-esp32s3-round",
@@ -74,13 +86,13 @@
       "manifest": "plays/sugarat-pet/play.json"
     },
     "sugarat-race": {
-      "version": "1.0.0",
+      "version": "0.2.1",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-race",
       "manifest": "plays/sugarat-race/play.json"
     },
     "sugarat-radio": {
-      "version": "0.1.1",
+      "version": "0.1.2",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-radio",
       "manifest": "plays/sugarat-radio/play.json"
@@ -102,6 +114,18 @@
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-zodiac",
       "manifest": "plays/sugarat-zodiac/play.json"
+    },
+    "threejs-badge": {
+      "version": "0.1.0",
+      "productId": "sugarat-esp32s3-round",
+      "sourceDirectory": "plays/threejs-badge",
+      "manifest": "plays/threejs-badge/play.json"
+    },
+    "vinyl-disc": {
+      "version": "1.0.6",
+      "productId": "sugarat-esp32s3-round",
+      "sourceDirectory": "plays/vinyl-disc",
+      "manifest": "plays/vinyl-disc/play.json"
     }
   }
 }

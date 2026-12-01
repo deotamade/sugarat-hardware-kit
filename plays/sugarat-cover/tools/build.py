@@ -17,7 +17,7 @@ def main():
     args = parser.parse_args()
     env = {key: value for key, value in os.environ.items()
            if not any(part in key.upper() for part in ('KEY', 'SECRET', 'TOKEN', 'PASSWORD'))}
-    env.update(IDF_PATH=str(args.sdk.resolve()), IDF_TOOLS_PATH=str(args.tools.resolve()), IDF_PYTHON_ENV_PATH=sys.prefix)
+    env.update(IDF_PATH=str(args.sdk.resolve()), IDF_TOOLS_PATH=str(args.tools.resolve()), IDF_PYTHON_ENV_PATH=os.environ.get('IDF_PYTHON_ENV_PATH', sys.prefix))
     export = subprocess.run([sys.executable, str(args.sdk / 'tools/idf_tools.py'), 'export', '--format', 'key-value'],
                             env=env, check=True, capture_output=True, text=True)
     for line in export.stdout.splitlines():

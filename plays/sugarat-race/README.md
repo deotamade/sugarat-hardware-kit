@@ -1,5 +1,5 @@
 ---
-description: "Play tilt-controlled racing and marble time trials on a Sugarat round badge."
+description: "Play tilt-controlled racing and marble time trials on an SDGOODS round badge."
 ---
 
 # Sugarat Round Race
@@ -8,7 +8,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Sugarat Round Race provides two tilt-controlled games with three fixed maps each. Players steer automatically accelerating cars or roll a ball through checkpoints to the finish. Menus use horizontal swipes and 210×64-pixel action buttons. The firmware uses the Sugarat ESP32-S3 360×360 BSP, ESP-IDF 5.5.4 and LVGL 8.3.11 from hardware kit 0.2.1. Build, host checks and physical-device evidence are separate in [validation.json](validation.json).
+Sugarat Round Race provides two tilt-controlled games with three fixed maps each. Players steer automatically accelerating cars or roll a ball through checkpoints to the finish. Menus use horizontal swipes and 210×64-pixel action buttons. The firmware uses the SDGOODS ESP32-S3 360×360 BSP, ESP-IDF 5.5.4 and LVGL 8.3.11 from hardware kit 0.2.1. Build, host checks and physical-device evidence are separate in [validation.json](validation.json).
 
 ## Contents
 
@@ -56,6 +56,6 @@ The Game component owns menu controls and fonts. Map names and the maze hint are
 <a id="device-installation"></a>
 ## Device installation
 
-Follow the [hardware deployment procedure](../../../hardware-kits/sugarat-hardware-kit/references/deployment.md). Inspect the current chip, flash, partition table and selected app before writing. A successful build is not permission to replace a launcher. Install only the application BIN at an address established from that inspection; preserve NVS and appdata. Skipping a backup requires explicit user instruction.
+Follow the [hardware deployment procedure](../../../hardware-kits/sugarat-sdgoods/references/deployment.md). Inspect the current chip, flash, partition table and selected app before writing. A successful build is not permission to replace a launcher. Install only the application BIN at an address established from that inspection; preserve NVS and appdata. Skipping a backup requires explicit user instruction.
 
 The application retains the BSP shell, control center, power behavior and managed-app exit hooks. It does not modify partition tables or select OTA slots. A standalone write does not establish launcher installation compatibility. Refer to validation.json for the actual write, byte verification, startup and unverified acceptance items.

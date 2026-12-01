@@ -48,6 +48,11 @@ typedef struct {
     uint32_t completed_attempt; /* Last DHCP-completed join receipt; zero before a requested join completes. */
     int error, disconnect_reason;
     bool saved, portal;
+    /* Startup join with a network this device already knows is running; a UI shows its progress instead of setup.
+     * Cleared when one of them connects or every one failed. */
+    bool restoring;
+    /* The network being restored was shared by Sugarat (Saycraft) rather than saved by this component. */
+    bool shared;
     char ssid[33], ip[16], ap_ssid[33];
     unsigned count;
     sugarat_wifi_network_t networks[SUGARAT_WIFI_NETWORKS];
@@ -65,7 +70,9 @@ typedef struct {
 /** Explicit defaults: Sugarat hotspot, 15-minute setup window, 20-second join, three reconnects. */
 sugarat_wifi_config_t sugarat_wifi_default_config(void);
 /** Own the default Wi-Fi driver/netifs until destroy. NVS must already be initialized.
- * Refuses an already-owned Wi-Fi driver. Does not erase NVS. Loads only this component's namespace.
+ * Refuses an already-owned Wi-Fi driver. Does not erase NVS. Writes only this component's namespace.
+ * At startup it joins, among the networks it hears, this component's saved network first, then those Sugarat (Saycraft)
+ * shared in the read-only `sc_config` partition; `restoring` is set before this returns while any is known.
  * On failure, *out remains NULL and acquired resources are released. */
 esp_err_t sugarat_wifi_create(const sugarat_wifi_config_t *config, sugarat_wifi_t **out);
 /** Stop HTTP, radio and worker, then release callbacks/netifs. Call after deleting dependent UI.

@@ -142,7 +142,7 @@ void cv_link_receive(cv_link_t *l,const uint8_t source[6],const uint8_t *packet,
         l->offset=expected;l->started=l->now;send_next(l);return;
     }
     if(type==FINISH&&length==0&&l->receiver) {
-        if(l->phase==L_DONE){emit(l,DONE,NULL,0,true,true);return;}
+        if(l->phase==L_DONE){emit(l,DONE,NULL,0,true,false);return;}
         if(l->phase!=L_RECEIVE||l->offset!=l->total)return;
         uint8_t digest[32];cv_error_t error=CV_CORRUPT;
         if(cv_sha256(l->incoming,l->total,digest)&&cv_secure_equal(digest,l->digest,32))error=l->save(l->user,l->incoming,l->total,l->saved);

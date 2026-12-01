@@ -43,6 +43,7 @@
     "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-pet.tar.gz"
   },
   "sharedComponents": {
+    "epet_core": "shared/components/epet_core",
     "jpegenc": "shared/components/jpegenc",
     "lvgl": "shared/components/lvgl",
     "sdgoods_board": "shared/components/sdgoods_board",

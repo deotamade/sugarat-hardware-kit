@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write plays/threejs-badge/README.md
+/:
+  en: 1058069853771ae6
+  zh: 8f2616ceacc43f5d
+/threejs-paris-badge-for-sdgoods:
+  en: 65d8a320ddd6fa2a
+  zh: 0fab85610c35e9b8
+/threejs-paris-badge-for-sdgoods/touch-and-installation:
+  en: 0f128c2bce2e37c4
+  zh: 3649728060c38848
+/threejs-paris-badge-for-sdgoods/encounters-and-hatching:
+  en: 46a9a08efd383cc3
+  zh: 29d6153fbf885040
+/threejs-paris-badge-for-sdgoods/verification:
+  en: 9ebc3705bc450206
+  zh: 40002e7c881fbfa7

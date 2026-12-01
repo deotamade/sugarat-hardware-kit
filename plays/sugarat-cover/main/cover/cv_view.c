@@ -25,6 +25,7 @@ static lv_obj_t *button(cv_view_t *v,const char *copy,sw_icon_t icon,int x,int y
 {
     lv_obj_t *o=sw_button(v->content,icon,copy,tone==SW_TONE_TEXT?SW_BUTTON_PLAIN:SW_BUTTON_FILLED,tone);
     lv_obj_set_width(o,width);lv_obj_set_height(o,60);lv_obj_set_style_min_width(o,60,0);lv_obj_set_style_pad_hor(o,8,0);lv_obj_set_pos(o,x,y);sw_set_action(o,action);
+    if(width<=108){lv_obj_t *caption=lv_obj_get_child(o,-1);lv_obj_set_width(caption,width-16);lv_label_set_long_mode(caption,LV_LABEL_LONG_WRAP);lv_obj_set_style_text_align(caption,LV_TEXT_ALIGN_CENTER,0);lv_obj_set_style_text_font(caption,sw_font(SW_FONT_BODY),0);}
     lv_obj_add_flag(o,LV_OBJ_FLAG_PRESS_LOCK);return o;
 }
 static void title(cv_view_t *v,cv_copy_key_t key)
@@ -279,7 +280,7 @@ void cv_view_tick(cv_view_t *v,uint64_t now)
     if(v->closing&&!status.changing){v->closing=false;changed=true;if(status.error!=CV_OK){v->error=status.error;v->page=V_ERROR;}}
     if(status.library.count) {
         const char *id=status.library.photos[status.library.selected].id;
-        const char *display=v->page==V_DONE&&status.mode==CV_RECEIVE_MODE&&*status.saved?status.saved:id;
+        const char *display=(v->page==V_DONE&&status.mode==CV_RECEIVE_MODE)&&*status.saved?status.saved:id;
         if(strcmp(v->loaded,display)) {
             cv_error_t error=v->backend.pixels(v->backend.user,display,v->pixels[0]);
             if(error==CV_OK){strcpy(v->loaded,display);lv_img_cache_invalidate_src(&v->descriptors[0]);lv_obj_invalidate(v->images[0]);}

@@ -4,4 +4,4 @@ Recorded results for the community release. They describe the recorded build and
 
 ## Community release notes
 
-The reactor display and browser Bluetooth connection were verified during development. This source release was checked by building its repository and standalone projects.
+Verified on a physical Sugarat round badge with Chrome on macOS: the badge connects over Bluetooth and sends 50 control packets per second while flying, tilt input keeps working at any angle, tapping the centre cycles the camera with a short ring effect, and the control center overlay does not stop flight.

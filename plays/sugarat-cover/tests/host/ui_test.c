@@ -131,10 +131,11 @@ int main(int argc,char **argv)
     f.delay_close=false;f.status.error=CV_OK;drag(&view,&f,90,210,260,210,false);assert(view.page==V_ACTIONS);
     view.page=V_PAIR;view.dirty=true;f.status.phase=L_CONFIRM;tick(&view,100);unsigned confirmations=f.confirms;
     f.point=(lv_point_t){240,270};f.down=true;tick(&view,80);f.status.phase=L_RECEIVE;tick(&view,80);f.down=false;tick(&view,80);assert(f.confirms==confirmations&&view.page==V_PROGRESS);
+    f.status.mode=CV_IDLE;f.status.phase=L_OFF;view.page=V_COVER;view.dirty=true;tick(&view,100);
     FILE *expected=fopen(argv[3],"wb");assert(expected);
     const cv_page_t pages[]={V_COVER,V_ACTIONS,V_PHONE,V_SHARE,V_PEERS,V_WAIT,V_PAIR,V_PROGRESS,V_DONE,V_ERROR};
     const char *names[]={"cover","actions","phone","share","peers","waiting","pair","progress","saved","error"};
-    for(int language=CV_EN;language<=CV_ZH;language++)for(unsigned i=0;i<10;i++) {
+    for(int language=CV_EN;language<=CV_ZH;language++)for(unsigned i=0;i<sizeof(pages)/sizeof(pages[0]);i++) {
         f.status.library.locale=(cv_locale_t)language;f.status.mode=CV_RECEIVE_MODE;f.status.phase=L_OFF;f.status.error=CV_OK;f.status.ready=true;f.status.code=123456;f.status.progress=68;
         f.status.peer_count=1;f.status.peers[0][4]=0x12;f.status.peers[0][5]=0x34;strcpy(f.status.saved,f.status.library.photos[0].id);
         if(pages[i]==V_PHONE)f.status.mode=CV_PHONE_MODE;

@@ -18,24 +18,20 @@ enum {
     CONTROL_PERIOD_MS = 20,
     SCREEN_PERIOD_MS = 100,
     SAMPLE_TIMEOUT_MS = 220,
-    PANEL_TOP = 186,
-    PANEL_HIDDEN = 360,
+    VIEW_BUTTON_SIZE = 120,
+    RIPPLE_START = 72,
+    RIPPLE_END = 220,
+    RIPPLE_MS = 360,
 };
 static const char *const TAG = "sugarat_armor";
 
 static lv_obj_t *s_screen;
 static lv_obj_t *s_wait;
-static lv_obj_t *s_shade;
-static lv_obj_t *s_sheet;
-static lv_obj_t *s_sheet_status;
-static bool s_sheet_open;
-static void close_sheet(bool animate);
+static lv_obj_t *s_ripple;
 /* Written by the UI and read by the control task, or the reverse. */
 static volatile bool s_paused;
-static volatile bool s_pose_level;
 static volatile bool s_pose_ready;
 static volatile bool s_ready;
-static volatile bool s_boost;
 static bool s_sensor_started;
 static bool s_ble_started;
 static bool s_last_subscribed;
@@ -45,8 +41,6 @@ static uint32_t s_last_samples;
 static uint32_t s_last_sample_tick;
 static float s_nose_up;
 static float s_bank_right;
-static float s_center_nose;
-static float s_center_bank;
 
 /* Pose fusion: the gyro carries the angle from sample to sample and gravity pulls it back over
  * FUSE_TAU_S, so moving the hand without turning it does not read as tilt. */
@@ -135,21 +129,14 @@ static bool read_pose(void)
     const float gravity = hypotf(hypotf(imu.accel_g.x, imu.accel_g.y), imu.accel_g.z);
     const bool fresh = imu.sensor_ok && s_last_samples &&
         lv_tick_elaps(s_last_sample_tick) < SAMPLE_TIMEOUT_MS;
-    /* The Center button needs the badge roughly flat; flying works at any angle, saturating past
-     * full tilt, and stops only when the sensor stops reporting. */
-    s_pose_level = fresh && gravity >= 0.7f && gravity <= 1.3f && imu.accel_g.z >= 0.866f * gravity;
+    /* Flying works at any angle, saturating past full tilt, and stops only when the sensor stops
+     * reporting. */
     if (!fresh) {
         s_fused = false;
         return false;
     }
     fuse_pose(&imu, gravity >= 0.6f && gravity <= 1.4f);
     return true;
-}
-
-static void center_pose(void)
-{
-    s_center_bank = s_bank_right;
-    s_center_nose = s_nose_up;
 }
 
 /* Reads the pose and sends a control packet every CONTROL_PERIOD_MS on its own task, so screen
@@ -161,13 +148,7 @@ static void control_task(void *arg)
     for (;;) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(CONTROL_PERIOD_MS));
         const bool subscribed = armor_ble_subscribed();
-        if (subscribed != s_last_subscribed) {
-            s_last_subscribed = subscribed;
-            /* Neutral is the badge lying flat, so a new connection flies straight away. */
-            s_center_bank = 0;
-            s_center_nose = 0;
-            s_boost = false;
-        }
+        s_last_subscribed = subscribed;
         s_pose_ready = s_sensor_started && read_pose();
         /* A system overlay pauses the screen only: palms brushing the edge open it while the badge
          * is held, and flight must not stop for that. */
@@ -176,9 +157,10 @@ static void control_task(void *arg)
             ESP_LOGI(TAG, "ARMOR %s (pose %s, overlay %s)", ready ? "flying" : "not ready",
                 s_pose_ready ? "ok" : "stale", s_paused ? "open" : "closed");
         }
-        const float turn = ready ? shape_axis(wrap180(s_bank_right - s_center_bank), FULL_BANK_DEG) : 0;
-        const float climb = ready ? shape_axis(wrap180(s_nose_up - s_center_nose), FULL_NOSE_DEG) : 0;
-        armor_ble_send(ready, s_boost, turn, climb, s_view_count);
+        /* Neutral is the badge lying flat, so a new connection flies straight away. */
+        const float turn = ready ? shape_axis(wrap180(s_bank_right), FULL_BANK_DEG) : 0;
+        const float climb = ready ? shape_axis(wrap180(s_nose_up), FULL_NOSE_DEG) : 0;
+        armor_ble_send(ready, false, turn, climb, s_view_count);
         s_ready = ready;
         if (subscribed && ++logged % 50 == 0) {
             ESP_LOGI(TAG, "ARMOR pose nose=%.1f bank=%.1f gravity nose=%.1f bank=%.1f turn=%.2f climb=%.2f",
@@ -192,38 +174,52 @@ static void update_screen(lv_timer_t *timer)
     const bool subscribed = armor_ble_subscribed();
     if (subscribed != s_ui_subscribed) {
         s_ui_subscribed = subscribed;
-        close_sheet(false);
         if (subscribed) lv_obj_add_flag(s_wait, LV_OBJ_FLAG_HIDDEN);
         else lv_obj_clear_flag(s_wait, LV_OBJ_FLAG_HIDDEN);
     }
-
-    if (s_sheet_open) {
-        const char *status = !s_pose_ready ? "Motion sensor not responding"
-            : "Flight controls";
-        if (lv_label_get_text(s_sheet_status) != status) lv_label_set_text_static(s_sheet_status, status);
-    }
 }
 
-static void on_center(lv_event_t *event)
+static void grow_ripple(void *target, int32_t progress)
 {
-    if (!s_pose_level || !armor_ble_subscribed() || s_paused) return;
-    center_pose();
+    const int32_t size = RIPPLE_START + (RIPPLE_END - RIPPLE_START) * progress / 256;
+    lv_obj_set_size(target, size, size);
+    lv_obj_center(target);
+    lv_obj_set_style_border_opa(target, 255 - progress, 0);
+    lv_obj_set_style_border_width(target, 6 - progress * 5 / 256, 0);
+}
+
+static void hide_ripple(lv_anim_t *animation)
+{
+    lv_obj_add_flag(s_ripple, LV_OBJ_FLAG_HIDDEN);
+}
+
+/* One fading ring per tap over the still cover: only the ring's area is redrawn, for RIPPLE_MS. */
+static void start_ripple(void)
+{
+    lv_anim_del(s_ripple, grow_ripple);
+    lv_obj_clear_flag(s_ripple, LV_OBJ_FLAG_HIDDEN);
+    lv_anim_t animation;
+    lv_anim_init(&animation);
+    lv_anim_set_var(&animation, s_ripple);
+    lv_anim_set_exec_cb(&animation, grow_ripple);
+    lv_anim_set_values(&animation, 0, 255);
+    lv_anim_set_time(&animation, RIPPLE_MS);
+    lv_anim_set_path_cb(&animation, lv_anim_path_ease_out);
+    lv_anim_set_ready_cb(&animation, hide_ripple);
+    lv_anim_start(&animation);
 }
 
 static void on_view(lv_event_t *event)
 {
-    if (s_pose_ready && armor_ble_subscribed()) s_view_count++;
-}
-
-static void on_boost(lv_event_t *event)
-{
-    s_boost = lv_event_get_code(event) == LV_EVENT_PRESSING;
+    if (!armor_ble_subscribed()) return;
+    if (s_pose_ready) s_view_count++;
+    ESP_LOGI(TAG, "ARMOR view %u", s_view_count);
+    start_ripple();
 }
 
 static void pause_armor(void)
 {
     s_paused = true;
-    close_sheet(false);
     ESP_LOGI(TAG, "ARMOR overlay open");
 }
 
@@ -367,102 +363,18 @@ static void create_wait_page(void)
     lv_obj_align(hint, LV_ALIGN_CENTER, 0, 55);
 }
 
-static void move_sheet(void *target, int32_t y)
+/* The single control: tapping the reactor core at the screen centre cycles the browser view. */
+static void create_view_button(void)
 {
-    lv_obj_set_y(target, y);
-}
+    s_ripple = reactor_ring(s_screen, RIPPLE_START, 0, 0x67eaff, 6);
+    lv_obj_set_style_bg_opa(s_ripple, LV_OPA_TRANSP, 0);
+    lv_obj_add_flag(s_ripple, LV_OBJ_FLAG_HIDDEN);
 
-static void hide_sheet(lv_anim_t *animation)
-{
-    lv_obj_add_flag(s_sheet, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(s_shade, LV_OBJ_FLAG_HIDDEN);
-}
-
-static void slide_sheet(int y, bool closing)
-{
-    lv_anim_t animation;
-    lv_anim_init(&animation);
-    lv_anim_set_var(&animation, s_sheet);
-    lv_anim_set_exec_cb(&animation, move_sheet);
-    lv_anim_set_values(&animation, lv_obj_get_y(s_sheet), y);
-    lv_anim_set_time(&animation, 200);
-    lv_anim_set_path_cb(&animation, lv_anim_path_ease_out);
-    if (closing) lv_anim_set_ready_cb(&animation, hide_sheet);
-    lv_anim_start(&animation);
-}
-
-static void open_sheet(void)
-{
-    if (!s_last_subscribed || s_paused || s_sheet_open) return;
-    s_sheet_open = true;
-    lv_obj_clear_flag(s_shade, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_clear_flag(s_sheet, LV_OBJ_FLAG_HIDDEN);
-    slide_sheet(PANEL_TOP, false);
-}
-
-static void close_sheet(bool animate)
-{
-    s_boost = false;
-    if (!s_sheet_open && animate) return;
-    s_sheet_open = false;
-    if (animate) {
-        slide_sheet(PANEL_HIDDEN, true);
-    } else {
-        lv_anim_del(s_sheet, move_sheet);
-        move_sheet(s_sheet, PANEL_HIDDEN);
-        hide_sheet(NULL);
-    }
-}
-
-static void dismiss_sheet(lv_event_t *event)
-{
-    if (lv_event_get_code(event) == LV_EVENT_GESTURE) {
-        lv_indev_t *input = lv_indev_get_act();
-        if (!input || lv_indev_get_gesture_dir(input) != LV_DIR_BOTTOM) return;
-        lv_indev_wait_release(input);
-    }
-    close_sheet(true);
-}
-
-static lv_obj_t *add_button(const char *text, int x, int width, uint32_t color)
-{
-    lv_obj_t *button = lv_btn_create(s_sheet);
-    lv_obj_set_size(button, width, 42);
-    lv_obj_set_pos(button, x, 45);
-    lv_obj_set_style_bg_color(button, lv_color_hex(color), 0);
-    lv_obj_t *label = sw_label(button, text, SW_FONT_BODY, SW_TONE_TEXT);
-    lv_obj_center(label);
-    return button;
-}
-
-static void create_sheet(void)
-{
-    s_shade = surface(s_screen, 360, 360, 0x01070c);
-    lv_obj_set_style_bg_opa(s_shade, LV_OPA_50, 0);
-    lv_obj_add_flag(s_shade, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_add_event_cb(s_shade, dismiss_sheet, LV_EVENT_SHORT_CLICKED, NULL);
-    s_sheet = surface(s_screen, 300, 174, 0x102332);
-    lv_obj_set_pos(s_sheet, 30, PANEL_HIDDEN);
-    lv_obj_set_style_radius(s_sheet, 25, 0);
-    lv_obj_add_flag(s_sheet, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_clear_flag(s_sheet, LV_OBJ_FLAG_GESTURE_BUBBLE);
-    lv_obj_add_event_cb(s_sheet, dismiss_sheet, LV_EVENT_GESTURE, NULL);
-
-    lv_obj_t *handle = surface(s_sheet, 40, 4, 0x6aa5b5);
-    lv_obj_align(handle, LV_ALIGN_TOP_MID, 0, 7);
-    lv_obj_set_style_radius(handle, LV_RADIUS_CIRCLE, 0);
-    s_sheet_status = sw_label(s_sheet, "Flight controls", SW_FONT_BODY, SW_TONE_TEXT);
-    lv_obj_align(s_sheet_status, LV_ALIGN_TOP_MID, 0, 17);
-
-    lv_obj_t *center = add_button("Center", 44, 64, 0x23425f);
-    lv_obj_add_event_cb(center, on_center, LV_EVENT_SHORT_CLICKED, NULL);
-    lv_obj_t *boost = add_button("Boost", 116, 68, 0x7c3a28);
-    lv_obj_add_event_cb(boost, on_boost, LV_EVENT_PRESSING, NULL);
-    lv_obj_add_event_cb(boost, on_boost, LV_EVENT_RELEASED, NULL);
-    lv_obj_add_event_cb(boost, on_boost, LV_EVENT_PRESS_LOST, NULL);
-    lv_obj_t *view = add_button("View", 192, 64, 0x23425f);
-    lv_obj_add_event_cb(view, on_view, LV_EVENT_SHORT_CLICKED, NULL);
-    hide_sheet(NULL);
+    lv_obj_t *button = reactor_ring(s_screen, VIEW_BUTTON_SIZE, 0, 0, 0);
+    lv_obj_add_flag(button, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_color(button, lv_color_hex(0x67eaff), LV_STATE_PRESSED);
+    lv_obj_set_style_bg_opa(button, LV_OPA_30, LV_STATE_PRESSED);
+    lv_obj_add_event_cb(button, on_view, LV_EVENT_SHORT_CLICKED, NULL);
 }
 
 void ui_helloapp_start(void)
@@ -489,9 +401,8 @@ void ui_helloapp_start(void)
     lv_obj_set_style_bg_opa(s_screen, LV_OPA_COVER, 0);
 
     create_reactor();
-    sdgoods_swipe_up_bind(s_screen, open_sheet);
+    create_view_button();
     create_wait_page();
-    create_sheet();
 
     lv_scr_load(s_screen);
     sdgoods_app_shell_bind(s_screen);

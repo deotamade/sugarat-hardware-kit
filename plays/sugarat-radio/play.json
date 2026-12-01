@@ -1,7 +1,7 @@
 {
   "id": "sugarat-radio",
   "name": "Sugarat Radio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "stage": 1,
   "target": "esp32s3",
   "display": {
@@ -37,13 +37,12 @@
   "community": {
     "playId": 21,
     "productKey": "sugarat-play-4",
-    "title": "Sugarat Radio · New Flow Integration Test",
-    "publishedVersion": "0.1.1",
-    "sourceUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-radio",
-    "attachmentUrl": "https://github.com/suoyousheng-bot/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-radio.tar.gz"
+    "title": "Sugarat Radio",
+    "publishedVersion": "0.1.2",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/sugarat-radio",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-radio.tar.gz"
   },
   "sharedComponents": {
-    "lvgl": "shared/components/lvgl",
-    "sugarat_wifi_ui": "assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui"
+    "lvgl": "shared/components/lvgl"
   }
 }

@@ -23,6 +23,7 @@
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "nvs.h"
+#include "nvs_flash.h"
 #include "cJSON.h"
 #include "lwip/inet.h"
 
@@ -33,6 +34,8 @@ static const char *TAG = "sugarat_wifi";
 typedef enum { CMD_SCAN, CMD_JOIN, CMD_PORTAL, CMD_FORGET, CMD_STOP } command_kind_t;
 typedef struct { command_kind_t kind; bool open; uint32_t attempt; wifi_config_t station; } command_t;
 typedef struct { uint32_t version; wifi_config_t station; } saved_config_t;
+/* This component's saved network, then those Sugarat shared through Saycraft (at most 5). */
+#define RESTORE_MAX 6
 struct sugarat_wifi {
     sugarat_wifi_config_t config;
     char prefix[20], csrf[33];
@@ -52,6 +55,9 @@ struct sugarat_wifi {
     sugarat_wifi_dns_t *dns;
     uint32_t next_attempt, active_attempt;
     uint32_t event_sequence;
+    wifi_config_t restore[RESTORE_MAX];
+    bool restore_shared[RESTORE_MAX], restore_tried[RESTORE_MAX];
+    unsigned restore_count;
 };
 extern const uint8_t portal_html_start[] asm("_binary_portal_html_start");
 extern const uint8_t portal_html_end[] asm("_binary_portal_html_end");
@@ -357,21 +363,96 @@ static void begin_join(sugarat_wifi_t *w) {
         emit(w, SUGARAT_WIFI_EVENT_CONNECTING, ESP_OK);
     } else { phase(w, SW_FAILED, err); emit(w, SUGARAT_WIFI_EVENT_FAILED, err); }
 }
-static void worker(void *arg) {
-    sugarat_wifi_t *w = arg;
+static void remember(sugarat_wifi_t *w, const wifi_config_t *station, bool shared) {
+    if (w->restore_count >= RESTORE_MAX || !station->sta.ssid[0]) return;
+    /* The same SSID with different passwords stays twice: one of them may be outdated. */
+    for (unsigned i = 0; i < w->restore_count; ++i)
+        if (!memcmp(w->restore[i].sta.ssid, station->sta.ssid, sizeof(station->sta.ssid))
+            && !memcmp(w->restore[i].sta.password, station->sta.password, sizeof(station->sta.password))) return;
+    unsigned i = w->restore_count++;
+    w->restore[i] = *station; w->restore_shared[i] = shared; resolve_station(&w->restore[i]);
+}
+/* Saycraft keeps the Wi-Fi Sugarat provisioned under namespace "saycraft" of the `sc_config` partition: ssid/password first,
+ * then ssid1..ssid4 with pass1..pass4. The partition exists only when this firmware runs as an app delivered by Saycraft. */
+static void load_shared(sugarat_wifi_t *w) {
+    esp_err_t err = nvs_flash_init_partition("sc_config");
+    if (err != ESP_OK) { ESP_LOGI(TAG, "shared_unavailable error=%d", err); return; }
+    nvs_handle_t handle; unsigned found = 0;
+    if ((err = nvs_open_from_partition("sc_config", "saycraft", NVS_READONLY, &handle)) != ESP_OK) ESP_LOGI(TAG, "shared_unavailable error=%d", err);
+    else {
+        for (unsigned i = 0; i < 5; ++i) {
+            char ssid_key[8], pass_key[10];
+            if (i == 0) { strcpy(ssid_key, "ssid"); strcpy(pass_key, "password"); }
+            else { snprintf(ssid_key, sizeof(ssid_key), "ssid%u", i); snprintf(pass_key, sizeof(pass_key), "pass%u", i); }
+            wifi_config_t station = {0};
+            size_t ssid_bytes = sizeof(station.sta.ssid) + 1, pass_bytes = sizeof(station.sta.password) + 1;
+            char ssid[33], password[65];
+            if (nvs_get_str(handle, ssid_key, ssid, &ssid_bytes) != ESP_OK || !ssid[0]) continue;
+            if (nvs_get_str(handle, pass_key, password, &pass_bytes) != ESP_OK) password[0] = 0;
+            memcpy(station.sta.ssid, ssid, strnlen(ssid, sizeof(station.sta.ssid)));
+            memcpy(station.sta.password, password, strnlen(password, sizeof(station.sta.password)));
+            station.sta.threshold.authmode = password[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
+            station.sta.pmf_cfg.capable = true;
+            remember(w, &station, true); found++;
+            wipe(password, sizeof(password)); wipe(&station, sizeof(station));
+        }
+        nvs_close(handle);
+        ESP_LOGI(TAG, "shared_networks found=%u", found);
+    }
+    nvs_flash_deinit_partition("sc_config");
+}
+static void load_saved(sugarat_wifi_t *w) {
     saved_config_t saved = {0}; nvs_handle_t handle;
     if (nvs_open("sugarat_wifi", NVS_READONLY, &handle) == ESP_OK) {
         size_t bytes = sizeof(saved); esp_err_t err = nvs_get_blob(handle, "station", &saved, &bytes); nvs_close(handle);
-        if (err == ESP_OK && bytes == sizeof(saved) && saved.version == 1 && saved.station.sta.ssid[0]) { w->candidate = saved.station; resolve_station(&w->candidate); begin_join(w); }
+        if (err == ESP_OK && bytes == sizeof(saved) && saved.version == 1) remember(w, &saved.station, false);
     }
     wipe(&saved, sizeof(saved));
-    if (!w->joining) scan(w);
+}
+static void end_restore(sugarat_wifi_t *w) {
+    wipe(w->restore, sizeof(w->restore)); w->restore_count = 0;
+    lock(w); bool changed = w->state.restoring; w->state.restoring = false; w->state.shared = false; if (changed) w->state.revision++; unlock(w);
+}
+static bool heard(sugarat_wifi_t *w, const wifi_config_t *station) {
+    lock(w);
+    bool found = false;
+    for (unsigned i = 0; i < w->state.count && !found; ++i) found = !memcmp(w->records[i].ssid, station->sta.ssid, sizeof(station->sta.ssid));
+    unlock(w);
+    return found;
+}
+/* Join the next known network the last scan heard, in priority order; with none heard, the first known one is tried once
+ * so a hidden network still connects. Returns false and ends restoring when nothing is left to try. */
+static bool restore_next(sugarat_wifi_t *w) {
+    for (;;) {
+        bool any_tried = false;
+        for (unsigned i = 0; i < w->restore_count; ++i) any_tried |= w->restore_tried[i];
+        int pick = -1;
+        for (unsigned i = 0; i < w->restore_count && pick < 0; ++i) if (!w->restore_tried[i] && heard(w, &w->restore[i])) pick = (int)i;
+        if (pick < 0 && !any_tried && w->restore_count) pick = 0;
+        if (pick < 0) { end_restore(w); return false; }
+        w->restore_tried[pick] = true; w->candidate = w->restore[pick]; w->reconnects = 0; w->retry_at = 0;
+        lock(w); w->state.shared = w->restore_shared[pick]; w->state.revision++; unlock(w);
+        ESP_LOGI(TAG, "restore_join shared=%u", (unsigned)w->restore_shared[pick]);
+        begin_join(w);
+        if (w->joining) return true;
+    }
+}
+/* A failed join during startup restore moves on to the next known network before reporting failure. */
+static void join_failed(sugarat_wifi_t *w, esp_err_t err) {
+    if (w->restore_count && restore_next(w)) return;
+    phase(w, SW_FAILED, err); emit(w, SUGARAT_WIFI_EVENT_FAILED, err);
+}
+static void worker(void *arg) {
+    sugarat_wifi_t *w = arg;
+    nvs_handle_t handle;
+    if (w->restore_count) { scan(w); restore_next(w); }
+    else scan(w);
     for (;;) {
         command_t c = {0};
         if (xQueueReceive(w->commands, &c, pdMS_TO_TICKS(200)) == pdTRUE) {
             if (c.kind == CMD_STOP) { wipe(&c,sizeof(c)); break; }
             if (c.kind == CMD_SCAN) scan(w);
-            else if (c.kind == CMD_JOIN) { w->candidate = c.station; w->active_attempt = c.attempt; w->reconnects = 0; w->retry_at = 0; begin_join(w); }
+            else if (c.kind == CMD_JOIN) { end_restore(w); w->candidate = c.station; w->active_attempt = c.attempt; w->reconnects = 0; w->retry_at = 0; begin_join(w); }
             else if (c.kind == CMD_PORTAL) {
                 esp_err_t err = c.open ? open_portal(w) : close_portal(w);
                 if (err != ESP_OK) phase(w, SW_FAILED, err);
@@ -384,6 +465,7 @@ static void worker(void *arg) {
                 }
             }
             else if (c.kind == CMD_FORGET) {
+                end_restore(w);
                 esp_err_t err = nvs_open("sugarat_wifi", NVS_READWRITE, &handle);
                 if (err == ESP_OK) { err = nvs_erase_key(handle, "station"); if (err == ESP_ERR_NVS_NOT_FOUND) err = ESP_OK; if (err == ESP_OK) err = nvs_commit(handle); nvs_close(handle); }
                 if (err == ESP_OK) { w->joining = false; w->retry_at = 0; wipe(&w->candidate, sizeof(w->candidate)); esp_wifi_disconnect(); lock(w); w->state.saved = false; w->state.ssid[0] = 0; w->state.ip[0] = 0; unlock(w); }
@@ -400,6 +482,7 @@ static void worker(void *arg) {
             w->joining = false; w->retry_at = 0; w->reconnects = 0;
             esp_err_t err = storage_write(w);
             lock(w); w->state.saved = err == ESP_OK; w->state.completed_attempt = w->active_attempt; unlock(w);
+            if (w->restore_count) end_restore(w);
             phase(w, SW_CONNECTED, err);
             if (err != ESP_OK) emit(w, SUGARAT_WIFI_EVENT_STORAGE_FAILED, err);
             else {
@@ -413,10 +496,10 @@ static void worker(void *arg) {
             if (w->joining || s.phase == SW_CONNECTED) {
                 w->joining = false;
                 if (w->reconnects++ < w->config.reconnect_attempts) { w->retry_at = now_ms() + 1500; phase(w, SW_CONNECTING, ESP_OK); }
-                else { w->retry_at = 0; phase(w, SW_FAILED, ESP_ERR_WIFI_NOT_CONNECT); emit(w, SUGARAT_WIFI_EVENT_FAILED, ESP_ERR_WIFI_NOT_CONNECT); }
+                else { w->retry_at = 0; join_failed(w, ESP_ERR_WIFI_NOT_CONNECT); }
             }
         }
-        if (w->joining && now_ms() > w->join_deadline) { w->joining = false; esp_wifi_disconnect(); phase(w, SW_FAILED, ESP_ERR_TIMEOUT); emit(w, SUGARAT_WIFI_EVENT_FAILED, ESP_ERR_TIMEOUT); }
+        if (w->joining && now_ms() > w->join_deadline) { w->joining = false; esp_wifi_disconnect(); join_failed(w, ESP_ERR_TIMEOUT); }
         if (w->retry_at && now_ms() >= w->retry_at) { w->retry_at = 0; begin_join(w); }
         if (w->server && now_ms() > w->portal_deadline) { esp_err_t err = close_portal(w); if (err != ESP_OK) phase(w, SW_FAILED, err); }
     }
@@ -475,6 +558,9 @@ esp_err_t sugarat_wifi_create(const sugarat_wifi_config_t *config, sugarat_wifi_
     int8_t power;
     err = esp_wifi_get_max_tx_power(&power); if (err != ESP_OK) goto fail;
     ESP_LOGI(TAG, "radio_ready max_tx_power_quarter_dbm=%d", (int)power);
+    load_saved(w); unsigned saved_count = w->restore_count; load_shared(w);
+    ESP_LOGI(TAG, "restore_candidates saved=%u shared=%u", saved_count, w->restore_count - saved_count);
+    w->state.restoring = w->restore_count > 0;
     if (xTaskCreate(worker, "sugarat_wifi", 6144, w, 4, &w->task) != pdPASS) { err = ESP_ERR_NO_MEM; goto fail; }
     *out = w; return ESP_OK;
 fail:

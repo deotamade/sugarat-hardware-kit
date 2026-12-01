@@ -1,4 +1,4 @@
-# Sugarat firmware foundation
+# Sugarat SDGOODS firmware foundation
 
 This project adds the application described in [README.md](README.md). Its local changes include bilingual Watch font subsets, Wi-Fi/ESP-NOW services and a serialized touch/flash gate. The foundation inventory below identifies the reviewed seed.
 

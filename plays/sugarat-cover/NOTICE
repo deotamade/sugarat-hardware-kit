@@ -98,13 +98,3 @@ components/sdgoods_board/src/sdgoods_boot_gif.c 是谷仓次元屏的开机动�
 Sugarat Cover application
 ================================================================
 Copyright (c) 2026 Deotaland. Application code: Apache-2.0.
-The SDGOODS foundation and its notices above are retained.
-This application adds a local bilingual gallery, ephemeral P-256/AES-GCM photo exchange,
-and a serialized touch/flash gate. The application retains the platform partition table.
-The Watch fonts use Source Han Sans SC and Montserrat under their retained OFL notices;
-Font Awesome icon artwork retains the component CC BY 4.0 notice.
-The default sunset image is reused from examples/ui-theme-lab/assets/golden-hour-source.png.
-The application crypto implementation derives from the repository's Sugarat Pet crypto helper.
-
-Sugarat Cover captive DNS reuses the MIT-licensed Sugarat Wi-Fi DNS receiver,
-bounded DNS packet parser and subnet helper from the Sugarat Radio application.

@@ -1,5 +1,5 @@
 ---
-description: "在 Sugarat 圆屏徽章上游玩体感赛车和滚珠竞速。"
+description: "在 SDGOODS 圆屏徽章上游玩体感赛车和滚珠竞速。"
 ---
 
 # Sugarat 圆屏竞速
@@ -56,6 +56,6 @@ Game组件拥有菜单控件和字体。地图名和迷宫提示是由design/gen
 <a id="device-installation"></a>
 ## 设备安装
 
-遵循[硬件部署流程](../../../hardware-kits/sugarat-hardware-kit/references/deployment.md)，写入前检查当前芯片、Flash、分区表和启动应用。构建成功不代表可以替换启动器。只把应用BIN写入本次检测确定的地址，保留NVS和appdata；跳过备份需要用户明确指示。
+遵循[硬件部署流程](../../../hardware-kits/sugarat-sdgoods/references/deployment.md)，写入前检查当前芯片、Flash、分区表和启动应用。构建成功不代表可以替换启动器。只把应用BIN写入本次检测确定的地址，保留NVS和appdata；跳过备份需要用户明确指示。
 
 应用保留BSP外壳、控制中心、电源行为和受管理应用的退出钩子，不修改分区表，也不选择OTA槽。单应用写入不能建立启动器安装兼容性结论。实际写入、字节校验、启动和未验证项目以validation.json为准。

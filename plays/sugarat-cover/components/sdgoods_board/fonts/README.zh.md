@@ -1,5 +1,5 @@
 ---
-description: "Sugarat 自带符号字体子集及其再分发许可。"
+description: "SDGOODS 自带符号字体子集及其再分发许可。"
 ---
 
 # 徽章符号字体
