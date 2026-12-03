@@ -27,7 +27,7 @@ static void poll(void)
 
 ## 请求与响应
 
-`sugarat_https_request_default()` 选择 GET、64 KiB 响应上限、12000 ms 超时和 PSRAM 响应体。其他请求设置 `method`、`headers`、`body`、`body_length` 和 `content_type`；带请求体时必须提供内容类型。只接受 `https://` 地址。重定向以 3xx 状态码返回，不会自动跟随，因此凭据不会被发往其他主机。只要收到 HTTP 状态码（包括 4xx 和 5xx），`sugarat_https_perform()` 就返回 `ESP_OK`；请检查 `response.status`。响应体超过 `max_response_bytes` 时返回 `ESP_ERR_INVALID_SIZE`，`status` 仍会设置。没有状态码时返回 `esp_http_client` 或 TLS 的错误。响应体以 NUL 结尾，为空时是 `NULL`。所有任务的请求依次执行，因此同一时间只有一个 TLS 会话占用内部 RAM。
+`sugarat_https_request_default()` 选择 GET、64 KiB 响应上限、12000 ms 超时和 PSRAM 响应体。其他请求设置 `method`、`headers`、`body`、`body_length` 和 `content_type`；带请求体时必须提供内容类型。只接受 `https://` 地址。重定向以 3xx 状态码返回，不会自动跟随，因此凭据不会被发往其他主机。只要收到 HTTP 状态码（包括 4xx 和 5xx），`sugarat_https_perform()` 就返回 `ESP_OK`；请检查 `response.status`。响应体超过 `max_response_bytes` 时返回 `ESP_ERR_INVALID_SIZE`，`status` 仍会设置。没有状态码时返回 `esp_http_client` 或 TLS 的错误。响应体以 NUL 结尾，为空时是 `NULL`。所有任务的请求依次执行，因此同一时间只有一个 TLS 会话占用内部 RAM。 请求使用二值信号量，避免 TLS 握手期间持续继承其他任务的优先级。
 
 ## 退避
 

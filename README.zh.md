@@ -46,7 +46,7 @@ description: "使用独立的硬件资料、源码模板、UI 主题和 Agent Sk
 <a id="give-this-kit-to-an-agent"></a>
 ## 交给其他 Agent
 
-复制 [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) 给常用 Agent，再描述想做的应用。文案指向固定的 [v0.3.16 Agent 入口](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.16/AGENTS.md)；同版本完整资源包可从 [v0.3.16 源码 ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.16.zip) 获取。接收方 Agent 先读 [AGENTS.md](AGENTS.md) 和 [SKILL.md](SKILL.md)，再下载该版本资源。支持 Skill 安装的工具必须保留整个目录，包括资源和脚本。
+复制 [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) 给常用 Agent，再描述想做的应用。文案指向固定的 [v0.3.17 Agent 入口](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.17/AGENTS.md)；同版本完整资源包可从 [v0.3.17 源码 ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.17.zip) 获取。接收方 Agent 先读 [AGENTS.md](AGENTS.md) 和 [SKILL.md](SKILL.md)，再下载该版本资源。支持 Skill 安装的工具必须保留整个目录，包括资源和脚本。
 
 可用 `python3 scripts/kit.py prompt --repo <repository-url> --ref <release-tag-or-commit> --task <application-request>` 为实际发布地址生成一句话。此命令只生成文字，不发布仓库，也不检查访问权限；产品的复制按钮可以直接复制其输出。
 
@@ -220,7 +220,7 @@ Sugarat 玩法社区中提供「做同款」的官方玩法，完整源码都在
 | `sugarat-lunch` | Lunch Shuffle | 0.1.6 | 0.1.6 | [sugarat-lunch.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-lunch.tar.gz) |
 | `sugarat-pet` | Pocket Companion | 0.2.2 | 0.1.0 | [sugarat-pet.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-pet.tar.gz) |
 | `sugarat-race` | Round Race | 0.2.1 | 0.2.1 | [sugarat-race.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-race.tar.gz) |
-| `sugarat-radio` | Sugarat Radio | 0.1.3 | 0.1.2 | [sugarat-radio.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.16/sugarat-radio.tar.gz) |
+| `sugarat-radio` | Sugarat Radio | 0.1.3 | 0.1.2 | [sugarat-radio.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.17/sugarat-radio.tar.gz) |
 | `sugarat-recorder` | Sugarat Voice Recorder | 0.1.4 | 0.1.4 | [sugarat-recorder.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-recorder.tar.gz) |
 | `sugarat-wolf` | Wolf Companion | 1.1.0 | 1.1.0 | [sugarat-wolf.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.7/sugarat-wolf.tar.gz) |
 | `sugarat-zodiac` | Zodiac Ring | 0.1.1 | 0.1.1 | [sugarat-zodiac.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.11/sugarat-zodiac.tar.gz) |
@@ -243,7 +243,7 @@ Pocket Companion 的源码比社区镜像更新，其余源码与已发布版本
 <a id="publishing"></a>
 ## 发布
 
-当前资源包为 [Sugarat 硬件开发资源包 v0.3.16](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.16)；各玩法源码附件见上表链接。发布衍生版本时请参阅[发布说明](references/publishing.md)。
+当前资源包为 [Sugarat 硬件开发资源包 v0.3.17](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.17)；各玩法源码附件见上表链接。发布衍生版本时请参阅[发布说明](references/publishing.md)。
 
 ## 开发备注
 

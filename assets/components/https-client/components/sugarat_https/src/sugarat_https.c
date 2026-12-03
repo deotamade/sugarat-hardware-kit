@@ -14,6 +14,9 @@
 static const char *TAG="sugarat_https";
 enum { INITIAL_CAPACITY=4096 };
 
+/* Serializes requests. A binary semaphore, not a mutex: a mutex held across the whole request keeps any
+ * priority the caller inherits mid-request (lwIP's tcpip task, priority 18, briefly waits on the caller)
+ * until the request ends, so the TLS handshake math would run at that priority and starve rendering. */
 static StaticSemaphore_t s_lock_buffer;
 static SemaphoreHandle_t s_lock;
 static portMUX_TYPE s_lock_init=portMUX_INITIALIZER_UNLOCKED;
@@ -94,7 +97,7 @@ esp_err_t sugarat_https_perform(const sugarat_https_request_t *request,sugarat_h
     if(!request || !request->url || strncmp(request->url,"https://",8) || !request->max_response_bytes ||
        (request->body_length && (!request->body || !request->content_type)) || request->timeout_ms<=0)return ESP_ERR_INVALID_ARG;
     taskENTER_CRITICAL(&s_lock_init);
-    if(!s_lock)s_lock=xSemaphoreCreateMutexStatic(&s_lock_buffer);
+    if(!s_lock && (s_lock=xSemaphoreCreateBinaryStatic(&s_lock_buffer)))xSemaphoreGive(s_lock);
     taskEXIT_CRITICAL(&s_lock_init);
     xSemaphoreTake(s_lock,portMAX_DELAY);
 

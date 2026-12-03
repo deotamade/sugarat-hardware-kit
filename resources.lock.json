@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "kitVersion": "0.3.16",
+  "kitVersion": "0.3.17",
   "productId": "sugarat-esp32s3-round",
   "snapshotDate": "2026-12-03",
   "board": "boards/sugarat-esp32s3-round.json",

@@ -54,7 +54,7 @@ Desktop rendering and compilation are recorded separately in [VALIDATION.md](VAL
 
 ## Make your own (做同款)
 
-1. Download the attachment `sugarat-radio.tar.gz` of release `v0.3.16`: https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.16/sugarat-radio.tar.gz. It is this folder plus every shared component it uses, including LVGL; nothing else needs to be downloaded. From a repository checkout, `python3 scripts/kit.py export-play --id sugarat-radio --directory <new-folder>` writes the same project.
+1. Download the attachment `sugarat-radio.tar.gz` of release `v0.3.17`: https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.17/sugarat-radio.tar.gz. It is this folder plus every shared component it uses, including LVGL; nothing else needs to be downloaded. From a repository checkout, `python3 scripts/kit.py export-play --id sugarat-radio --directory <new-folder>` writes the same project.
 2. Make the requested changes in that standalone project. Keep the components, partition table and license files; do not start from the basic template instead.
 3. Raise the version in `version.txt` (and `PROJECT_VER` when CMakeLists.txt sets it).
 4. Build with ESP-IDF 5.5.4 for `esp32s3`. The application image is `build/sugarat_radio.bin`; it is the only file to install.
