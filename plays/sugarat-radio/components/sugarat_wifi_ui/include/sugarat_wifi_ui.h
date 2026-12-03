@@ -22,10 +22,10 @@ sugarat_wifi_ui_config_t sugarat_wifi_ui_default_config(void);
  * Automatic notifications begin on a later LVGL tick; explicit return runs in the button event.
  * Creation never calls the handler. NULL config/wifi returns NULL. */
 lv_obj_t *sugarat_wifi_ui_create_with_config(sugarat_wifi_t *wifi, const sugarat_wifi_ui_config_t *config);
-/** Create the English-default round-screen provisioning UI on the LVGL thread.
+/** Create the English round-screen provisioning UI, in the Sugarat launcher's palette and type, on the LVGL thread.
  * Wi-Fi must outlive the returned screen. Deleting the screen cancels its UI timer and frees UI state.
- * Radio work is queued to the network component. English/Chinese may be switched before password entry.
- * Touch targets are at least 48x48px within the 240x240 safe area; passwords use a grouped keyboard. */
+ * Radio work is queued to the network component. A right swipe goes back one page.
+ * Touch targets are at least 48x48px within the 240x240 safe area; passwords use a grouped keyboard and show as plain text. */
 lv_obj_t *sugarat_wifi_ui_create(sugarat_wifi_t *wifi);
 #ifdef __cplusplus
 }

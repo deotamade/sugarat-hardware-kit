@@ -9,8 +9,8 @@
 | `sugarat-case-media` | 本地播放器、封面和控制页面 | [sugarat_media](../assets/components/sugarat-case-media/components/sugarat_media/README.md) | `sugarat-ui-watch`, `sugarat-audio` |
 | `sugarat-case-companion` | 宠物、心情和语音状态页面 | [sugarat_companion](../assets/components/sugarat-case-companion/components/sugarat_companion/README.md) | `sugarat-ui-watch` |
 | `sugarat-case-time` | 专注、倒计时、秒表和手动时钟 | [sugarat_time](../assets/components/sugarat-case-time/components/sugarat_time/README.md) | `sugarat-ui-watch` |
-| `wifi-provisioning` | Wi-Fi 扫描、连接、保存和热点配网 | [sugarat_wifi](../assets/components/wifi-provisioning/components/sugarat_wifi/README.md) | 无 |
-| `sugarat-wifi-ui` | 圆屏中英文 Wi-Fi 配网页面 | [sugarat_wifi_ui](../assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.md) | `wifi-provisioning` |
+| `wifi-provisioning` | 与启动器共享网络的 Wi-Fi 扫描、连接、保存和热点配网 | [sugarat_wifi](../assets/components/wifi-provisioning/components/sugarat_wifi/README.md) | 无 |
+| `sugarat-wifi-ui` | 启动器风格的圆屏英文 Wi-Fi 配网页面 | [sugarat_wifi_ui](../assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.md) | `wifi-provisioning` |
 | `sugarat-imu` | QMI8658 运动传感器 | [sugarat_imu](../assets/components/sugarat-imu/components/sugarat_imu/README.md) | 无 |
 | `sugarat-battery` | 电池电压和估算电量 | [sugarat_battery](../assets/components/sugarat-battery/components/sugarat_battery/README.md) | 无 |
 | `sugarat-audio` | 麦克风、扬声器、PCM 和语音流 | [sugarat_audio](../assets/components/sugarat-audio/components/sugarat_audio/README.md) | 无 |

@@ -193,13 +193,13 @@ static void navigation_and_network(void)
     assert(plays == old_plays && stops == old_stops);
     open_settings(); tap(180,142); tick();
     assert(lv_scr_act() != NULL && !has_text(lv_scr_act(), "Sugarat Radio"));
-    assert(has_text(lv_scr_act(), "On device"));
+    assert(has_text(lv_scr_act(), "On this badge"));
     radio_host_snapshot("wifi-settings");
     /* A new, committed connection must return to the existing radio screen. */
     mock_wifi_outcome(false, false); tick(); tick();
-    assert(has_text(lv_scr_act(), "On device"));
+    assert(has_text(lv_scr_act(), "On this badge"));
     mock_wifi_outcome(true, false); tick(); tick();
-    assert(ui_radio_is_open() && !has_text(lv_scr_act(), "On device"));
+    assert(ui_radio_is_open() && !has_text(lv_scr_act(), "On this badge"));
     assert(plays == old_plays && stops == old_stops);
     puts("PASS: US region selection preserves audio; setup ignores save failures and returns to the existing radio after committed connection.");
 }
@@ -228,7 +228,7 @@ void radio_host_integration(void)
     ui_radio_start();
     lv_obj_del(previous);
     tick(); tick();
-    assert(!ui_radio_is_open() && has_text(lv_scr_act(), "On device"));
+    assert(!ui_radio_is_open() && has_text(lv_scr_act(), "On this badge"));
     radio_host_snapshot("first-setup");
     mock_wifi_outcome(false, false); tick(); tick();
     assert(!ui_radio_is_open());

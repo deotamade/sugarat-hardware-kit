@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "kitVersion": "0.3.15",
+  "kitVersion": "0.3.16",
   "productId": "sugarat-esp32s3-round",
-  "snapshotDate": "2026-12-01",
+  "snapshotDate": "2026-12-03",
   "board": "boards/sugarat-esp32s3-round.json",
   "template": {
     "archive": "assets/templates/sugarat-esp32s3-basic-v1.tar.gz",
@@ -103,22 +103,22 @@
       ]
     },
     "wifi-provisioning": {
-      "version": "1.0.0",
-      "scope": "ESP-IDF Wi-Fi scan/join, saved successful credentials, bounded reconnects and an open setup hotspot with an English/Chinese web page. English by default; users select scanned networks rather than entering SSIDs.",
+      "version": "1.1.0",
+      "scope": "The Sugarat launcher's reference Wi-Fi component (launcher 1.1.16): ESP-IDF scan/join, successful credentials saved in the NVS namespace the launcher and every play share, startup restore of known networks including those Sugarat (Saycraft) shared, bounded reconnects and an open setup hotspot with an English web page. Users select scanned networks rather than entering SSIDs.",
       "dependencies": [],
       "targets": [
         "esp-idf"
       ],
-      "integration": "Install under the ESP-IDF project root (normally firmware). Read components/sugarat_wifi/README.md. After NVS initialization, pass sugarat_wifi_default_config() to sugarat_wifi_create. One instance owns the driver/default netifs. Set config.on_event for typed worker-thread events; never call LVGL from that callback. SUGARAT_WIFI_EVENT_CONNECTED means DHCP, credentials saved and setup hotspot/DNS/HTTP closed, with no success hold timer. STORAGE_FAILED and PORTAL_FAILED do not emit CONNECTED. A synchronized last_connected notification supports late consumers. Scan results supply the network id and generation; users enter only the password. Add sugarat_wifi to REQUIRES. Configure transmit power through Kconfig using board measurements. Preserve previous saved credentials on failed replacement. NVS encryption is an explicit deployment choice.",
-      "verification": "ESP-IDF 5.5.4; ESP32-S3 uses 2.4 GHz. Verify both setup paths, wrong-password recovery, DHCP, restart persistence, immediate hotspot closure and event ordering on hardware. Captive DNS/HTTP is supplied; iOS popup dismissal remains OS-owned and ordinary Safari tabs cannot be forced closed. Hidden SSIDs, enterprise/WEP and raw 64-digit PSKs are unsupported. A local IP does not establish Internet access.",
+      "integration": "Use this component for every Wi-Fi connection and setup; it is copied unchanged from the Sugarat launcher reference firmware, so never write another provisioning manager or reuse an older play's sugarat_wifi copy. Install under the ESP-IDF project root (normally firmware). Read components/sugarat_wifi/README.md. A play installed under the launcher joins the launcher's saved network at creation without setup; sugarat_wifi_shared_get reads that network without owning Wi-Fi. While startup joins known networks the snapshot sets restoring (and shared for a Saycraft network); show progress, not setup, until it clears. sugarat_wifi_portal_leave closes the setup hotspot and rejoins the saved network. Forget clears the network for the launcher and every play. After NVS initialization, pass sugarat_wifi_default_config() to sugarat_wifi_create. One instance owns the driver/default netifs. Set config.on_event for typed worker-thread events; never call LVGL from that callback. SUGARAT_WIFI_EVENT_CONNECTED means DHCP, credentials saved and setup hotspot/DNS/HTTP closed, with no success hold timer. STORAGE_FAILED and PORTAL_FAILED do not emit CONNECTED. A synchronized last_connected notification supports late consumers. Scan results supply the network id and generation; users enter only the password. Add sugarat_wifi to REQUIRES. Configure transmit power through Kconfig using board measurements. Preserve previous saved credentials on failed replacement. NVS encryption is an explicit deployment choice.",
+      "verification": "ESP-IDF 5.5.4; ESP32-S3 uses 2.4 GHz. Verify both setup paths, wrong-password recovery, DHCP, restart persistence, joining the launcher's network without setup, immediate hotspot closure and event ordering on hardware. Captive DNS/HTTP is supplied; iOS popup dismissal remains OS-owned and ordinary Safari tabs cannot be forced closed. Hidden SSIDs, enterprise/WEP and raw 64-digit PSKs are unsupported. A local IP does not establish Internet access.",
       "sourceDirectory": "assets/components/wifi-provisioning",
       "componentNames": [
         "sugarat_wifi"
       ]
     },
     "sugarat-wifi-ui": {
-      "version": "1.0.1",
-      "scope": "LVGL 8.3 round-screen Wi-Fi setup: device scan/paged network choices/grouped password keyboard and phone hotspot instructions, with an English-default English/Chinese switch.",
+      "version": "1.1.0",
+      "scope": "LVGL 8.3 round-screen Wi-Fi setup in the Sugarat launcher's palette and Nunito/Fredoka type: a Connecting to Wi-Fi page while known or Sugarat-shared networks are restored, device scan/paged network choices/grouped plain-text password keyboard, phone hotspot instructions and a connection page, in English with right-swipe back.",
       "dependencies": [
         "wifi-provisioning"
       ],
@@ -126,8 +126,8 @@
         "esp-idf"
       ],
       "productId": "sugarat-esp32s3-round",
-      "integration": "Read components/sugarat_wifi_ui/README.md and examples/setup_flow.c before writing setup screens. Add sugarat_wifi_ui to main REQUIRES. On the LVGL thread, obtain sugarat_wifi_ui_default_config(), set on_connected and user_data, then call sugarat_wifi_ui_create_with_config and load the returned screen. on_connected runs on the LVGL thread after credentials are saved and the setup hotspot is closed; it may load the application screen and delete setup_screen. Current success is replayed once on the first timer tick; set notify_current_connection=false when reopening settings. A live saved connection enables the built-in home back arrow to return to the application through the same callback, even for an already-delivered connection sequence; do not deduplicate explicit return requests. An open setup hotspot is closed before return; failed or busy closure keeps settings available. Keep this callback wired on both startup and settings reentry. The example implements this complete flow with a placeholder home. Delete all dependent screens before destroying Wi-Fi. The 240x240 safe rectangle is at (60,60); extend licensed glyph coverage for uncommon SSIDs. Native previews need their own radio implementation.",
-      "verification": "Compile against the Sugarat template with LVGL 8.3.11. Verify startup-to-app navigation, settings reentry and return to the existing app without reconnecting, hotspot closure before return, and failure handling, plus real display, touch, password keyboard, language switch, pagination and hotspot instructions independently from compilation. The component does not alter board pin assignments, partitions, reset policy or the application entry point.",
+      "integration": "Read components/sugarat_wifi_ui/README.md and examples/setup_flow.c before writing setup screens. Add sugarat_wifi_ui to main REQUIRES. On the LVGL thread, obtain sugarat_wifi_ui_default_config(), set on_connected and user_data, then call sugarat_wifi_ui_create_with_config and load the returned screen. on_connected runs on the LVGL thread after credentials are saved and the setup hotspot is closed; it may load the application screen and delete setup_screen. Current success is replayed once on the first timer tick; set notify_current_connection=false when reopening settings. A live saved connection enables the built-in home back arrow to return to the application through the same callback, even for an already-delivered connection sequence; do not deduplicate explicit return requests. An open setup hotspot is closed before return; failed or busy closure keeps settings available. Keep this callback wired on both startup and settings reentry. The example implements this complete flow with a placeholder home. Delete all dependent screens before destroying Wi-Fi. The 240x240 safe rectangle is at (60,60). Like the launcher, the bundled fonts cover ASCII only, so other characters in network names do not render. Keep the launcher look; do not restyle setup per play. Native previews need their own radio implementation.",
+      "verification": "Compile against the SDGOODS template with LVGL 8.3.11. Verify startup-to-app navigation, settings reentry and return to the existing app without reconnecting, hotspot closure before return, and failure handling, plus real display, touch, restore page, right-swipe back, password keyboard, pagination and hotspot instructions independently from compilation. The component does not alter board pin assignments, partitions, reset policy or the application entry point.",
       "sourceDirectory": "assets/components/sugarat-wifi-ui",
       "componentNames": [
         "sugarat_wifi_ui"

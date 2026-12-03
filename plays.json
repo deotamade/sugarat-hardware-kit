@@ -92,7 +92,7 @@
       "manifest": "plays/sugarat-race/play.json"
     },
     "sugarat-radio": {
-      "version": "0.1.2",
+      "version": "0.1.3",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-radio",
       "manifest": "plays/sugarat-radio/play.json"

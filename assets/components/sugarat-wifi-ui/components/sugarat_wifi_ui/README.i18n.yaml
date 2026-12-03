@@ -2,9 +2,9 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.md
-/sugarat-wi-fi-setup-ui:
-  en: 713cd29ce2b91a1a
-  zh: 2af1a8f2a32fdc3f
-/sugarat-wi-fi-setup-ui/success-callback-and-application-screens:
-  en: 09339bf31950e3fb
-  zh: c7efb348ea123845
+/sdgoods-wi-fi-setup-ui:
+  en: ac08c05eae91a9ea
+  zh: 28c8386d5d8efca5
+/sdgoods-wi-fi-setup-ui/success-callback-and-application-screens:
+  en: cf3fce1bf5eca3df
+  zh: 0735c8d507419caf

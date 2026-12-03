@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write plays/sugarat-radio/components/sugarat_wifi_ui/README.md
 /sdgoods-wi-fi-setup-ui:
-  en: 19e0f488ea0ca074
-  zh: 6d345bd37d238b20
+  en: a8e54c609bd88fe9
+  zh: fef445d92d9fe495
 /sdgoods-wi-fi-setup-ui/success-callback-and-application-screens:
-  en: d15102cb75b4a56e
-  zh: 94eed202f7c86a70
+  en: cf3fce1bf5eca3df
+  zh: 0735c8d507419caf

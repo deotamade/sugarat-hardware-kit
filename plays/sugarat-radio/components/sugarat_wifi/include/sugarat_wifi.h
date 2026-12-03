@@ -67,12 +67,14 @@ typedef struct {
     void *user_data; /* Must outlive Wi-Fi; no callbacks remain after destroy returns. */
 } sugarat_wifi_config_t;
 
-/** Explicit defaults: Sugarat hotspot, 15-minute setup window, 20-second join, three reconnects. */
+/** Defaults to a Sugarat hotspot, a 15-minute setup window, a 20-second join deadline, and three
+ * retries shared by disconnects and join timeouts. */
 sugarat_wifi_config_t sugarat_wifi_default_config(void);
 /** Own the default Wi-Fi driver/netifs until destroy. NVS must already be initialized.
  * Refuses an already-owned Wi-Fi driver. Does not erase NVS. Writes only this component's namespace.
- * At startup it joins, among the networks it hears, this component's saved network first, then those Sugarat (Saycraft)
- * shared in the read-only `sc_config` partition; `restoring` is set before this returns while any is known.
+ * At startup it joins this component's saved network (shared with the launcher and every play) on its last channel,
+ * then, among the networks it hears, those Sugarat (Saycraft) shared in the read-only `sc_config` partition;
+ * `restoring` is set before this returns while any is known.
  * On failure, *out remains NULL and acquired resources are released. */
 esp_err_t sugarat_wifi_create(const sugarat_wifi_config_t *config, sugarat_wifi_t **out);
 /** Stop HTTP, radio and worker, then release callbacks/netifs. Call after deleting dependent UI.
@@ -85,11 +87,27 @@ esp_err_t sugarat_wifi_scan(sugarat_wifi_t *wifi);
 /** Join only an id from the specified scan generation. Credentials are saved only after an IP is obtained.
  * Password is copied before returning, never logged, and limited to valid personal-Wi-Fi lengths. */
 esp_err_t sugarat_wifi_connect(sugarat_wifi_t *wifi, uint32_t generation, unsigned id, const char *password);
-/** Open/close an open SoftAP portal; joining the setup hotspot requires no password. Opening queues an automatic scan.
+/** Open/close an open SoftAP portal. Opening queues an automatic scan.
  * DHCP and credential-save success close the portal immediately before CONNECTED is delivered; idle portals expire. */
 esp_err_t sugarat_wifi_portal(sugarat_wifi_t *wifi, bool open);
+/** Close the portal and, when the station has no address and is not joining, join the saved network again.
+ * Use it when the user leaves setup without choosing a new network. */
+esp_err_t sugarat_wifi_portal_leave(sugarat_wifi_t *wifi);
 /** Forget only this component's saved credentials and disconnect. Never erase the NVS partition. */
 esp_err_t sugarat_wifi_forget(sugarat_wifi_t *wifi);
+/** The Wi-Fi network shared by the launcher and every app built with this component. It lives in NVS
+ * namespace "sugarat_wifi" of the default NVS partition, which all apps under the launcher share, and is
+ * written only after a connection with it obtained an address. */
+typedef struct {
+    char ssid[33];
+    char password[65];   /**< Empty for an open network. */
+} sugarat_wifi_credentials_t;
+/** Read the shared network without owning Wi-Fi. NVS must already be initialized.
+ * @returns ESP_ERR_NOT_FOUND when no network is saved. */
+esp_err_t sugarat_wifi_shared_get(sugarat_wifi_credentials_t *out);
+/** Replace the shared network. Call only after connecting with `credentials` succeeded.
+ * @returns ESP_ERR_INVALID_ARG for an empty SSID or a password outside 8..63 characters. */
+esp_err_t sugarat_wifi_shared_put(const sugarat_wifi_credentials_t *credentials);
 /** Stable public phase name for logs and UI; never contains credentials. */
 const char *sugarat_wifi_phase_name(sugarat_wifi_phase_t phase);
 #ifdef __cplusplus

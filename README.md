@@ -46,7 +46,7 @@ Give your preferred Agent this kit's GitHub entry link to develop firmware for t
 <a id="give-this-kit-to-an-agent"></a>
 ## Give this kit to an Agent
 
-Copy [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) into your preferred Agent, then describe the application you want. The sentence points to the fixed [v0.3.15 Agent entry](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.15/AGENTS.md); the complete [v0.3.15 source ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.15.zip) contains the matching kit. The receiving Agent reads [AGENTS.md](AGENTS.md) and [SKILL.md](SKILL.md), then downloads that version. A supported Skill installer must retain the whole directory, including assets and scripts.
+Copy [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) into your preferred Agent, then describe the application you want. The sentence points to the fixed [v0.3.16 Agent entry](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.16/AGENTS.md); the complete [v0.3.16 source ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.16.zip) contains the matching kit. The receiving Agent reads [AGENTS.md](AGENTS.md) and [SKILL.md](SKILL.md), then downloads that version. A supported Skill installer must retain the whole directory, including assets and scripts.
 
 Generate the sentence for an actual publication destination with `python3 scripts/kit.py prompt --repo <repository-url> --ref <release-tag-or-commit> --task <application-request>`. This command formats text; it does not publish or check repository access. The output can be copied by a product clipboard action.
 
@@ -103,7 +103,7 @@ sugarat-hardware-kit/
 <td align="center" width="25%"><a href="assets/components/sugarat-ui-watch/components/sugarat_watch/README.md"><img src="media/readme/item-sugarat-ui-watch.png" width="104" alt=""></a><br><b><code>sugarat-ui-watch</code></b><br><sub>Watch-style UI, Chinese fonts and icons</sub></td>
 <td align="center" width="25%"><a href="assets/components/sugarat-ui-game/components/sugarat_game/README.md"><img src="media/readme/item-sugarat-ui-game.png" width="104" alt=""></a><br><b><code>sugarat-ui-game</code></b><br><sub>Game pixel UI and RPG controls</sub></td>
 <td align="center" width="25%"><a href="assets/components/sugarat-pixel-characters/components/sugarat_pixel/README.md"><img src="media/readme/item-sugarat-pixel-characters.png" width="104" alt=""></a><br><b><code>sugarat-pixel-characters</code></b><br><sub>20 animated pixel characters</sub></td>
-<td align="center" width="25%"><a href="assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.md"><img src="media/readme/item-sugarat-wifi-ui.png" width="104" alt=""></a><br><b><code>sugarat-wifi-ui</code></b><br><sub>Round-screen bilingual Wi-Fi setup</sub></td>
+<td align="center" width="25%"><a href="assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.md"><img src="media/readme/item-sugarat-wifi-ui.png" width="104" alt=""></a><br><b><code>sugarat-wifi-ui</code></b><br><sub>Launcher-style round-screen Wi-Fi setup</sub></td>
 </tr>
 <tr>
 <td align="center"><a href="assets/components/sugarat-case-time/components/sugarat_time/README.md"><img src="media/readme/item-sugarat-case-time.png" width="104" alt=""></a><br><b><code>sugarat-case-time</code></b><br><sub>Focus, countdown, stopwatch and clock</sub></td>
@@ -113,7 +113,7 @@ sugarat-hardware-kit/
 </tr>
 <tr>
 <td align="center"><a href="assets/components/sugarat-case-control/components/sugarat_control/README.md"><img src="media/readme/item-sugarat-case-control.png" width="104" alt=""></a><br><b><code>sugarat-case-control</code></b><br><sub>Switch, slider and remote-control simulation</sub></td>
-<td align="center"><a href="assets/components/wifi-provisioning/components/sugarat_wifi/README.md"><img src="media/readme/item-wifi-provisioning.png" width="104" alt=""></a><br><b><code>wifi-provisioning</code></b><br><sub>Wi-Fi scan, connect, save and hotspot setup</sub></td>
+<td align="center"><a href="assets/components/wifi-provisioning/components/sugarat_wifi/README.md"><img src="media/readme/item-wifi-provisioning.png" width="104" alt=""></a><br><b><code>wifi-provisioning</code></b><br><sub>Wi-Fi shared with the launcher, plus hotspot setup</sub></td>
 <td align="center"><a href="assets/components/sugarat-audio/components/sugarat_audio/README.md"><img src="media/readme/item-sugarat-audio.png" width="104" alt=""></a><br><b><code>sugarat-audio</code></b><br><sub>Microphone, speaker, PCM and voice streams</sub></td>
 <td align="center"><a href="assets/components/sugarat-imu/components/sugarat_imu/README.md"><img src="media/readme/item-sugarat-imu.png" width="104" alt=""></a><br><b><code>sugarat-imu</code></b><br><sub>QMI8658 motion sensor</sub></td>
 </tr>
@@ -220,7 +220,7 @@ In this repository each component is stored once. Plays reference shared copies 
 | `sugarat-lunch` | Lunch Shuffle | 0.1.6 | 0.1.6 | [sugarat-lunch.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-lunch.tar.gz) |
 | `sugarat-pet` | Pocket Companion | 0.2.2 | 0.1.0 | [sugarat-pet.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-pet.tar.gz) |
 | `sugarat-race` | Round Race | 0.2.1 | 0.2.1 | [sugarat-race.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-race.tar.gz) |
-| `sugarat-radio` | Sugarat Radio | 0.1.2 | 0.1.2 | [sugarat-radio.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-radio.tar.gz) |
+| `sugarat-radio` | Sugarat Radio | 0.1.3 | 0.1.2 | [sugarat-radio.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.16/sugarat-radio.tar.gz) |
 | `sugarat-recorder` | Sugarat Voice Recorder | 0.1.4 | 0.1.4 | [sugarat-recorder.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-recorder.tar.gz) |
 | `sugarat-wolf` | Wolf Companion | 1.1.0 | 1.1.0 | [sugarat-wolf.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.7/sugarat-wolf.tar.gz) |
 | `sugarat-zodiac` | Zodiac Ring | 0.1.1 | 0.1.1 | [sugarat-zodiac.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.11/sugarat-zodiac.tar.gz) |
@@ -243,7 +243,7 @@ Compilation, written-byte verification, startup and physical acceptance are sepa
 <a id="publishing"></a>
 ## Publishing
 
-The current kit is [Sugarat Hardware Kit v0.3.15](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.15); each play's source attachment is linked in the table above. To publish a fork, follow the [publishing guide](references/publishing.md).
+The current kit is [Sugarat Hardware Kit v0.3.16](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.16); each play's source attachment is linked in the table above. To publish a fork, follow the [publishing guide](references/publishing.md).
 
 ## Dev Note
 

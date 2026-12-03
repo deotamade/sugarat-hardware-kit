@@ -32,7 +32,7 @@
 #define WORKER_DONE BIT2
 static const char *TAG = "sugarat_wifi";
 typedef enum { CMD_SCAN, CMD_JOIN, CMD_PORTAL, CMD_FORGET, CMD_STOP } command_kind_t;
-typedef struct { command_kind_t kind; bool open; uint32_t attempt; wifi_config_t station; } command_t;
+typedef struct { command_kind_t kind; bool open, rejoin; uint32_t attempt; wifi_config_t station; } command_t;
 typedef struct { uint32_t version; wifi_config_t station; } saved_config_t;
 /* This component's saved network, then those Sugarat shared through Saycraft (at most 5). */
 #define RESTORE_MAX 6
@@ -49,15 +49,15 @@ struct sugarat_wifi {
     unsigned reconnects;
     int64_t join_deadline, retry_at, portal_deadline;
     wifi_config_t candidate;
+    wifi_config_t restore[RESTORE_MAX];
+    bool restore_shared[RESTORE_MAX], restore_tried[RESTORE_MAX];
+    unsigned restore_count;
     wifi_ap_record_t records[SUGARAT_WIFI_NETWORKS];
     sugarat_wifi_snapshot_t state;
     httpd_handle_t server;
     sugarat_wifi_dns_t *dns;
     uint32_t next_attempt, active_attempt;
     uint32_t event_sequence;
-    wifi_config_t restore[RESTORE_MAX];
-    bool restore_shared[RESTORE_MAX], restore_tried[RESTORE_MAX];
-    unsigned restore_count;
 };
 extern const uint8_t portal_html_start[] asm("_binary_portal_html_start");
 extern const uint8_t portal_html_end[] asm("_binary_portal_html_end");
@@ -114,8 +114,11 @@ static esp_err_t enqueue(sugarat_wifi_t *w, command_t *command) {
 }
 esp_err_t sugarat_wifi_scan(sugarat_wifi_t *w) { command_t c = { .kind = CMD_SCAN }; return enqueue(w, &c); }
 esp_err_t sugarat_wifi_portal(sugarat_wifi_t *w, bool open) { command_t c = { .kind = CMD_PORTAL, .open = open }; return enqueue(w, &c); }
+esp_err_t sugarat_wifi_portal_leave(sugarat_wifi_t *w) { command_t c = { .kind = CMD_PORTAL, .open = false, .rejoin = true }; return enqueue(w, &c); }
 esp_err_t sugarat_wifi_forget(sugarat_wifi_t *w) { command_t c = { .kind = CMD_FORGET }; return enqueue(w, &c); }
-static bool supported(wifi_auth_mode_t auth) { return auth == WIFI_AUTH_OPEN || auth == WIFI_AUTH_WPA2_PSK || auth == WIFI_AUTH_WPA_WPA2_PSK || auth == WIFI_AUTH_WPA3_PSK || auth == WIFI_AUTH_WPA2_WPA3_PSK || auth == WIFI_AUTH_WPA_PSK; }
+/* Enhanced Open (OWE) networks need no password, so they are listed as open. */
+static bool passwordless(wifi_auth_mode_t auth) { return auth == WIFI_AUTH_OPEN || auth == WIFI_AUTH_OWE; }
+static bool supported(wifi_auth_mode_t auth) { return passwordless(auth) || auth == WIFI_AUTH_WPA2_PSK || auth == WIFI_AUTH_WPA_WPA2_PSK || auth == WIFI_AUTH_WPA3_PSK || auth == WIFI_AUTH_WPA2_WPA3_PSK || auth == WIFI_AUTH_WPA_PSK; }
 static void resolve_station(wifi_config_t *station) {
     /* Selection identifies an SSID; all radios serving that network remain eligible. */
     station->sta.bssid_set = false; memset(station->sta.bssid, 0, sizeof(station->sta.bssid));
@@ -132,7 +135,7 @@ static esp_err_t connect_request(sugarat_wifi_t *w, uint32_t generation, unsigne
     if (w->next_attempt == UINT32_MAX) { unlock(w); return ESP_ERR_INVALID_STATE; }
     if ((secured && (bytes < 8 || bytes > 63)) || (!secured && bytes != 0)) { unlock(w); return ESP_ERR_INVALID_ARG; }
     memcpy(c.station.sta.ssid, w->records[id].ssid, sizeof(c.station.sta.ssid));
-    c.station.sta.threshold.authmode = !secured ? WIFI_AUTH_OPEN : w->records[id].authmode == WIFI_AUTH_WPA_PSK ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_WPA2_PSK;
+    c.station.sta.threshold.authmode = !secured ? w->records[id].authmode : w->records[id].authmode == WIFI_AUTH_WPA_PSK ? WIFI_AUTH_WPA_PSK : WIFI_AUTH_WPA2_PSK;
     c.station.sta.pmf_cfg.capable = true;
     memcpy(c.station.sta.password, password, bytes);
     resolve_station(&c.station);
@@ -185,7 +188,7 @@ static void scan(sugarat_wifi_t *w) {
             sugarat_wifi_network_t *network = &w->state.networks[j];
             memcpy(network->ssid, found[i].ssid, 32); network->ssid[32] = 0;
             network->rssi = found[i].rssi; network->channel = found[i].primary;
-            network->secured = found[i].authmode != WIFI_AUTH_OPEN; network->supported = supported(found[i].authmode);
+            network->secured = !passwordless(found[i].authmode); network->supported = supported(found[i].authmode);
         }
         ESP_LOGI(TAG, "scan_complete count=%u generation=%lu", w->state.count, (unsigned long)w->state.generation);
         unlock(w);
@@ -327,6 +330,9 @@ static esp_err_t open_portal(sugarat_wifi_t *w) {
     uint8_t nonce[16]; esp_fill_random(nonce, sizeof(nonce));
     for (unsigned i = 0; i < 16; ++i) snprintf(w->csrf + i * 2, 3, "%02x", nonce[i]);
     httpd_config_t config = HTTPD_DEFAULT_CONFIG(); config.stack_size = 8192; config.max_uri_handlers = 5; config.recv_wait_timeout = 5;
+    /* Phones open several keep-alive connectivity probes at once; without purging, a full socket table
+     * holds the probe that raises the setup page until older sockets time out. */
+    config.lru_purge_enable = true;
     config.global_user_ctx = w; config.global_user_ctx_free_fn = retain_context; config.open_fn = portal_session;
     err = httpd_start(&w->server, &config);
     if (err == ESP_OK) {
@@ -337,12 +343,40 @@ static esp_err_t open_portal(sugarat_wifi_t *w) {
     if (err == ESP_OK) err = httpd_register_err_handler(w->server, HTTPD_404_NOT_FOUND, captive_redirect);
     if (err == ESP_OK) err = sugarat_wifi_dns_start(w->ap, &w->dns);
     if (err == ESP_OK) {
+        /* RFC 8910 option 114: phones that read it open the setup page without waiting for a probe redirect.
+         * The option keeps the pointer, so the URI is static. */
+        static const char portal_uri[] = "http://192.168.4.1/";
+        esp_netif_dhcps_stop(w->ap);
+        if (esp_netif_dhcps_option(w->ap, ESP_NETIF_OP_SET, ESP_NETIF_CAPTIVEPORTAL_URI, (void *)portal_uri, strlen(portal_uri)) != ESP_OK)
+            ESP_LOGW(TAG, "captive portal DHCP option unavailable");
+        err = esp_netif_dhcps_start(w->ap);
+        if (err == ESP_ERR_ESP_NETIF_DHCP_ALREADY_STARTED) err = ESP_OK;
+    }
+    if (err == ESP_OK) {
         w->portal_deadline = now_ms() + w->config.portal_seconds * 1000;
         lock(w); w->state.portal = true; strcpy(w->state.ap_ssid, (char *)ap.ap.ssid); w->state.revision++; unlock(w);
         ESP_LOGI(TAG, "portal_ready url=http://192.168.4.1");
         emit(w, SUGARAT_WIFI_EVENT_PORTAL_OPENED, ESP_OK);
     } else { esp_err_t closed = close_portal(w); if (closed != ESP_OK) err = closed; }
     wipe(&ap, sizeof(ap)); return err;
+}
+/* Channel of the last joined access point, NVS "sugarat_wifi"/"channel". The next boot scans it first
+ * (WIFI_FAST_SCAN from that channel joins the first match instead of sweeping every channel); a moved
+ * network is still found on a later channel. */
+static void apply_channel_hint(wifi_config_t *station) {
+    nvs_handle_t handle; uint8_t channel = 0;
+    if (nvs_open("sugarat_wifi", NVS_READONLY, &handle) != ESP_OK) return;
+    esp_err_t err = nvs_get_u8(handle, "channel", &channel); nvs_close(handle);
+    if (err != ESP_OK || channel < 1 || channel > 14) return;
+    station->sta.channel = channel; station->sta.scan_method = WIFI_FAST_SCAN;
+}
+static void save_channel_hint(void) {
+    wifi_ap_record_t ap; nvs_handle_t handle; uint8_t saved = 0;
+    if (esp_wifi_sta_get_ap_info(&ap) != ESP_OK || nvs_open("sugarat_wifi", NVS_READWRITE, &handle) != ESP_OK) return;
+    if (nvs_get_u8(handle, "channel", &saved) != ESP_OK || saved != ap.primary) {
+        if (nvs_set_u8(handle, "channel", ap.primary) == ESP_OK) nvs_commit(handle);
+    }
+    nvs_close(handle);
 }
 static void begin_join(sugarat_wifi_t *w) {
     w->joining = false;
@@ -362,6 +396,15 @@ static void begin_join(sugarat_wifi_t *w) {
         phase(w, SW_CONNECTING, ESP_OK);
         emit(w, SUGARAT_WIFI_EVENT_CONNECTING, ESP_OK);
     } else { phase(w, SW_FAILED, err); emit(w, SUGARAT_WIFI_EVENT_FAILED, err); }
+}
+/* Join the saved network from NVS; leaves w->joining false when none is saved. */
+static void join_saved(sugarat_wifi_t *w) {
+    saved_config_t saved = {0}; nvs_handle_t handle;
+    if (nvs_open("sugarat_wifi", NVS_READONLY, &handle) == ESP_OK) {
+        size_t bytes = sizeof(saved); esp_err_t err = nvs_get_blob(handle, "station", &saved, &bytes); nvs_close(handle);
+        if (err == ESP_OK && bytes == sizeof(saved) && saved.version == 1 && saved.station.sta.ssid[0]) { w->candidate = saved.station; resolve_station(&w->candidate); apply_channel_hint(&w->candidate); w->reconnects = 0; w->retry_at = 0; begin_join(w); }
+    }
+    wipe(&saved, sizeof(saved));
 }
 static void remember(sugarat_wifi_t *w, const wifi_config_t *station, bool shared) {
     if (w->restore_count >= RESTORE_MAX || !station->sta.ssid[0]) return;
@@ -437,31 +480,73 @@ static bool restore_next(sugarat_wifi_t *w) {
         if (w->joining) return true;
     }
 }
-/* A failed join during startup restore moves on to the next known network before reporting failure. */
+/* A failed join during startup restore scans and moves on to the next known network before reporting failure. */
 static void join_failed(sugarat_wifi_t *w, esp_err_t err) {
-    if (w->restore_count && restore_next(w)) return;
+    if (w->restore_count) {
+        scan(w);
+        if (restore_next(w)) return;
+    }
     phase(w, SW_FAILED, err); emit(w, SUGARAT_WIFI_EVENT_FAILED, err);
 }
+/* At startup this component's saved network is joined at once on its last channel; the other known networks are
+ * tried, in order, among those a scan hears. */
+static void restore_start(sugarat_wifi_t *w) {
+    if (!w->restore_count) { scan(w); return; }
+    if (!w->restore_shared[0]) {
+        w->restore_tried[0] = true; w->candidate = w->restore[0]; apply_channel_hint(&w->candidate); w->reconnects = 0; w->retry_at = 0;
+        ESP_LOGI(TAG, "restore_join shared=0");
+        begin_join(w);
+        if (w->joining) return;
+    }
+    scan(w);
+    restore_next(w);
+}
+static void join_requested(sugarat_wifi_t *w, uint32_t attempt) {
+    w->active_attempt = attempt;
+    w->reconnects = 0;
+    w->retry_at = 0;
+    begin_join(w);
+}
+
+/* Disconnects and timeouts share a retry budget. A disconnect acknowledgement during backoff
+ * cannot spend another retry because the station is neither joining nor connected. */
+static void retry_join(sugarat_wifi_t *w, esp_err_t error) {
+    w->joining = false;
+    if (w->reconnects < w->config.reconnect_attempts) {
+        ++w->reconnects;
+        /* The saved channel hint goes stale when the access point changes channel, so retries scan every channel. */
+        w->candidate.sta.channel = 0; w->candidate.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+        w->retry_at = now_ms() + 1500;
+        ESP_LOGI(TAG, "join_retry retry=%u/%u error=%d", w->reconnects, w->config.reconnect_attempts, error);
+        phase(w, SW_CONNECTING, ESP_OK);
+    } else {
+        w->retry_at = 0;
+        join_failed(w, error);
+    }
+}
+
 static void worker(void *arg) {
     sugarat_wifi_t *w = arg;
     nvs_handle_t handle;
-    if (w->restore_count) { scan(w); restore_next(w); }
-    else scan(w);
+    restore_start(w);
     for (;;) {
         command_t c = {0};
         if (xQueueReceive(w->commands, &c, pdMS_TO_TICKS(200)) == pdTRUE) {
             if (c.kind == CMD_STOP) { wipe(&c,sizeof(c)); break; }
             if (c.kind == CMD_SCAN) scan(w);
-            else if (c.kind == CMD_JOIN) { end_restore(w); w->candidate = c.station; w->active_attempt = c.attempt; w->reconnects = 0; w->retry_at = 0; begin_join(w); }
+            else if (c.kind == CMD_JOIN) { end_restore(w); w->candidate = c.station; join_requested(w, c.attempt); }
             else if (c.kind == CMD_PORTAL) {
                 esp_err_t err = c.open ? open_portal(w) : close_portal(w);
-                if (err != ESP_OK) phase(w, SW_FAILED, err);
+                if (err != ESP_OK) {
+                    phase(w, SW_FAILED, err);
+                    if (c.open) emit(w, SUGARAT_WIFI_EVENT_PORTAL_FAILED, err);
+                }
                 else if (c.open) scan(w);
                 else {
                     sugarat_wifi_snapshot_t s; sugarat_wifi_snapshot(w, &s);
                     if (s.ip[0] && s.saved && s.last_connected.id != SUGARAT_WIFI_EVENT_CONNECTED) {
                         phase(w, SW_CONNECTED, ESP_OK); emit(w, SUGARAT_WIFI_EVENT_CONNECTED, ESP_OK);
-                    }
+                    } else if (c.rejoin && !s.ip[0] && !w->joining) join_saved(w);
                 }
             }
             else if (c.kind == CMD_FORGET) {
@@ -479,27 +564,32 @@ static void worker(void *arg) {
             bits = connected ? LINK_UP : LINK_DOWN;
         }
         if (bits & LINK_UP) {
-            w->joining = false; w->retry_at = 0; w->reconnects = 0;
-            esp_err_t err = storage_write(w);
-            lock(w); w->state.saved = err == ESP_OK; w->state.completed_attempt = w->active_attempt; unlock(w);
-            if (w->restore_count) end_restore(w);
-            phase(w, SW_CONNECTED, err);
-            if (err != ESP_OK) emit(w, SUGARAT_WIFI_EVENT_STORAGE_FAILED, err);
-            else {
-                err = close_portal(w);
-                if (err == ESP_OK) emit(w, SUGARAT_WIFI_EVENT_CONNECTED, ESP_OK);
-                else phase(w, SW_FAILED, err);
+            sugarat_wifi_snapshot_t s; sugarat_wifi_snapshot(w, &s);
+            if (s.ip[0] && (w->joining || s.phase == SW_CONNECTED)) {
+                w->joining = false; w->retry_at = 0; w->reconnects = 0;
+                esp_err_t err = storage_write(w);
+                lock(w); w->state.saved = err == ESP_OK; w->state.completed_attempt = w->active_attempt; unlock(w);
+                if (w->restore_count) end_restore(w);
+                phase(w, SW_CONNECTED, err);
+                if (err != ESP_OK) emit(w, SUGARAT_WIFI_EVENT_STORAGE_FAILED, err);
+                else {
+                    err = close_portal(w);
+                    if (err == ESP_OK) { save_channel_hint(); emit(w, SUGARAT_WIFI_EVENT_CONNECTED, ESP_OK); }
+                    else phase(w, SW_FAILED, err);
+                }
             }
         } else if (bits & LINK_DOWN) {
             sugarat_wifi_snapshot_t s; sugarat_wifi_snapshot(w, &s);
             emit(w, SUGARAT_WIFI_EVENT_DISCONNECTED, ESP_ERR_WIFI_NOT_CONNECT);
-            if (w->joining || s.phase == SW_CONNECTED) {
-                w->joining = false;
-                if (w->reconnects++ < w->config.reconnect_attempts) { w->retry_at = now_ms() + 1500; phase(w, SW_CONNECTING, ESP_OK); }
-                else { w->retry_at = 0; join_failed(w, ESP_ERR_WIFI_NOT_CONNECT); }
+            if (w->joining || s.phase == SW_CONNECTED) retry_join(w, ESP_ERR_WIFI_NOT_CONNECT);
+        }
+        if (w->joining && now_ms() >= w->join_deadline) {
+            sugarat_wifi_snapshot_t s; sugarat_wifi_snapshot(w, &s);
+            if (!s.ip[0]) {
+                esp_wifi_disconnect();
+                retry_join(w, ESP_ERR_TIMEOUT);
             }
         }
-        if (w->joining && now_ms() > w->join_deadline) { w->joining = false; esp_wifi_disconnect(); join_failed(w, ESP_ERR_TIMEOUT); }
         if (w->retry_at && now_ms() >= w->retry_at) { w->retry_at = 0; begin_join(w); }
         if (w->server && now_ms() > w->portal_deadline) { esp_err_t err = close_portal(w); if (err != ESP_OK) phase(w, SW_FAILED, err); }
     }
@@ -565,4 +655,41 @@ esp_err_t sugarat_wifi_create(const sugarat_wifi_config_t *config, sugarat_wifi_
     *out = w; return ESP_OK;
 fail:
     sugarat_wifi_destroy(w); return err;
+}
+
+esp_err_t sugarat_wifi_shared_get(sugarat_wifi_credentials_t *out) {
+    memset(out, 0, sizeof(*out));
+    saved_config_t saved = {0}; nvs_handle_t handle;
+    esp_err_t err = nvs_open("sugarat_wifi", NVS_READONLY, &handle);
+    if (err == ESP_ERR_NVS_NOT_FOUND) return ESP_ERR_NOT_FOUND;
+    if (err != ESP_OK) return err;
+    size_t bytes = sizeof(saved);
+    err = nvs_get_blob(handle, "station", &saved, &bytes);
+    nvs_close(handle);
+    if (err == ESP_ERR_NVS_NOT_FOUND || (err == ESP_OK && (bytes != sizeof(saved) || saved.version != 1 || !saved.station.sta.ssid[0]))) err = ESP_ERR_NOT_FOUND;
+    if (err == ESP_OK) {
+        memcpy(out->ssid, saved.station.sta.ssid, sizeof(saved.station.sta.ssid));
+        memcpy(out->password, saved.station.sta.password, sizeof(saved.station.sta.password));
+    }
+    wipe(&saved, sizeof(saved));
+    return err;
+}
+
+esp_err_t sugarat_wifi_shared_put(const sugarat_wifi_credentials_t *credentials) {
+    size_t ssid = strnlen(credentials->ssid, sizeof(credentials->ssid)), password = strnlen(credentials->password, sizeof(credentials->password));
+    if (!ssid || ssid > 32 || password > 63 || (password && password < 8)) return ESP_ERR_INVALID_ARG;
+    saved_config_t value = { .version = 1 };
+    memcpy(value.station.sta.ssid, credentials->ssid, ssid);
+    memcpy(value.station.sta.password, credentials->password, password);
+    value.station.sta.threshold.authmode = password ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
+    value.station.sta.pmf_cfg.capable = true;
+    nvs_handle_t handle;
+    esp_err_t err = nvs_open("sugarat_wifi", NVS_READWRITE, &handle);
+    if (err == ESP_OK) {
+        err = nvs_set_blob(handle, "station", &value, sizeof(value));
+        if (err == ESP_OK) err = nvs_commit(handle);
+        nvs_close(handle);
+    }
+    wipe(&value, sizeof(value));
+    return err;
 }

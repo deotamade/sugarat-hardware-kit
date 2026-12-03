@@ -39,8 +39,10 @@ def main():
     (output/'flash-args.txt').write_text('\n'.join(flash_args)+'\n')
     for name in ['LICENSE','NOTICE','LICENSING.md','TRADEMARK.md','upstream.json','VALIDATION.md','VALIDATION.zh.md']:
         shutil.copy2(ROOT/name,output/name)
-    for name in ['components/sdgoods_board/fonts/OFL.txt','components/sugarat_wifi_ui/OFL.txt']:
+    for name in ['components/sdgoods_board/fonts/OFL.txt']:
         shutil.copy2(ROOT/name,output/(Path(name).parent.name+'-OFL.txt'))
+    for name in ['Nunito-OFL.txt','Fredoka-OFL.txt']:
+        shutil.copy2(ROOT/'components/sugarat_wifi_ui/fonts'/name,output/('sugarat_wifi_ui-'+name))
     (output/'README.txt').write_text('Sugarat Radio '+play['version']+' — ESP32-S3 360x360 round badge\n'
         'LV2: built and host-tested. No device has been flashed or functionally verified.\n'
         'Inspect the actual chip, flash capacity, partitions and boot slot before any write.\n'
