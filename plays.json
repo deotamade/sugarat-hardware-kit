@@ -103,6 +103,12 @@
       "sourceDirectory": "plays/sugarat-recorder",
       "manifest": "plays/sugarat-recorder/play.json"
     },
+    "sugarat-star-drop": {
+      "version": "0.1.1",
+      "productId": "sugarat-esp32s3-round",
+      "sourceDirectory": "plays/sugarat-star-drop",
+      "manifest": "plays/sugarat-star-drop/play.json"
+    },
     "sugarat-wolf": {
       "version": "1.1.0",
       "productId": "sugarat-esp32s3-round",
