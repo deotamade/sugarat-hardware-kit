@@ -4,7 +4,7 @@ Recorded results for the community release. They describe the recorded build and
 
 ## Community release notes
 
-Native LVGL rendering, curved-text pixel checks, bilingual snapshots, long-name scrolling, touch gestures, repeated cleanup and storage initialization regressions pass. The generated contact QR decodes to offline vCard. ESP32-S3 firmware compilation is checked before publication. Physical acceptance of the Arc edition, phone hotspot operation and iPhone name display await user testing.
+ESP32-S3 compilation and native LVGL gesture, storage and HTTP checks passed. Software decoded Wi-Fi, editor and bilingual vCard codes from rendered screens. Physical scanning, hotspot connectivity and return to the launcher still need device testing.
 
 ## Machine-readable record
 

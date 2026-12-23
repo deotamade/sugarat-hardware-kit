@@ -20,6 +20,13 @@ lin@example.org
 
 名片夹
 English
+[setup]
+先编辑名片
+S
+Sugarat
+尚未添加联系方式
+扫码创建名片
+上滑查看更多
 [drawer-en]
 小林
 小
@@ -70,32 +77,23 @@ Contacts
 查看名片夹
 [edit-wifi]
 手机编辑
-
-连接设备热点
 Sugarat-DEMO
-无需密码，直接连接
 使用密码
-提示无互联网时保持连接
+扫码连接设备热点
 [edit-password]
 手机编辑
-
-连接设备热点
-Sugarat-DEMO
-密码：12345678
+Sugarat-DEMO  /  12345678
 移除密码
-提示无互联网时保持连接
+扫码连接设备热点
 [edit-url]
 手机编辑
 用手机相机扫码打开
 http://192.168.4.1
 [edit-disconnected]
 手机编辑
-
-连接设备热点
 Sugarat-DEMO
-无需密码，直接连接
 使用密码
-提示无互联网时保持连接
+扫码连接设备热点
 [contacts-empty]
 名片夹 0 / 0
 还没有收到名片
@@ -133,10 +131,7 @@ lin@example.org
 查看名片夹
 [zh-page-4]
 手机编辑
-
-连接设备热点
 Sugarat-DEMO
-无需密码，直接连接
 使用密码
 编辑热点已到期，请重新打开
 [zh-page-5]
@@ -173,10 +168,7 @@ Both cards saved.
 View contacts
 [en-page-4]
 EDIT ON PHONE
-
-JOIN BADGE WI-FI
 Sugarat-DEMO
-No password needed
 Use password
 Hotspot expired. Open Edit again.
 [en-page-5]
@@ -232,20 +224,14 @@ MY CARD QR
 SCAN TO SAVE CONTACT
 [edit-wifi-en]
 EDIT ON PHONE
-
-JOIN BADGE WI-FI
 Sugarat-1E15
-No password needed
 Use password
-NO INTERNET? STAY CONNECTED
+SCAN TO JOIN WI-FI
 [edit-password-en]
 EDIT ON PHONE
-
-JOIN BADGE WI-FI
-Sugarat-1E15
-Password: 12345678
+Sugarat-1E15  /  12345678
 Remove password
-NO INTERNET? STAY CONNECTED
+SCAN TO JOIN WI-FI
 [edit-url-en]
 EDIT ON PHONE
 Scan with your phone camera

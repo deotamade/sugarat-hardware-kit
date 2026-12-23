@@ -134,6 +134,11 @@ int main(int argc,char **argv)
     assert(!card_view_profile_supported(&emoji));
     shot("home",true);drawer_tests();
     card_profile_t common_profile = state.profile;
+    state.profile=(card_profile_t){0};
+    reset_home();shot("setup",true);tap(180,270);assert(view->page==CARD_PAGE_EDIT);
+    reset_home();card_view_drawer(view,true);pump(240);
+    lv_area_t area;lv_obj_get_coords(view->buttons[0],&area);
+    tap((area.x1+area.x2)/2,(area.y1+area.y2)/2);assert(view->page==CARD_PAGE_EDIT);
     state.profile = cjk;
     reset_home();
     shot("rare-cjk-home", false);

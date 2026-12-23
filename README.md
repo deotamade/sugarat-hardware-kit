@@ -46,7 +46,7 @@ Give your preferred Agent this kit's GitHub entry link to develop firmware for t
 <a id="give-this-kit-to-an-agent"></a>
 ## Give this kit to an Agent
 
-Copy [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) into your preferred Agent, then describe the application you want. The sentence points to the fixed [v0.3.18 Agent entry](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.18/AGENTS.md); the complete [v0.3.18 source ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.18.zip) contains the matching kit. The receiving Agent reads [AGENTS.md](AGENTS.md) and [SKILL.md](SKILL.md), then downloads that version. A supported Skill installer must retain the whole directory, including assets and scripts.
+Copy [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) into your preferred Agent, then describe the application you want. The sentence points to the fixed [v0.3.19 Agent entry](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.19/AGENTS.md); the complete [v0.3.19 source ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.19.zip) contains the matching kit. The receiving Agent reads [AGENTS.md](AGENTS.md) and [SKILL.md](SKILL.md), then downloads that version. A supported Skill installer must retain the whole directory, including assets and scripts.
 
 Generate the sentence for an actual publication destination with `python3 scripts/kit.py prompt --repo <repository-url> --ref <release-tag-or-commit> --task <application-request>`. This command formats text; it does not publish or check repository access. The output can be copied by a product clipboard action.
 
@@ -212,7 +212,7 @@ In this repository each component is stored once. Plays reference shared copies 
 | `sugarat-armor` | Armor Fly | 0.1.13 | 0.1.13 | [sugarat-armor.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-armor.tar.gz) |
 | `sugarat-beat` | Sugarat Beat | 0.1.3 | 0.1.3 | [sugarat-beat.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-beat.tar.gz) |
 | `sugarat-bird` | Pocket Bird | 0.1.0 | 0.1.0 | [sugarat-bird.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-bird.tar.gz) |
-| `sugarat-card` | Sugarat Social Card | 0.1.7 | 0.1.7 | [sugarat-card.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.13/sugarat-card.tar.gz) |
+| `sugarat-card` | Sugarat Social Card | 0.1.8 | 0.1.8 | [sugarat-card.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.19/sugarat-card.tar.gz) |
 | `sugarat-cover` | Sugarat Cover | 0.2.3 | 0.2.3 | [sugarat-cover.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-cover.tar.gz) |
 | `sugarat-fluid` | Magic Bottle | 0.2.1 | 0.2.1 | [sugarat-fluid.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-fluid.tar.gz) |
 | `sugarat-hamster` | Hamster Wheel | 1.0.0 | 1.0.0 | [sugarat-hamster.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.6/sugarat-hamster.tar.gz) |
@@ -244,7 +244,7 @@ Compilation, written-byte verification, startup and physical acceptance are sepa
 <a id="publishing"></a>
 ## Publishing
 
-The current kit is [Sugarat Hardware Kit v0.3.18](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.18); each play's source attachment is linked in the table above. To publish a fork, follow the [publishing guide](references/publishing.md).
+The current kit is [Sugarat Hardware Kit v0.3.19](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.19); each play's source attachment is linked in the table above. To publish a fork, follow the [publishing guide](references/publishing.md).
 
 ## Dev Note
 

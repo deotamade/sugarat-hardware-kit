@@ -1,13 +1,13 @@
 # Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write plays/sugarat-card/README.md
+#   pnpm run verify-translation-pairing --write firmware-plays/stage1/sugarat-card/README.md
 /:
   en: ee3595bcddeb7108
   zh: 8b51d79677d195c2
 /sugarat-social-card:
-  en: 4f5a624725f65322
-  zh: 84d8f59ac92b4f14
+  en: 869103cad3667dd7
+  zh: 64a23de5ced891d4
 /sugarat-social-card/summary:
   en: dd1a757c3719eb78
   zh: 26d34f68d185005e
@@ -18,8 +18,8 @@
   en: 3625a848e1631b96
   zh: 0a4b86555f80b5bb
 /sugarat-social-card/phone-editing:
-  en: f54c88a3fc6b3f15
-  zh: fedb7b68a2c33988
+  en: e9b5e1cb1d1f422d
+  zh: ea05945fa5d5f173
 /sugarat-social-card/device-exchange:
   en: afed95a56f04a870
   zh: c4973bbb9f719df7
@@ -27,8 +27,8 @@
   en: 513c77f82cb3c1e8
   zh: 446a9e8ede4d54a4
 /sugarat-social-card/build-and-checks:
-  en: e43357aac3ab80a5
-  zh: 9e7b992e39a81cb0
+  en: 3131d4b5a97b9ead
+  zh: 41193ad0fd54aec5
 /sugarat-social-card/limits-and-sources:
-  en: bfd17aa94763386c
-  zh: 5cb1fb7856b8b991
+  en: de2ce44415641be2
+  zh: 8d41ac1bde19df34

@@ -100,7 +100,9 @@ static void act(void *context)
 {
     card_button_context_t *c=context;card_view_t *v=c->view;
     if(v->paused||v->gesture.moved||v->dragging||v->animating)return;
-    v->action(v->context,c->action);
+    card_action_t action=c->action;
+    if(action==CARD_ACT_QR&&!v->state->profile.name[0])action=CARD_ACT_EDIT;
+    v->action(v->context,action);
 }
 static lv_obj_t *button(card_view_t *v,lv_obj_t *parent,const char *text,int x,int y,int w,int h,card_action_t action)
 {
@@ -221,7 +223,7 @@ static void home(card_view_t *v)
     marquee_label(v->content,meta,curved_name?166:182,SW_FONT_BODY,INK);
     box(v->content,162,205,36,2,MUTED,1);
     marquee_label(v->content,p->contact[0]?p->contact:T("尚未添加联系方式","No contact added"),222,SW_FONT_BODY,INK);
-    lv_obj_t *share=button(v,v->content,T("我的名片码","My card QR"),80,262,200,44,CARD_ACT_QR);
+    lv_obj_t *share=button(v,v->content,p->name[0]?T("我的名片码","My card QR"):T("扫码创建名片","Set up via QR"),80,262,200,44,CARD_ACT_QR);
     lv_obj_add_flag(share,LV_OBJ_FLAG_EVENT_BUBBLE);
     lv_obj_set_style_bg_color(share,lv_color_hex(ACCENT),0);
     lv_obj_set_style_bg_color(share,lv_color_hex(0xe17b57),LV_STATE_PRESSED);
@@ -281,16 +283,16 @@ static void edit(card_view_t *v)
         static const char entry[]="http://192.168.4.1/";make_qr(v,entry,strlen(entry),108,132,144);
         if(!v->notice.zh)rim_hint(v,"http://192.168.4.1");
     } else {
-        lv_obj_t *badge=box(s,150,82,60,52,SURFACE,18);
-        lv_obj_t *wifi=sw_icon(badge,SW_ICON_WIFI,SW_SIZE_L,SW_TONE_TEXT);
-        lv_obj_set_style_text_color(wifi,lv_color_hex(ACCENT),0);lv_obj_center(wifi);lv_obj_clear_flag(wifi,LV_OBJ_FLAG_CLICKABLE);
-        label(s,T("连接设备热点","JOIN BADGE WI-FI"),64,154,232,SW_FONT_CAPTION,MUTED,LV_TEXT_ALIGN_CENTER);
-        label(s,v->ssid?v->ssid:"",64,180,232,SW_FONT_HEADLINE,INK,LV_TEXT_ALIGN_CENTER);
         bool secured=v->password&&v->password[0];
-        if(secured)snprintf(value,sizeof(value),T("密码：%s","Password: %s"),v->password);else snprintf(value,sizeof(value),"%s",T("无需密码，直接连接","No password needed"));
-        label(s,value,64,212,232,SW_FONT_BODY,MUTED,LV_TEXT_ALIGN_CENTER);
-        button(v,s,secured?T("移除密码","Remove password"):T("使用密码","Use password"),72,248,216,44,CARD_ACT_EDIT_SECURITY);
-        if(!v->notice.zh)rim_hint(v,T("提示无互联网时保持连接","NO INTERNET? STAY CONNECTED"));
+        const char *ssid=v->ssid?v->ssid:"";
+        if(secured)snprintf(value,sizeof(value),"WIFI:T:WPA;S:%s;P:%s;;",ssid,v->password);
+        else snprintf(value,sizeof(value),"WIFI:T:nopass;S:%s;;",ssid);
+        make_qr(v,value,strlen(value),116,84,128);
+        if(secured)snprintf(value,sizeof(value),"%s  /  %s",ssid,v->password);
+        else snprintf(value,sizeof(value),"%s",ssid);
+        label(s,value,48,228,264,SW_FONT_BODY,INK,LV_TEXT_ALIGN_CENTER);
+        button(v,s,secured?T("移除密码","Remove password"):T("使用密码","Use password"),82,251,196,40,CARD_ACT_EDIT_SECURITY);
+        if(!v->notice.zh)rim_hint(v,T("扫码连接设备热点","SCAN TO JOIN WI-FI"));
     }
     if(v->notice.zh)footnote(v,T(v->notice.zh,v->notice.en),302);
 }
