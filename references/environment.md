@@ -1,6 +1,6 @@
 # 开发环境
 
-版本由 [resources.lock.json](../resources.lock.json) 固定：ESP-IDF 5.5.4、目标 `esp32s3`、本地 LVGL 8.3.11。SDK、编译器和 Python 环境不在资源包内；初始化固件源码无需联网。
+版本由 [resources.lock.json](../resources.lock.json) 固定：ESP-IDF 5.5.4、目标 `esp32s3`、本地 LVGL 8.3.11。SDK、编译器和 Python 环境不在资源包内；本地已有全部所需资源时，初始化无需联网。
 
 ## 已有环境
 

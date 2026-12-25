@@ -12,13 +12,11 @@ description: "使用独立的硬件资料、源码模板、UI 主题和 Agent Sk
 
 <a href="boards/sugarat-esp32s3-round.json"><img src="https://img.shields.io/badge/ESP32--S3-360%C3%97360_%E5%9C%86%E5%B1%8F-6FE3C1?style=for-the-badge&labelColor=14121F" alt="ESP32-S3 360×360 圆屏"></a> <a href="references/environment.md"><img src="https://img.shields.io/badge/ESP--IDF-5.5.4-FFD24A?style=for-the-badge&labelColor=14121F" alt="ESP-IDF 5.5.4"></a> <a href="references/components.md"><img src="https://img.shields.io/badge/LVGL-8.3.11-FF6FA3?style=for-the-badge&labelColor=14121F" alt="LVGL 8.3.11"></a> <a href="SKILL.md"><img src="https://img.shields.io/badge/Agent-Skill_%E5%B0%B1%E7%BB%AA-6FA8FF?style=for-the-badge&labelColor=14121F" alt="Agent Skill 就绪"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-AA87FF?style=for-the-badge&labelColor=14121F" alt="MIT 许可"></a>
 
-<img src="media/readme/hud.svg" width="100%" alt="资源包数据：16 个组件、20 个像素角色、50 个 UI 画面、71 个像素图标、13 套电台皮肤、每个角色 8 种表情">
-
 </div>
 
 ## 摘要
 
-把本资源包的 GitHub 入口链接交给常用 Agent，即可按说明为 Sugarat ESP32-S3 360×360 圆形徽章开发固件。资源包包含基础源码模板、Watch/Game 主题、16 个组件包、20 个像素角色、一个完整电台应用和硬件资料。使用时不依赖 Sugarat 或本资源包所在的上级仓库。ESP-IDF 和工具链需单独安装。
+用你常用的 Agent 为 Sugarat ESP32-S3 360×360 圆形徽章开发。可以先找社区玩法、做同款、从基础模板原创，或者直接优化已有固件的续航。技能库收录 22 个玩法和 11 组可选组件。
 
 <table align="center">
 <tr>
@@ -46,22 +44,22 @@ description: "使用独立的硬件资料、源码模板、UI 主题和 Agent Sk
 <a id="give-this-kit-to-an-agent"></a>
 ## 交给其他 Agent
 
-复制 [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) 给常用 Agent，再描述想做的应用。文案指向固定的 [v0.3.19 Agent 入口](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.19/AGENTS.md)；同版本完整资源包可从 [v0.3.19 源码 ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.19.zip) 获取。接收方 Agent 先读 [AGENTS.md](AGENTS.md) 和 [SKILL.md](SKILL.md)，再下载该版本资源。支持 Skill 安装的工具必须保留整个目录，包括资源和脚本。
+复制 [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) 并补充需求。Agent 读取同一提交的 [AGENTS.md](AGENTS.md) 和 [SKILL.md](SKILL.md)。新玩法先查社区。已有项目、明确原创或已选玩法时直接开发。例如“帮这个固件降低待机耗电，不能漏掉闹钟提醒”。详见[省电优化](references/power.md)。
 
 可用 `python3 scripts/kit.py prompt --repo <repository-url> --ref <release-tag-or-commit> --task <application-request>` 为实际发布地址生成一句话。此命令只生成文字，不发布仓库，也不检查访问权限；产品的复制按钮可以直接复制其输出。
 
 <a id="use-the-sources-locally"></a>
 ## 本地使用源码
 
-资源包辅助脚本需要 Python 3.9 或更新版本。以下命令在资源包根目录运行：
+使用 Python 3.9 或以上版本。按[按需获取指南](references/resources.md)建立独立的精简检出。以下示例先查社区，再在用户选择原创后初始化工程。
 
 ```sh
-python3 scripts/kit.py check
+python3 scripts/kit.py find "番茄钟 pomodoro"
 python3 scripts/kit.py components --id sugarat-ui-watch
-python3 scripts/kit.py init --directory ../my-badge --name my_badge --components sugarat-ui-watch
+python3 scripts/kit.py init --fetch --directory ../my-badge --name my_badge
 ```
 
-初始化会创建一个新的固件工程，并安装主题及其 Pixel 依赖。应用入口由 Agent 显式接入；目标目录已存在时拒绝初始化。已有兼容工程可用 `python3 scripts/kit.py add --directory ../my-badge --components sugarat-case-time` 安装组件；脚本在写入组件前报告不同内容的文件并保留它们。
+这里仅获取基础模板。需要运动检测时运行 `python3 scripts/kit.py add --fetch --directory ../my-badge --components sugarat-imu`，再接入应用代码。完整离线副本先执行 `python3 scripts/kit.py check`，后续省略 `--fetch`。已有工程和自定义文件会保留。
 
 编译前阅读 [开发说明](references/development.md) 和 [环境说明](references/environment.md)。辅助脚本不会安装 SDK、打开串口、烧录或创建私有备份。设备操作遵循 [部署说明](references/deployment.md) 和用户授权。
 
@@ -72,18 +70,16 @@ python3 scripts/kit.py init --directory ../my-badge --name my_badge --components
 
 一次开发请求依次经过资源包的四个部分。入口文档告诉 Agent 先读什么、哪些操作需要授权。辅助脚本校验文件并复制源码。源码资源包含固件底座、组件、板卡资料和玩法。用户自己的工程由 Agent 接入应用、用 ESP-IDF 编译，并只在用户批准后写入设备。
 
-<img src="media/readme/world-map.zh.svg" width="100%" alt="资源包架构：Agent 入口文档、kit.py 辅助脚本、源码资源和用户固件工程">
-
 ```text
 sugarat-hardware-kit/
 ├── COPY_TO_AGENT.txt      one-sentence Agent handoff
 ├── AGENTS.md, SKILL.md    Agent entry rules and workflow
-├── references/            hardware, environment, development, deployment, components, publishing
-├── scripts/kit.py         check, components, init, add, plays, play-prompt, prompt
+├── references/            resources, power, hardware, environment, development, deployment, components, publishing
+├── scripts/kit.py         find, check, export-play, components, init, add, plays, play-prompt, prompt
 ├── assets/
 │   ├── templates/         ESP-IDF firmware foundation archive and its manifest
 │   ├── starters/          Watch and Game application entry files
-│   └── components/        16 source component bundles
+│   └── components/        11 source component bundles
 ├── boards/                board record, pins, partitions, sdkconfig defaults
 ├── plays/                 complete source plays, indexed by plays.json
 ├── media/readme/          README images
@@ -96,7 +92,7 @@ sugarat-hardware-kit/
 <a id="components"></a>
 ## 组件
 
-`init` 和 `add` 可安装以下 16 个组件包，并自动加入依赖。每个应用选择一种 UI 主题。每张卡片链接到组件 README，其中包含接口、所有权规则和已记录的验证范围；[组件目录](references/components.md) 列出依赖和集成约束。主题、案例和 Wi-Fi 卡片显示最接近的主机端 LVGL 8.3.11 示例或玩法画面（360×360）；驱动卡片使用 Game 主题像素图标集中的图标。
+只选择所需功能，`init` 和 `add` 自动解析依赖。可直接使用 LVGL 自定义界面，或选用一种主题。接口和集成约束见[组件目录](references/components.md)。
 
 <table>
 <tr>
@@ -106,13 +102,6 @@ sugarat-hardware-kit/
 <td align="center" width="25%"><a href="assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.zh.md"><img src="media/readme/item-sugarat-wifi-ui.png" width="104" alt=""></a><br><b><code>sugarat-wifi-ui</code></b><br><sub>启动器风格的圆屏 Wi-Fi 配网页面</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="assets/components/sugarat-case-time/components/sugarat_time/README.zh.md"><img src="media/readme/item-sugarat-case-time.png" width="104" alt=""></a><br><b><code>sugarat-case-time</code></b><br><sub>专注、倒计时、秒表和时钟</sub></td>
-<td align="center"><a href="assets/components/sugarat-case-media/components/sugarat_media/README.zh.md"><img src="media/readme/item-sugarat-case-media.png" width="104" alt=""></a><br><b><code>sugarat-case-media</code></b><br><sub>本地播放器、封面和控制</sub></td>
-<td align="center"><a href="assets/components/sugarat-case-companion/components/sugarat_companion/README.zh.md"><img src="media/readme/item-sugarat-case-companion.png" width="104" alt=""></a><br><b><code>sugarat-case-companion</code></b><br><sub>宠物、心情和语音状态页面</sub></td>
-<td align="center"><a href="assets/components/sugarat-case-data/components/sugarat_data/README.zh.md"><img src="media/readme/item-sugarat-case-data.png" width="104" alt=""></a><br><b><code>sugarat-case-data</code></b><br><sub>仪表、历史和告警；数据源自备</sub></td>
-</tr>
-<tr>
-<td align="center"><a href="assets/components/sugarat-case-control/components/sugarat_control/README.zh.md"><img src="media/readme/item-sugarat-case-control.png" width="104" alt=""></a><br><b><code>sugarat-case-control</code></b><br><sub>开关、滑块和遥控本地模拟</sub></td>
 <td align="center"><a href="assets/components/wifi-provisioning/components/sugarat_wifi/README.zh.md"><img src="media/readme/item-wifi-provisioning.png" width="104" alt=""></a><br><b><code>wifi-provisioning</code></b><br><sub>与启动器共享的 Wi-Fi 连接和热点配网</sub></td>
 <td align="center"><a href="assets/components/sugarat-audio/components/sugarat_audio/README.zh.md"><img src="media/readme/item-sugarat-audio.png" width="104" alt=""></a><br><b><code>sugarat-audio</code></b><br><sub>麦克风、扬声器、PCM 和语音流</sub></td>
 <td align="center"><a href="assets/components/sugarat-imu/components/sugarat_imu/README.zh.md"><img src="media/readme/item-sugarat-imu.png" width="104" alt=""></a><br><b><code>sugarat-imu</code></b><br><sub>QMI8658 运动传感器</sub></td>
@@ -168,7 +157,7 @@ Watch 和 Game 主题的函数名、枚举、图标名和参数顺序相同，�
 <a id="source-plays"></a>
 ## 玩法源码
 
-玩法源码是可直接复制、修改的完整应用。Sugarat Radio 是一款网络电台：首次启动进入 Wi-Fi 配网，提供美国电台目录、16 个城市/州区域、睡眠定时，以及左右滑动切换的 13 套皮肤。下方图片为其皮肤和页面的主机端渲染。
+玩法源码是可独立导出、修改的完整应用。Sugarat Radio 是一款网络电台：首次启动进入 Wi-Fi 配网，提供美国电台目录、16 个城市/州区域、睡眠定时，以及左右滑动切换的 13 套皮肤。下方图片为其皮肤和页面的主机端渲染。
 
 <table>
 <tr>
@@ -195,13 +184,13 @@ Watch 和 Game 主题的函数名、枚举、图标名和参数顺序相同，�
 | 启动观察 | 通过 |
 | 完整真机验收 | 尚未记录 |
 
-运行 `python3 scripts/kit.py plays --id sugarat-radio` 定位完整电台应用。[plays.json](plays.json) 将稳定 ID、版本和硬件绑定到源码目录。校验通过后，阅读目录中的玩法指南、构建 README 和验证报告，将完整目录复制到新工程后再修改。用 `python3 scripts/kit.py play-prompt --id sugarat-radio --repo https://github.com/deotamade/sugarat-hardware-kit --ref v0.3.5 --task "Customize the radio"` 生成固定版本交接文案。资源包包含源码，不是固件下载；写入设备前需检查实际分区。
+[plays.json](plays.json) 列出稳定 ID、源码版本和社区发布链接。完整检出可用 `python3 scripts/kit.py export-play --id sugarat-radio --directory ../radio` 导出包含共享依赖的工程。
 
 ### 社区玩法源码
 
-Sugarat 玩法社区中提供「做同款」的官方玩法，完整源码都在这里；每个版本的 Release 为每个玩法附带一个独立工程包。社区详情页链接到固定 tag 下的 `plays/<id>`。做同款时只需下载对应玩法的附件：其中包含该玩法以及它用到的全部组件和库（包括 LVGL），无需再下载其他内容。在仓库检出中运行 `python3 scripts/kit.py export-play --id <id> --directory <新目录>` 可得到相同工程。
+以所选社区版本的源码链接和附件为准。不同玩法的标签可以不同，历史附件与当前源码可能有差异。需要当前检出版本时参见[按需导出](references/resources.md)。
 
-本仓库中每个组件只存一份。玩法通过 `plays/<id>/kit-components.cmake` 引用 `shared/components/` 或 `assets/components/` 中的共享副本，独立导出时不包含该文件；玩法目录只保留自己修改过的组件。
+部分玩法使用 shared/components/ 或 assets/components/ 中的共享组件。导出会补齐依赖，并排除仅在仓库内使用的 kit-components.cmake。
 
 | ID | 社区玩法 | 源码版本 | 社区版本 | 附件 |
 | --- | --- | --- | --- | --- |
@@ -228,7 +217,7 @@ Sugarat 玩法社区中提供「做同款」的官方玩法，完整源码都在
 | `threejs-badge` | threejs.paris Conf Buddy | 0.1.0 | 0.1.0 | [threejs-badge.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/threejs-badge.tar.gz) |
 | `vinyl-disc` | Vinyl Disc | 1.0.6 | 1.0.6 | [vinyl-disc.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/vinyl-disc.tar.gz) |
 
-Pocket Companion 的源码比社区镜像更新，其余源码与已发布版本一致。
+修改玩法前分别核对源码版本与社区版本。
 
 <img src="media/readme/stage-save.svg" width="100%" alt="第 07 关：存档点">
 
@@ -244,7 +233,7 @@ Pocket Companion 的源码比社区镜像更新，其余源码与已发布版本
 <a id="publishing"></a>
 ## 发布
 
-当前资源包为 [Sugarat 硬件开发资源包 v0.3.19](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.19)；各玩法源码附件见上表链接。发布衍生版本时请参阅[发布说明](references/publishing.md)。
+发布前请按[发布说明](references/publishing.md)验证。[历史版本](https://github.com/deotamade/sugarat-hardware-kit/releases)保留原文件。
 
 ## 开发备注
 

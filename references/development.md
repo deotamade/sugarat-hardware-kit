@@ -1,6 +1,6 @@
 # 从基础工程开发应用
 
-以下命令在完整资源包根目录运行。资源包本身是参考资料和源码集合；固件工程放在另一个目录。先查看用户已有项目，避免把基础工程覆盖到用户代码上。
+以下离线命令在完整资源包根目录运行。精简检出请按[按需获取](resources.md)操作。开发新功能时检查空闲刷新和后台任务，优化现有固件续航时先读[省电指南](power.md)。资源包本身是参考资料和源码集合；固件工程放在另一个目录。先查看用户已有项目，避免把基础工程覆盖到用户代码上。
 
 ## 新工程
 
@@ -11,12 +11,12 @@ python3 scripts/kit.py init --directory ../my-badge --name my_badge --components
 
 目标目录必须不存在。项目名以 ASCII 字母开头，最多 31 个字母、数字或下划线。脚本校验模板及组件，安装依赖后创建工程；已存在的目标不会被替换。文件系统写入失败会报告保留的工程位置，检查后再处理，不自动删除工程。中文界面通过主题字体和应用文本实现，工程名无需使用中文。
 
-Game 风格将上面的组件改为 `sugarat-ui-game`。两套主题都需要 Pixel 角色组件，脚本会自动加入。只有基础工程时可省略 `--components`。按用户需求选择 [组件或完整案例](components.md)；现有案例依赖 Watch，安装器会拒绝同时选择 Watch 和 Game。
+Game 风格将上面的组件改为 `sugarat-ui-game`。两套主题都需要 Pixel 角色组件，脚本会自动加入。只有基础工程时可省略 `--components`。按用户需求选择 [可选组件](components.md)；安装器会拒绝同时选择 Watch 和 Game。
 
 ## 已有工程
 
 ```sh
-python3 scripts/kit.py add --directory ../my-badge --components sugarat-case-time
+python3 scripts/kit.py add --directory ../my-badge --components sugarat-imu
 ```
 
 目标必须是含 `components/sdgoods_board` 的 ESP-IDF 工程。先核对其板卡、SDK、LVGL、BSP 版本和本包兼容；安装器不替代这项判断。已存在且相同的文件复用，不同内容或符号链接会阻止安装，且在已知冲突检查完成前不写任何组件。意外 IO 失败会报告已写文件，保留它们供检查或同版本重试。
@@ -27,7 +27,7 @@ python3 scripts/kit.py add --directory ../my-badge --components sugarat-case-tim
 
 修改 `main/apps/ui_helloapp.c`，保留 `ui_helloapp_start()` 和 `ui_helloapp_poll()` 接口；新增源码时同步 `main/CMakeLists.txt` 和应用注册。BSP 由 `main/main.c` 初始化。先创建屏幕、`lv_scr_load()`，再绑定 `sdgoods_app_shell_bind()`；继续保留退出、暂停和恢复行为。不要从应用调用 launcher 的宿主清理逻辑。
 
-Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw_gallery.c`；Game 对应 `sugarat_game.h` 和 `examples/sg_gallery.c`。两者均在初始化 LVGL 后调用各自的 `sw_init()` 或 `sg_init()`，并在 LVGL 线程组合界面。例子包含画廊创建函数；启用画廊时还需将对应示例 `.c` 和头文件目录加入应用 CMake。独立应用只取需要的页面，案例设置 `gallery_navigation=false`。
+Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw_gallery.c`；Game 对应 `sugarat_game.h` 和 `examples/sg_gallery.c`。两者均在初始化 LVGL 后调用各自的 `sw_init()` 或 `sg_init()`，并在 LVGL 线程组合界面。例子包含画廊创建函数；启用画廊时还需将对应示例 `.c` 和头文件目录加入应用 CMake。独立应用只取需要的页面。
 
 两套最小应用接入示例放在 [Watch](../assets/starters/watch/ui_helloapp.c) 和 [Game](../assets/starters/game/ui_helloapp.c)。它们只演示主题页面和本地按钮反馈。确认目标是新建工程后，可将选定示例复制到其 `main/apps/ui_helloapp.c`，并在 `main/CMakeLists.txt` 的 `REQUIRES` 加入 `sugarat_watch` 或 `sugarat_game`。初始化器不会替用户执行这次替换。
 

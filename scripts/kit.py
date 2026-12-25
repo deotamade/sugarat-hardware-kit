@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect and install the offline Sugarat sources without device access."""
+"""Inspect and install Sugarat sources offline or from an explicit sparse checkout."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -70,18 +71,26 @@ def template_files(root, lock):
     return result
 
 
-def verify(root):
-    """Check shipped files and archive contents; perform no downloads or writes."""
+def verify_files(root, names=(), directories=(), full=False):
+    """Check full inventory or the requested files and subtrees before installation."""
     tracked = set()
+    prefixes = tuple(directory + "/" for directory in directories)
     for line in (root / "checksums.sha256").read_text(encoding="utf-8").splitlines():
         checksum, name = line.split("  ", 1)
         if not re.fullmatch(r"[0-9a-f]{64}", checksum) or name in tracked:
             raise ValueError(f"Invalid checksum entry: {name}")
+        if not full and name not in names and not name.startswith(prefixes):
+            continue
         path = child(root, name)
         if not path.is_file() or digest(path.read_bytes()) != checksum:
             raise ValueError(f"Resource missing or SHA-256 mismatch: {name}")
         tracked.add(name)
-    for directory in ("assets", "plays", "shared"):
+    for name in names:
+        if name not in tracked:
+            raise ValueError(f"Missing checksum: {name}")
+    for directory in directories:
+        if not full and not any(name.startswith(directory + "/") for name in tracked):
+            raise ValueError(f"Resource not indexed: {directory}")
         if not (root / directory).is_dir():
             continue
         for path in (root / directory).rglob("*"):
@@ -89,19 +98,77 @@ def verify(root):
                 continue
             if path.is_symlink() or (path.is_file() and path.relative_to(root).as_posix() not in tracked):
                 raise ValueError(f"Unlisted resource: {path.relative_to(root)}")
+    return len(tracked)
+
+
+def verify(root):
+    """Verify the entire distribution even when partial checkout support is enabled."""
+    count = verify_files(root, directories=("assets", "plays", "shared"), full=True)
     lock = json_file(root / "resources.lock.json")
     template_files(root, lock)
     play_records(root, lock)
-    return lock, len(tracked)
+    return lock, count
 
 
-def play_records(root, lock):
+def catalog(root):
+    """Read only root metadata. Search never fetches a project."""
+    verify_files(root, names=("resources.lock.json", "plays.json"))
+    return json_file(root / "resources.lock.json"), json_file(root / "plays.json")["plays"]
+
+
+def find_plays(root, query):
+    """Rank the bundled community snapshot, keeping published and source versions distinct."""
+    _, plays = catalog(root)
+    terms = set(query.casefold().split())
+    matches = []
+    for key, entry in plays.items():
+        info = entry["community"]
+        text = " ".join((key, info["title"], entry["keywords"])).casefold()
+        score = sum(word in text for word in terms)
+        if score:
+            matches.append((score, {"id": key, "version": entry["version"], **info,
+                                    "remixable": bool(info.get("sourceUrl") and info.get("attachmentUrl"))}))
+    matches.sort(key=lambda item: -item[0])
+    return {"source": "offline-index", "matches": [item for _, item in matches[:3]]}
+
+
+def fetch_directories(root, paths):
+    """Expand only an explicitly selected sparse kit checkout, then verify each subtree."""
+    if not paths:
+        return
+    for path in paths:
+        child(root, path)
+        if not re.fullmatch(r"(assets|shared|plays)/[a-zA-Z0-9_./-]+", path):
+            raise ValueError(f"Unsupported resource directory: {path}")
+    git = ["git", "-C", str(root)]
+    if not (root / ".git").exists() or subprocess.run(
+            git + ["config", "--bool", "core.sparseCheckout"], capture_output=True, text=True).stdout.strip() != "true":
+        raise ValueError("--fetch needs a dedicated sparse checkout. Omit it for a complete kit.")
+    subprocess.run(git + ["sparse-checkout", "add", "--", *paths], check=True)
+    verify_files(root, directories=paths)
+
+
+def install_inputs(root, ids, template, fetch):
+    """Resolve the dependency closure before requesting any source directories."""
+    if not fetch:
+        return verify(root)[0]
+    lock, _ = catalog(root)
+    selected = dependencies(lock["components"], ids)
+    paths = ["assets/templates"] if template else []
+    paths.extend(lock["components"][key]["sourceDirectory"] for key in selected)
+    fetch_directories(root, paths)
+    return lock
+
+
+def play_records(root, lock, only=None):
     """Read indexed plays and reject mismatched IDs, versions or hardware."""
     index = json_file(child(root, lock["plays"]))
     if index["schemaVersion"] != 1:
         raise ValueError("Unsupported play index version")
     records = {}
     for play_id, entry in index["plays"].items():
+        if only is not None and play_id != only:
+            continue
         source = child(root, entry["sourceDirectory"])
         manifest = child(root, entry["manifest"])
         if not source.is_dir() or manifest != source / "play.json":
@@ -112,6 +179,8 @@ def play_records(root, lock):
                 or record["productId"] != lock["productId"]
                 or record["target"] != lock["sdk"]["target"]):
             raise ValueError(f"Play identity, version or hardware mismatch: {play_id}")
+        if entry["community"] != record["community"]:
+            raise ValueError(f"Community index differs from manifest: {play_id}")
         for name in (record["entry"], record["playGuide"], record["validation"]["report"],
                      record["build"]["partitionTable"], "README.md", "LICENSE", "NOTICE"):
             if not child(source, name).is_file():
@@ -122,24 +191,36 @@ def play_records(root, lock):
                     or (source / "components" / name).exists()):
                 raise ValueError(f"Invalid shared component for {play_id}: {name}")
         records[play_id] = {**entry, **record}
+    if only is not None:
+        return records
     directories = {path.name for path in (root / "plays").iterdir() if path.is_dir()}
     if directories != set(records):
         raise ValueError("Play index does not match source directories")
     return records
 
 
-def select_play(root, play_id):
-    """Verify the kit before returning one stable play's source and instructions."""
-    lock, _ = verify(root)
-    records = play_records(root, lock)
+def select_play(root, play_id, fetch=False):
+    """Verify an entire kit or just the selected play and its shared components."""
+    if fetch:
+        lock, index = catalog(root)
+        if play_id not in index:
+            raise ValueError(f"Unknown play: {play_id}")
+        entry = index[play_id]
+        fetch_directories(root, [entry["sourceDirectory"]])
+        manifest = json_file(child(root, entry["manifest"]))
+        fetch_directories(root, list(manifest.get("sharedComponents", {}).values()))
+        records = play_records(root, lock, only=play_id)
+    else:
+        lock, _ = verify(root)
+        records = play_records(root, lock)
     if play_id not in records:
         raise ValueError(f"Unknown play: {play_id}; run the plays command")
     return records[play_id]
 
 
-def play_bundle_files(root, play_id):
+def play_bundle_files(root, play_id, fetch=False):
     """Plan a standalone project: the play folder plus its shared components under components/."""
-    record = select_play(root, play_id)
+    record = select_play(root, play_id, fetch)
     source = child(root, record["sourceDirectory"])
     files = {}
     for base, prefix in [(source, ""), *[(child(root, location), f"components/{name}/")
@@ -155,13 +236,15 @@ def play_bundle_files(root, play_id):
     return record, files
 
 
-def export_play(root, play_id, directory, archive=None):
+def export_play(root, play_id, directory, archive=None, fetch=False):
     """Write one self-contained play project, or a .tar.gz of it, without replacing anything."""
-    record, files = play_bundle_files(root, play_id)
-    if archive is not None:
-        target = destination_path(archive)
-        if target.exists():
+    target = destination_path(archive if archive is not None else directory)
+    if target.exists():
+        if archive is not None:
             raise ValueError(f"Archive already exists: {target}")
+        raise ValueError(f"Destination already exists; sources preserved: {target}")
+    record, files = play_bundle_files(root, play_id, fetch)
+    if archive is not None:
         target.parent.mkdir(parents=True, exist_ok=True)
         with tarfile.open(target, "x:gz") as output:
             for name, data in sorted(files.items()):
@@ -169,9 +252,6 @@ def export_play(root, play_id, directory, archive=None):
                 info.size, info.mode, info.mtime = len(data), 0o644, 0
                 output.addfile(info, io.BytesIO(data))
         return {"archive": str(target), "play": play_id, "version": record["version"], "files": len(files)}
-    target = destination_path(directory)
-    if target.exists():
-        raise ValueError(f"Destination already exists; sources preserved: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
     try:
@@ -190,9 +270,9 @@ def export_play(root, play_id, directory, archive=None):
 def play_prompt(root, play_id, repository, ref, task):
     """Pin a source play and its hardware checks in a pasteable development request."""
     record = select_play(root, play_id)
-    request = (f"以玩法 {play_id}（{record['version']}，{record['productId']}）为基础，"
-               f"先运行 python3 scripts/kit.py check 和 python3 scripts/kit.py plays --id {play_id}，"
-               f"再运行 python3 scripts/kit.py export-play --id {play_id} --directory <新目录> 导出自带共享组件的独立工程，"
+    request = (f"以玩法 {play_id}（{record['productId']}）为基础，"
+               f"获取社区附件 {record['community']['attachmentUrl']} 并核对 ID 和版本。若要改指定提交的源码，在精简检出中"
+               f"运行 python3 scripts/kit.py export-play --id {play_id} --fetch --directory <新目录> 导出自带共享组件的独立工程，"
                "读取其中的 play.json、PLAY.md、README.md 和 VALIDATION.md 后修改并构建。烧录前重新检查实际设备分区与镜像大小，"
                "不得沿用其他设备的 0x310000 地址。我的需求：" + task)
     return prompt(repository, ref, request)
@@ -218,7 +298,7 @@ def dependencies(catalog, ids):
     for component_id in ids:
         add(component_id)
     if {"sugarat-ui-watch", "sugarat-ui-game"}.issubset(ordered):
-        raise ValueError("Choose one UI style; packaged application cases require Watch")
+        raise ValueError("Choose one UI style")
     return ordered
 
 
@@ -249,11 +329,14 @@ def destination_path(directory):
     return target
 
 
-def initialize(root, directory, name, ids):
+def initialize(root, directory, name, ids, fetch=False):
     """Prepare sources in staging, then create a new project without replacing a directory."""
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,30}", name):
         raise ValueError("Project name must be 1-31 ASCII letters, digits or underscores, starting with a letter")
-    lock, _ = verify(root)
+    target = destination_path(directory)
+    if target.exists():
+        raise ValueError(f"Destination already exists; sources preserved: {target}")
+    lock = install_inputs(root, ids, True, fetch)
     selected, extra = component_files(root, lock, ids)
     files = template_files(root, lock)
     for filename in ("CMakeLists.txt", "main/apps/ui_helloapp.c"):
@@ -263,9 +346,6 @@ def initialize(root, directory, name, ids):
     if set(files).intersection(extra):
         raise ValueError("Selected components conflict with the foundation")
     files.update(extra)
-    target = destination_path(directory)
-    if target.exists():
-        raise ValueError(f"Destination already exists; sources preserved: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
     try:
@@ -285,13 +365,13 @@ def initialize(root, directory, name, ids):
     return {"project": str(target), "components": selected, "next": "Read component READMEs; add required CMake dependencies and application wiring; then build with ESP-IDF 5.5.4."}
 
 
-def install(root, directory, ids):
+def install(root, directory, ids, fetch=False):
     """Preflight all conflicts, then add files exclusively; report any partial IO effects."""
-    lock, _ = verify(root)
-    selected, files = component_files(root, lock, ids)
     target = destination_path(directory)
     if not (target / "CMakeLists.txt").is_file() or not (target / "components/sdgoods_board").is_dir():
         raise ValueError("Choose an existing Sugarat ESP-IDF project, not the resource-kit directory")
+    lock = install_inputs(root, ids, False, fetch)
+    selected, files = component_files(root, lock, ids)
     names = set(files)
     for style, opposite in (("sugarat_watch", "sugarat-ui-game"), ("sugarat_game", "sugarat-ui-watch")):
         if (target / "components" / style).exists() and opposite in selected:
@@ -333,14 +413,16 @@ def prompt(repository, ref, task):
     repo = repository.rstrip("/").removesuffix(".git")
     link = f"{repo}/blob/{quote(ref, safe='')}/AGENTS.md"
     request = " ".join(task.split())
-    return f"请先阅读 {link}，获取同一版本的完整资源包，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：{request}；先检查项目和环境，保留已有代码，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。"
+    return f"请先阅读 {link}，未指定来源的新玩法先找社区相似作品，已有项目直接检查，只获取所需源码或模板和依赖，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：{request}；先检查项目和环境，保留已有代码，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。"
 
 
 def main():
-    """Expose read, source-installation and share-text operations; never access devices."""
+    """Expose read, source-installation and share-text operations without device access."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="Verify packaged sources and SHA-256 checksums")
+    find = commands.add_parser("find", help="Search the offline community snapshot without downloading sources")
+    find.add_argument("query")
     listing = commands.add_parser("components", help="List components, or read one integration record")
     listing.add_argument("--id")
     plays = commands.add_parser("plays", help="List source plays or read one fixed play record")
@@ -351,12 +433,14 @@ def main():
     remix.add_argument("--ref", required=True)
     remix.add_argument("--task", required=True)
     export = commands.add_parser("export-play", help="Write one play as a standalone project with its shared components")
+    export.add_argument("--fetch", action="store_true", help="Fetch this play and shared components in a sparse checkout")
     export.add_argument("--id", required=True)
     target = export.add_mutually_exclusive_group(required=True)
     target.add_argument("--directory", type=Path)
     target.add_argument("--archive", type=Path)
     for command in ("init", "add"):
         sub = commands.add_parser(command, help="Create a new firmware project" if command == "init" else "Add source components without replacing customized files")
+        sub.add_argument("--fetch", action="store_true", help="Fetch only required sources in a sparse checkout")
         sub.add_argument("--directory", type=Path, required=True)
         sub.add_argument("--components", nargs="+", default=[] if command == "init" else None, required=command == "add")
         if command == "init":
@@ -382,22 +466,24 @@ def main():
             else:
                 lock, _ = verify(ROOT)
                 result = play_records(ROOT, lock)
+        elif args.command == "find":
+            result = find_plays(ROOT, args.query)
         elif args.command == "components":
-            lock, _ = verify(ROOT)
+            lock, _ = catalog(ROOT)
             if args.id:
                 dependencies(lock["components"], [args.id])
                 result = {"id": args.id, **lock["components"][args.id]}
             else:
                 result = [{"id": key, "version": value["version"], "scope": value["scope"], "dependencies": value["dependencies"]} for key, value in lock["components"].items()]
         elif args.command == "export-play":
-            result = export_play(ROOT, args.id, args.directory, args.archive)
+            result = export_play(ROOT, args.id, args.directory, args.archive, args.fetch)
         elif args.command == "init":
-            result = initialize(ROOT, args.directory, args.name, args.components)
+            result = initialize(ROOT, args.directory, args.name, args.components, args.fetch)
         else:
-            result = install(ROOT, args.directory, args.components)
+            result = install(ROOT, args.directory, args.components, args.fetch)
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
-    except (OSError, ValueError, KeyError, tarfile.TarError) as error:
+    except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.CalledProcessError) as error:
         print(f"Sugarat kit: {error}", file=sys.stderr)
         return 1
 

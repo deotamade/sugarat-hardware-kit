@@ -1,4 +1,4 @@
 interface:
   display_name: "Sugarat 硬件开发"
-  short_description: "使用官方基础模板、主题和组件开发 Sugarat ESP32-S3 圆形徽章"
-  default_prompt: "使用 $sugarat-hardware-kit 为我的 Sugarat 圆形徽章开发应用，先检查项目、硬件资料和开发环境。"
+  short_description: "社区做同款、原创固件开发和已有项目的省电优化"
+  default_prompt: "使用 $sugarat-hardware-kit 检查我的项目和目标。新玩法先查社区，按选择获取源码或模板。优化现有固件时保留代码并验证改动。"

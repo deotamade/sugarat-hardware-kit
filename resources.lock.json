@@ -16,92 +16,6 @@
     "bundled": false
   },
   "components": {
-    "sugarat-case-control": {
-      "version": "1.0.0",
-      "scope": "Device-control application cases / 设备控制案例: independent lamp/fan switches, brightness/volume sliders, reading/night/away scenes and a five-button remote. Chinese/English resources; standalone screens omit gallery arrows. All controls are explicitly labeled local simulations; no device transport is supplied.",
-      "dependencies": [
-        "sugarat-ui-watch"
-      ],
-      "targets": [
-        "esp-idf"
-      ],
-      "productId": "sugarat-esp32s3-round",
-      "integration": "Install under the ESP-IDF project root. Read components/sugarat_control/README.md and include/control_app.h. Add sugarat_control to main REQUIRES. Call control_app_open with explicit locale, scene and gallery_navigation=false for a standalone case. Choose CONTROL_SCENE_SWITCHES, LEVELS, SCENES or REMOTE and CONTROL_LOCALE_ZH/EN from the explicit user language, otherwise the reference language. Bind control_app_set_paused to shell pause/resume and delete after loading another screen. Preserve existing entry points and BSP ownership. All values are RAM-only simulations; sliders do not control the badge backlight or speaker, and remote buttons send no commands. Actual device control needs a separately specified transport and acknowledgement behavior; never report a simulated value as device confirmation.",
-      "verification": "Preview appearance accepted by the user; device flashing and physical acceptance were explicitly skipped. ESP-IDF 5.5.4 compilation and LVGL 8.3.11 native pointer checks passed. Tests cover both languages, four standalone scenes, 32 KiB LVGL heap, round-screen controls, slider limits, scene values, manual overrides, pause/resume, independent instances, complete disposal, one remote command per held release and cancellation outside buttons. No physical display, touch, power or external-device actuation is verified. Validate every new hardware integration independently.",
-      "sourceDirectory": "assets/components/sugarat-case-control",
-      "componentNames": [
-        "sugarat_control"
-      ]
-    },
-    "sugarat-case-data": {
-      "version": "1.0.0",
-      "scope": "Data and dashboard application cases / 数据与仪表案例: single-value temperature gauge, temperature/humidity/battery overview, 48-record history with missing-data gaps and upper-threshold alerts with hysteresis and acknowledgement. Chinese/English resources; standalone screens omit gallery arrows. Reuse for sensor dashboards, environment displays and device-status panels.",
-      "dependencies": [
-        "sugarat-ui-watch"
-      ],
-      "targets": [
-        "esp-idf"
-      ],
-      "productId": "sugarat-esp32s3-round",
-      "integration": "Install under the ESP-IDF project root. Read components/sugarat_data/README.md and include/sugarat_data.h. Add sugarat_data to main REQUIRES. Call sd_open with explicit monotonic now_ms, locale, scene, source label, limits, positive refresh_ms and gallery_navigation=false for a standalone case. Choose SD_SCENE_GAUGE, OVERVIEW, HISTORY or ALARM and SD_LOCALE_ZH/EN from the explicit user language, otherwise the reference language. Choose SD_SOURCE_EXTERNAL for actual telemetry; sd_open always starts empty, including in demo-label mode. Marshal complete decoded samples onto the LVGL thread and call sd_publish; report provider loss with sd_disconnect. Expired/offline/invalid data hide current readings and retain alarms until a valid recovery. Bind sd_set_paused to shell visibility and stop provider work before screen disposal. Preserve existing entry points and BSP ownership. Sensor acquisition is caller-owned; installation starts no sensors, networking or demonstration.",
-      "verification": "Preview appearance accepted by the user; device flashing and physical acceptance were explicitly skipped. ESP-IDF 5.5.4 firmware compilation and actual LVGL 8.3.11 offscreen rendering passed. Headless checks cover both languages, 32 KiB LVGL heap, round-screen bounds, text overlap and glyph coverage, navigation, pause/resume, complete disposal, validated inputs, expiry, bounded history, hysteresis, acknowledgement and rearming. No physical display, touch, power or real-sensor behavior is verified. Every hardware integration needs its own validation. RAM-only history; temperature in tenths of Celsius and humidity/battery in whole percentages; upper temperature alarm only.",
-      "sourceDirectory": "assets/components/sugarat-case-data",
-      "componentNames": [
-        "sugarat_data"
-      ]
-    },
-    "sugarat-case-media": {
-      "version": "1.0.0",
-      "scope": "Music and media application cases / 音乐与媒体案例: local player, album-cover view and playback controls with three original PCM tracks, Chinese/English resources, track-name headings and no standalone gallery arrows. Reuse for local music, album displays and media remotes.",
-      "dependencies": [
-        "sugarat-ui-watch",
-        "sugarat-audio"
-      ],
-      "targets": [
-        "esp-idf"
-      ],
-      "productId": "sugarat-esp32s3-round",
-      "integration": "Install under the ESP-IDF project root. Read components/sugarat_media/README.md and include/sugarat_media.h. Add sugarat_media to main REQUIRES, call media_open with explicit backend, three durations, locale, scene, unmute volume, silent_preview and gallery_navigation=false for standalone use. Match Chinese/English to the explicit user language, otherwise the reference language. Reuse examples/media_clock.c for visibly silent native preview or examples/media_device.c for actual PCM; providers and buffers outlive screens. Generate original media_tracks.c/h with tools/generate-audio.py --output into an application-owned directory; compile them with the chosen backend. Device mode replaces BSP audio initialization with media_device_init, adds sugarat_audio to main REQUIRES and applies its documented BSP volume guard; never initialize both I2S owners. Bind media_set_paused to shell visibility, preserve existing application entry points and stop before screen disposal. No autoplay or automatic resume.",
-      "verification": "User-accepted on the Sugarat round badge with ESP-IDF 5.5.4 and LVGL 8.3.11 after app-only Flash write, independent digest verification and audio-owner startup observation. Native checks cover both languages, three scenes, 32 KiB LVGL heap, round targets, seek, repeat, mute and external volume restoration, disposal and serialized replacement. Transport checks cover stale completion and start/stop deadlines. Host preview is silent; every new integration still needs physical input and audible-quality verification. Three original eight-second 16 kHz mono 16-bit tracks peak below 7000. No decoder, network or microphone capture.",
-      "sourceDirectory": "assets/components/sugarat-case-media",
-      "componentNames": [
-        "sugarat_media"
-      ]
-    },
-    "sugarat-case-companion": {
-      "version": "1.0.0",
-      "scope": "Character and companion application cases / 角色与陪伴案例: interactive pet, eight-mood badge and push-to-talk state demo with 20 selectable IP characters. Chinese/English resources; IP-name heading, no avatar circle and no standalone gallery arrows. Reuse for mascots, desktop pets, emotion badges and assistant state displays.",
-      "dependencies": [
-        "sugarat-ui-watch"
-      ],
-      "targets": [
-        "esp-idf"
-      ],
-      "productId": "sugarat-esp32s3-round",
-      "integration": "Use scripts/kit.py add to install under the ESP-IDF project root. Read components/sugarat_companion/README.md and include/sugarat_companion.h. Add sugarat_companion to main REQUIRES. Call sc_open with explicit sc_config_t: scene, locale, character, monotonic now_ms, positive reaction/thinking/speaking timings, voice mode and gallery_navigation=false for a standalone case. Choose SC_SCENE_PET, MOODS or VOICE. Match SC_LOCALE_ZH/EN to the explicit user language, otherwise the reference language. Keep the accepted unframed character and IP-name heading. Demo mode is visibly labeled and performs no recording or networking. External mode starts offline, requires on_voice, and takes actual provider states through sc_set_voice_state on the LVGL thread. Bind sc_set_paused to shell pause/resume, then delete the screen after loading another screen. Preserve the BSP and existing application entry points.",
-      "verification": "User-accepted on an Sugarat round badge with ESP-IDF 5.5.4 and LVGL 8.3.11, including the unframed IP-name layout. Flash write, independent digest and startup observation passed before acceptance. Host checks cover both languages, all 20 characters and eight moods, 32 KiB LVGL heap, round-screen targets, press cancellation, provider state ownership and complete disposal. No audio, network, account or persistent storage is supplied; real voice needs an explicit provider. Each new integration still needs its own device verification.",
-      "sourceDirectory": "assets/components/sugarat-case-companion",
-      "componentNames": [
-        "sugarat_companion"
-      ]
-    },
-    "sugarat-case-time": {
-      "version": "1.0.0",
-      "scope": "Time and productivity application cases / 时间与效率案例: Pomodoro focus/rest, configurable countdown, lap stopwatch and manual clock. Chinese and English resources; standalone screens omit gallery arrows. Reuse for focus, study, kitchen timers and elapsed-time tools.",
-      "dependencies": [
-        "sugarat-ui-watch"
-      ],
-      "targets": [
-        "esp-idf"
-      ],
-      "productId": "sugarat-esp32s3-round",
-      "integration": "Use scripts/kit.py add to install under the ESP-IDF project root. Read components/sugarat_time/README.md and include/time_app.h. Add sugarat_time to main REQUIRES. Call time_app_open with an explicit time_app_config_t: now_ms, locale, tool and gallery_navigation=false for a standalone case. Choose TIME_TOOL_FOCUS, COUNTDOWN, STOPWATCH or CLOCK. Select TIME_LOCALE_ZH for Chinese requests/references or TIME_LOCALE_EN for English; explicit user language takes precedence. Preserve existing application entry points and BSP ownership. Load the returned screen on the LVGL thread and delete it when finished. Reuse the time_model accounting rather than implementing another timer. The gallery_navigation=true option is only for a four-tool test overview, never an implicit addition to an independent case.",
-      "verification": "Based on the user-accepted Sugarat Time application on an Sugarat round badge with ESP-IDF 5.5.4 and LVGL 8.3.11. The device write and independent digest check passed before user acceptance. Host tests cover both languages, 32 KiB LVGL heap, round-screen control bounds, background completion and screen disposal. New integrations still need compilation and device acceptance. RAM-only settings; manual clock; visual completion without sound or wake alarms. No device access occurs during source installation.",
-      "sourceDirectory": "assets/components/sugarat-case-time",
-      "componentNames": [
-        "sugarat_time"
-      ]
-    },
     "wifi-provisioning": {
       "version": "1.1.0",
       "scope": "The Sugarat launcher's reference Wi-Fi component (launcher 1.1.16): ESP-IDF scan/join, successful credentials saved in the NVS namespace the launcher and every play share, startup restore of known networks including those Sugarat (Saycraft) shared, bounded reconnects and an open setup hotspot with an English web page. Users select scanned networks rather than entering SSIDs.",
@@ -277,7 +191,7 @@
   },
   "sourceOrigins": {
     "template": "packages/experimental/hardware-studio/src/product-templates",
-    "components": "packages/experimental/hardware-studio/firmware-components",
+    "components": "assets/components",
     "board": "packages/experimental/hardware-studio/src/sdgoods-product.ts"
   },
   "plays": "plays.json"
