@@ -35,3 +35,11 @@ description: 为 Sugarat ESP32-S3 360×360 圆形徽章查找社区玩法、做�
 需要联网的玩法安装 `wifi-provisioning`（需要圆屏配网页时加 `sugarat-wifi-ui`），调用 `sdgoods_nvs_ensure()` 后创建一次 `sugarat_wifi_create()`。启动器已连接 Wi-Fi 时，组件自动读取共享 NVS 命名空间 `sugarat_wifi` 中启动器保存的网络并连接，玩法自动继承凭证、不显示配网界面；恢复期间 `snapshot.restoring` 为真，只显示连接进度，全部已知网络都失败后才进入配网。不要自行调用 `esp_wifi_init`、另写配网、硬编码凭据或直接读写该共享命名空间；自行占用 Wi-Fi 的 ESP-NOW/热点玩法不要创建该组件。详阅[网络继承](references/development.md#wi-fi-与启动器网络继承)。只交付单个应用镜像，不改启动器和设备分区表。检查 [V3 兼容性](references/development.md#saycraft-v3-兼容性)，旧附件要独立核对。构建失败保留诊断并停止部署。支持时用模拟器验证布局、触摸和状态切换。模拟器无法验证电流、无线、电池或唤醒电路。
 
 仅按用户要求和授权进行 [设备操作](references/deployment.md)。确认真实分区、目标和备份策略，禁止用模板地址推断设备布局。保留版权与许可，不提交密钥、凭据和设备备份。交付工程位置、来源版本、命令、产物以及各阶段结果和未验证项。
+
+## 发布作品到社区
+
+用户要求把作品提交到玩法社区时，按 [发布规范](references/publish-play.md) 整理表单。先确认构建检查 `tools/check_build.py` 通过、版本号已提高并准备好封面和真机测试说明，再补充标题、简介、正文、分类、标签、使用条件、版本说明和许可。
+
+- 桌面端内置 Agent 调用 `hardware_prepare_publish`，由聊天页卡片展示整理好的提交表单，等待用户点击确认后上传；未登录时由卡片引导登录 Sugarat 账号。
+- 外部 Agent 写 `community-play.json`，先运行 `python3 scripts/publish.py inspect` 和 `submit` 查看摘要，经用户明确确认后再运行 `submit --yes`。缺少令牌时脚本会自动打开浏览器完成 Sugarat 账号 OAuth 登录并缓存令牌。
+- 提交公开（`isPublic: true`）是申请平台审核，审核通过后才在玩法社区展示；确认前不上传文件。官方玩法发布与源码开源做同款另行处理。

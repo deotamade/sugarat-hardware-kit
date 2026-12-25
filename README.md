@@ -233,7 +233,7 @@ Compilation, written-byte verification, startup and physical acceptance are sepa
 <a id="publishing"></a>
 ## Publishing
 
-See [publishing](references/publishing.md) for release verification. Existing [releases](https://github.com/deotamade/sugarat-hardware-kit/releases) keep their original files.
+See [publishing](references/publishing.md) for release verification. Existing [releases](https://github.com/deotamade/sugarat-hardware-kit/releases) keep their original files. To publish a finished play from the desktop Agent or another Agent with a Sugarat account, follow [publish-play](references/publish-play.md).
 
 ## Dev Note
 

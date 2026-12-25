@@ -233,7 +233,7 @@ Watch 和 Game 主题的函数名、枚举、图标名和参数顺序相同，�
 <a id="publishing"></a>
 ## 发布
 
-发布前请按[发布说明](references/publishing.md)验证。[历史版本](https://github.com/deotamade/sugarat-hardware-kit/releases)保留原文件。
+发布前请按[发布说明](references/publishing.md)验证。[历史版本](https://github.com/deotamade/sugarat-hardware-kit/releases)保留原文件。把完成的作品发布到玩法社区时，按[作品发布规范](references/publish-play.md)操作，支持桌面端确认卡片与外部 Agent 的 `scripts/publish.py`。
 
 ## 开发备注
 
