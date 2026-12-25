@@ -33,6 +33,20 @@ Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw
 
 原始模板的注释和说明保留上游工具及平台名称；这些平台工具没有随本包分发。本包操作入口是 `scripts/kit.py`，不调用 Sugarat `hardware_*` 工具或上游市场脚本。完整基础工程仍保留 LICENSE、NOTICE、LICENSING.md 和 TRADEMARK.md。
 
+## Wi-Fi 与启动器网络继承
+
+基础模板不包含 Wi-Fi 协议栈。需要联网的玩法必须安装 `wifi-provisioning`，需要在圆屏上选网或输入密码时同时安装 `sugarat-wifi-ui`：
+
+```sh
+python3 scripts/kit.py add --directory ../my-badge --components wifi-provisioning sugarat-wifi-ui
+```
+
+在 `main/CMakeLists.txt` 的 `REQUIRES` 加入 `sugarat_wifi`（使用界面时加 `sugarat_wifi_ui`）。应用入口先调用 `sdgoods_nvs_ensure()`，再调用 `sugarat_wifi_create()` 创建唯一的 Wi-Fi 所有者，并按组件 README 处理事件、释放和界面生命周期。读取完整接口和示例前先运行 `python3 scripts/kit.py components --id wifi-provisioning`。
+
+启动器连接 Wi-Fi 成功后会把网络保存到默认 NVS 分区的 `sugarat_wifi` 命名空间。装在启动器下、使用本组件的玩法在创建时直接读取并连接这个共享网络，自动继承启动器保存的凭据，不需要重新配网，也不显示配网页面。`snapshot.restoring` 为真表示正在恢复已知网络，此时只显示连接进度；所有已知网络都连接失败后才显示配网入口。SayCraft 写入 `sc_config` 分区的网络（命名空间 `saycraft`）也按组件 README 的只读规则参与恢复。连接成功后组件把网络写回 `sugarat_wifi`。
+
+不要自己初始化 `esp_wifi`、另写配网管理器、硬编码 Wi-Fi 凭据，或直接读写 `sugarat_wifi` 共享命名空间；需要在不持有 Wi-Fi 时读取已保存网络，调用 `sugarat_wifi_shared_get()`。同一时刻只能有一个 Wi-Fi 所有者：用 ESP-NOW 或热点自行管理 `esp_wifi` 的玩法不要创建本组件，也不要在创建本组件后再自行初始化 Wi-Fi。应用自己的配置仍使用自己的 NVS 命名空间。
+
 ## 单一应用镜像
 
 一个应用只交付一个 ESP-IDF 应用镜像 `build/<project-name>.bin`。社区发布、启动器在线安装和电脑一键烧录都按这个约定处理。
@@ -40,7 +54,7 @@ Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw
 - 引导程序、分区表和 otadata 是平台通用文件，由一键烧录工具和启动器提供。不要修改 `platform/partitions.csv` 和引导程序配置，也不要让应用依赖新增分区。
 - 不要增加需要单独烧写的 bin，例如 SPIFFS、FAT 或 LittleFS 镜像，以及字体、模型、音频和资源包 bin。启动器按镜像大小给每个应用分配一段连续空间，只写入这一个镜像，其他 bin 没有安装位置。
 - 资源编进应用镜像（C 数组、`EMBED_FILES` 或 `EMBED_TXTFILES`），或在首次运行时下载到 `sdgoods_appdata_begin(<app_id>, ...)` 返回的应用数据目录。该目录位于共享的 appdata 分区，按 app_id 隔离。独立模板预留 16 MiB，SayCraft V3 布局预留 7 MiB。写入前检查实际可用空间，容量不足时保留已有数据。函数返回 `ESP_ERR_NOT_FOUND` 表示设备没有 appdata 分区，应用改用 NVS，或在不保存数据时也能运行。
-- 小配置先调用 `sdgoods_nvs_ensure()`，再打开应用自己的 NVS 命名空间。NVS 由所有应用共用，不调用 `nvs_flash_init()` 或 `nvs_flash_erase()`，不读写其他应用的命名空间。
+- 小配置先调用 `sdgoods_nvs_ensure()`，再打开应用自己的 NVS 命名空间。NVS 由所有应用共用，不调用 `nvs_flash_init()` 或 `nvs_flash_erase()`，不读写其他应用的命名空间；启动器共享的 `sugarat_wifi` 网络只能通过 `wifi-provisioning` 组件的接口读写。
 - 单应用烧录时镜像最大 0xFE0000 字节。启动器安装占用 `向上取整(镜像大小 + 56 KiB, 64 KiB)`，所有已安装应用共用约 10 MiB；镜像越大，同时能安装的应用越少，大资源优先放应用数据目录。
 - `esp_app_desc` 的项目名是应用身份，发布后保持不变。版本号与 `play.json` 一致，每次发布使用新的版本号。
 - 启动器通过重启切换应用，运行时全部内存归当前应用。保留应用外壳的退出路径，由它调用 `sdgoods_return_to_launcher()`；应用不写 otadata、分区表或其他应用的空间。
