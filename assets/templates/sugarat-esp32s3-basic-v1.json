@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "sugarat-esp32s3-basic-v1",
-  "version": 1,
+  "version": 2,
   "productId": "sugarat-esp32s3-round",
   "source": "https://github.com/deotamade/sugarat-hardware-kit",
   "lvgl": "8.3.11",
   "idf": "5.5.4",
-  "archiveBytes": 3851517,
-  "archiveSha256": "0eba1662a56c90edebd11220d53c58b77a547708dc0b79f025461ae0dac76bb9",
-  "unpackedBytes": 16227378,
+  "archiveBytes": 3855212,
+  "archiveSha256": "86043ef92847e307e250ac15c49f54ad3dff7d9d308257ca768561eab1af90f9",
+  "unpackedBytes": 16235449,
   "files": [
     {
       "path": ".gitignore",
@@ -17,8 +17,8 @@
     },
     {
       "path": "CMakeLists.txt",
-      "bytes": 247,
-      "sha256": "11d3586df26e7ee7cb79c13654e7823aa4cc052f4e4cc2967ee409085418ba24"
+      "bytes": 591,
+      "sha256": "dcaea451673bc6b0f090f8ad16673a123b2934f20a0c170c7f3d9e9631ab7451"
     },
     {
       "path": "LICENSE",
@@ -37,8 +37,8 @@
     },
     {
       "path": "SUGARAT_TEMPLATE.md",
-      "bytes": 2590,
-      "sha256": "61392e6f70f3fa979743b4b8ca429cee20173c77897196ca34cd84c60f40b12b"
+      "bytes": 3499,
+      "sha256": "bc9af8849ef4f07573f655709b5100a4c093e1217ecd021296b4e42ca6370d5b"
     },
     {
       "path": "TRADEMARK.md",
@@ -2287,8 +2287,8 @@
     },
     {
       "path": "components/sdgoods_launcher/include/sdgoods_device_mode.h",
-      "bytes": 6336,
-      "sha256": "3c94b7cc14431c93441129bae11da7a3b0301f0b45410fdbf480a3e7e0fd22f1"
+      "bytes": 6557,
+      "sha256": "c77372c30451ec4d39c62b06cafbae1f3a645821524aeddead441627a1f1d812"
     },
     {
       "path": "components/sdgoods_launcher/include/sdgoods_launcher.h",
@@ -2307,8 +2307,8 @@
     },
     {
       "path": "components/sdgoods_launcher/src/device_mode.c",
-      "bytes": 7949,
-      "sha256": "379473a4c2a4ec7bc7daf317631a0a4fb3da8cd9e9d78670c9cba9082754b54e"
+      "bytes": 7181,
+      "sha256": "7b7c65f4c9854bb8d93696f4a28019070910fd3ad8e9211f71a5549af9483b85"
     },
     {
       "path": "components/sdgoods_launcher/src/launcher.c",
@@ -2332,8 +2332,8 @@
     },
     {
       "path": "components/sdgoods_launcher/src/slot_manifest.c",
-      "bytes": 34387,
-      "sha256": "c192f09e9be4c63d41399a3c50aa0e52d098a05f0aa8f9a1c392c124fd96dd1b"
+      "bytes": 34627,
+      "sha256": "1d1c9546cae2ae737e2c99ea8bb80b8e1f5378079aca504fbf8e5610cb45a8f0"
     },
     {
       "path": "components/sdgoods_launcher/tools/gen_app_info.py",
@@ -2432,8 +2432,23 @@
     },
     {
       "path": "sdkconfig.defaults",
-      "bytes": 2650,
-      "sha256": "9613d738947218723aa7923328890b3ec8a295deeb3c171c1466dfba9bf23212"
+      "bytes": 2734,
+      "sha256": "8e6c3e8dddccd82fd79f5b8b3ab2a455447743f3e94392fc74e55998f1bc41b3"
+    },
+    {
+      "path": "tools/check_build.py",
+      "bytes": 2551,
+      "sha256": "343bef826803527a32124eb08daacd72db0e59bbc377b9acc856d54953edaded"
+    },
+    {
+      "path": "tools/check_exit.py",
+      "bytes": 1883,
+      "sha256": "2f77b53c99ba0f3aa35665d715786f767ae34af6bec1681df6a1a760fa473a8d"
+    },
+    {
+      "path": "tools/exit_test.c.in",
+      "bytes": 2607,
+      "sha256": "a948d139f675a918d7612eca29edcb23b3719209160e676905260c1b13f6cdbe"
     },
     {
       "path": "version.txt",

@@ -39,7 +39,7 @@ Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw
 
 - 引导程序、分区表和 otadata 是平台通用文件，由一键烧录工具和启动器提供。不要修改 `platform/partitions.csv` 和引导程序配置，也不要让应用依赖新增分区。
 - 不要增加需要单独烧写的 bin，例如 SPIFFS、FAT 或 LittleFS 镜像，以及字体、模型、音频和资源包 bin。启动器按镜像大小给每个应用分配一段连续空间，只写入这一个镜像，其他 bin 没有安装位置。
-- 资源编进应用镜像（C 数组、`EMBED_FILES` 或 `EMBED_TXTFILES`），或在首次运行时下载到 `sdgoods_appdata_begin(<app_id>, ...)` 返回的应用数据目录。该目录位于共享的 16 MiB appdata 分区，按 app_id 隔离，安装和替换应用都会保留。函数返回 `ESP_ERR_NOT_FOUND` 表示设备没有 appdata 分区，应用改用 NVS，或在不保存数据时也能运行。
+- 资源编进应用镜像（C 数组、`EMBED_FILES` 或 `EMBED_TXTFILES`），或在首次运行时下载到 `sdgoods_appdata_begin(<app_id>, ...)` 返回的应用数据目录。该目录位于共享的 appdata 分区，按 app_id 隔离。独立模板预留 16 MiB，SayCraft V3 布局预留 7 MiB。写入前检查实际可用空间，容量不足时保留已有数据。函数返回 `ESP_ERR_NOT_FOUND` 表示设备没有 appdata 分区，应用改用 NVS，或在不保存数据时也能运行。
 - 小配置先调用 `sdgoods_nvs_ensure()`，再打开应用自己的 NVS 命名空间。NVS 由所有应用共用，不调用 `nvs_flash_init()` 或 `nvs_flash_erase()`，不读写其他应用的命名空间。
 - 单应用烧录时镜像最大 0xFE0000 字节。启动器安装占用 `向上取整(镜像大小 + 56 KiB, 64 KiB)`，所有已安装应用共用约 10 MiB；镜像越大，同时能安装的应用越少，大资源优先放应用数据目录。
 - `esp_app_desc` 的项目名是应用身份，发布后保持不变。版本号与 `play.json` 一致，每次发布使用新的版本号。
@@ -55,5 +55,13 @@ idf.py build
 ```
 
 新工程通过 `sdkconfig.defaults` 声明 `esp32s3`。已有工程若目标不同，先解决目标和配置冲突，不对其盲目运行会重置配置的命令。构建目录默认是 `build`；应用产物是 `<project-name>.bin`，构建目录中的引导程序、分区表和烧录参数供本机烧录使用，发布时只交付应用镜像。编译失败时保留诊断，停止烧录。
+
+## SayCraft V3 兼容性
+
+基础模板修订版 2 保留旧版 factory 启动器和独立运行支持。V3 使用 sc_boot 发起单次启动，退出时重启并保留已确认的 A/B 启动选择。沿用模板的 sdgoods_launcher 组件，改写侧键时保留控制中心入口。现有工程和已发布的独立玩法包不会随模板更新。
+
+ESP-IDF 5.5.4 下保留 `CONFIG_IDF_EXPERIMENTAL_FEATURES=y` 和 `CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y`。已有 sdkconfig 可能覆盖默认值。完整构建检查生效的 32 位 Flash 映射、应用镜像和链接结果。跨越 16 MiB 或从更高地址启动还需设备引导程序支持。
+
+在可信工程中使用主机 C 编译器运行 `python3 tools/check_build.py build <项目名> <版本号>`，核对构建结果并模拟两条退出路径。上机后单独验证从启动器打开、退出、再次打开和数据保留。
 
 固件构建不等于预览或真机运行。新增应用完成后按用户要求选择后续操作，设备操作见 [部署说明](deployment.md)。

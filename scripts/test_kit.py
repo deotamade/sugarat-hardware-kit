@@ -27,6 +27,11 @@ class KitTests(unittest.TestCase):
         for name in ("sdgoods_board", "lvgl", "sugarat_watch", "sugarat_pixel"):
             self.assertTrue((project / "components" / name / "CMakeLists.txt").is_file())
         self.assertIn("Hello my_badge!", (project / "main/apps/ui_helloapp.c").read_text())
+        defaults = (project / "sdkconfig.defaults").read_bytes()
+        self.assertEqual(defaults, (kit.ROOT / "boards/template-sdkconfig.defaults").read_bytes())
+        self.assertIn(b"CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y", defaults.splitlines())
+        for tool in ("check_build.py", "check_exit.py", "exit_test.c.in"):
+            self.assertTrue((project / "tools" / tool).is_file())
         self.assertFalse((project / "build").exists())
         self.assertTrue((project / "NOTICE").is_file())
 
