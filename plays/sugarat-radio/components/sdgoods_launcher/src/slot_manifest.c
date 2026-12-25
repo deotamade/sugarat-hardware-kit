@@ -693,7 +693,7 @@ esp_err_t sdgoods_launcher_uninstall(int slot_idx)
      * ⚠️ **必须先挂载**：appdata 是 FAT 分区，只有挂载后才有 VFS 路径。不挂载时
      *    `opendir()` 直接失败、`recursive_remove()` 干净地返回「没什么可删」
      *    ⇒ 表现为**卸载后数据还在，而且不报任何错**（2026-09-19 真机抓到：
-     *    卸载 SDGOODS_RADIO 之后它的 appdata 目录仍在，直到下次开机才被
+     *    卸载 SDGOODS_EBADGE 之后它的 appdata 目录仍在，直到下次开机才被
      *    `sdgoods_launcher_orphan_appdata_cleanup()` 扫掉 —— 也就是说决策 #3
      *    此前一直靠兜底生效，卸载本身漏了这一步，而且漏得完全没有声音）。
      * 挂载是幂等的（s_wl != INVALID 直接返回 OK），卸载动作只发生在「该 app 已不在
@@ -746,6 +746,12 @@ esp_err_t sdgoods_launcher_launch_slot(int idx)
     const esp_partition_t *part;
     if (idx < 0) {
         part = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, NULL);
+        if (!part) {
+            /* A managed V3 app consumes a single boot. Keep both rollback records intact. */
+            sdgoods_lcd_set_backlight(0);
+            sdgoods_boot_set_skip_next(true);
+            esp_restart();
+        }
     } else {
         part = sdgoods_slot_partition(idx);
     }

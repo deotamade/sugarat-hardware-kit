@@ -746,6 +746,12 @@ esp_err_t sdgoods_launcher_launch_slot(int idx)
     const esp_partition_t *part;
     if (idx < 0) {
         part = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, NULL);
+        if (!part) {
+            /* A managed V3 app consumes a single boot. Keep both rollback records intact. */
+            sdgoods_lcd_set_backlight(0);
+            sdgoods_boot_set_skip_next(true);
+            esp_restart();
+        }
     } else {
         part = sdgoods_slot_partition(idx);
     }
