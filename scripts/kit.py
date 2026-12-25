@@ -179,6 +179,10 @@ def play_records(root, lock, only=None):
                 or record["productId"] != lock["productId"]
                 or record["target"] != lock["sdk"]["target"]):
             raise ValueError(f"Play identity, version or hardware mismatch: {play_id}")
+        # ESP-IDF can take PROJECT_VER from version.txt even when CMake declares VERSION.
+        version_file = source / "version.txt"
+        if version_file.is_file() and version_file.read_text(encoding="utf-8").strip() != record["version"]:
+            raise ValueError(f"Play version.txt differs from manifest: {play_id}")
         if entry["community"] != record["community"]:
             raise ValueError(f"Community index differs from manifest: {play_id}")
         for name in (record["entry"], record["playGuide"], record["validation"]["report"],
@@ -413,7 +417,7 @@ def prompt(repository, ref, task):
     repo = repository.rstrip("/").removesuffix(".git")
     link = f"{repo}/blob/{quote(ref, safe='')}/AGENTS.md"
     request = " ".join(task.split())
-    return f"请先阅读 {link}，未指定来源的新玩法先找社区相似作品，已有项目直接检查，只获取所需源码或模板和依赖，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：{request}；先检查项目和环境，保留已有代码，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。"
+    return f"请先阅读 {link}，未指定来源的新玩法先找社区相似作品，已有项目直接检查，只获取所需源码或模板和依赖，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：{request}；先检查项目和环境，保留已有代码，每次开发主动优化无效耗电并验证功能和唤醒，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。"
 
 
 def main():

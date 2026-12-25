@@ -106,6 +106,16 @@ class KitTests(unittest.TestCase):
             kit.initialize(kit.ROOT, alias / "other", "my_badge", [])
         self.assertFalse((self.directory / "other").exists())
 
+    def test_every_play_enables_v3_high_address_flash_mapping(self):
+        for play in kit.json_file(kit.ROOT / "plays.json")["plays"]:
+            defaults = (kit.ROOT / "plays" / play / "sdkconfig.defaults").read_text(encoding="utf-8")
+            lines = defaults.splitlines()
+            self.assertIn("CONFIG_IDF_TARGET_ESP32S3=y", lines, play)
+            for key in ("CONFIG_IDF_EXPERIMENTAL_FEATURES=y",
+                        "CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y"):
+                self.assertEqual(lines.count(key), 1, play)
+                self.assertNotIn("# " + key.replace("=y", " is not set"), lines, play)
+
     def test_search_uses_only_metadata_and_distinguishes_source_versions(self):
         for filename in ("checksums.sha256", "plays.json", "resources.lock.json"):
             shutil.copy2(kit.ROOT / filename, self.directory)
@@ -201,6 +211,11 @@ class KitTests(unittest.TestCase):
             kit.verify(root)
         manifest = root / "plays/sugarat-radio/play.json"
         record = json.loads(manifest.read_text())
+        version = manifest.parent / "version.txt"
+        version.write_text("0.1.2\n")
+        with self.assertRaisesRegex(ValueError, "version.txt differs"):
+            kit.play_records(root, kit.json_file(root / "resources.lock.json"))
+        version.write_text(record["version"] + "\n")
         record["productId"] = "other-board"
         manifest.write_text(json.dumps(record))
         with self.assertRaisesRegex(ValueError, "hardware mismatch"):
@@ -214,6 +229,7 @@ class KitTests(unittest.TestCase):
         output = kit.prompt("https://github.com/example/badge-kit.git", "v0.1.0", "番茄钟\n中文界面")
         self.assertIn("https://github.com/example/badge-kit/blob/v0.1.0/AGENTS.md", output)
         self.assertIn("番茄钟 中文界面", output)
+        self.assertIn("每次开发主动优化无效耗电", output)
         self.assertNotIn("\n", output)
         with self.assertRaisesRegex(ValueError, "GitHub repository URL"):
             kit.prompt("https://github.com/example/badge-kit/blob/main", "v0.1.0", "timer")
