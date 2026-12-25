@@ -59,3 +59,6 @@ CONFIG_FATFS_MAX_LFN=64
 # The emulator canvas lives in PSRAM; 64-byte data cache lines move it in fewer bursts.
 # The board only writes back (C2M) cached buffers, which is safe with any line size.
 CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y

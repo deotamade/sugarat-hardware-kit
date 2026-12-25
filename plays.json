@@ -5,133 +5,331 @@
       "version": "1.0.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/lz-3d",
-      "manifest": "plays/lz-3d/play.json"
+      "manifest": "plays/lz-3d/play.json",
+      "keywords": "3D 人物 角色 动画 character",
+      "community": {
+        "playId": 22,
+        "productKey": "sugarat-play-3",
+        "title": "lz Real-Time 3D Character",
+        "publishedVersion": "1.0.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/lz-3d",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/lz-3d.tar.gz"
+      }
     },
     "orbit-musicbox": {
       "version": "1.1.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/orbit-musicbox",
-      "manifest": "plays/orbit-musicbox/play.json"
+      "manifest": "plays/orbit-musicbox/play.json",
+      "keywords": "八音盒 音乐盒 music",
+      "community": {
+        "playId": 61,
+        "productKey": "orbit_musicbox",
+        "title": "Orbit Music Box",
+        "publishedVersion": "1.1.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/orbit-musicbox",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/orbit-musicbox.tar.gz"
+      }
     },
     "pomodoro-alarm": {
       "version": "1.1.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/pomodoro-alarm",
-      "manifest": "plays/pomodoro-alarm/play.json"
+      "manifest": "plays/pomodoro-alarm/play.json",
+      "keywords": "番茄钟 专注 闹钟 倒计时 focus timer",
+      "community": {
+        "playId": 34,
+        "productKey": "pomodoro_alarm",
+        "title": "Pomodoro Alarm",
+        "publishedVersion": "1.1.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/pomodoro-alarm",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/pomodoro-alarm.tar.gz"
+      }
     },
     "squad-talk": {
       "version": "0.2.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/squad-talk",
-      "manifest": "plays/squad-talk/play.json"
+      "manifest": "plays/squad-talk/play.json",
+      "keywords": "对讲机 语音 通话 walkie voice",
+      "community": {
+        "playId": 29,
+        "productKey": "squad_talk",
+        "title": "Squad Talk",
+        "publishedVersion": "0.2.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.10/plays/squad-talk",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.10/squad-talk.tar.gz"
+      }
     },
     "sugarat-armor": {
       "version": "0.1.13",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-armor",
-      "manifest": "plays/sugarat-armor/play.json"
+      "manifest": "plays/sugarat-armor/play.json",
+      "keywords": "飞行 射击 飞机 游戏 shooter",
+      "community": {
+        "playId": 49,
+        "productKey": "sugarat_armor",
+        "title": "Armor Fly",
+        "publishedVersion": "0.1.13",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/sugarat-armor",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-armor.tar.gz"
+      }
     },
     "sugarat-beat": {
       "version": "0.1.3",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-beat",
-      "manifest": "plays/sugarat-beat/play.json"
+      "manifest": "plays/sugarat-beat/play.json",
+      "keywords": "节拍 音乐 节奏 rhythm",
+      "community": {
+        "playId": 36,
+        "productKey": "sugarat_beat",
+        "title": "Sugarat Beat",
+        "publishedVersion": "0.1.3",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-beat",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-beat.tar.gz"
+      }
     },
     "sugarat-bird": {
       "version": "0.1.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-bird",
-      "manifest": "plays/sugarat-bird/play.json"
+      "manifest": "plays/sugarat-bird/play.json",
+      "keywords": "小鸟 飞鸟 跳跃 游戏 flappy",
+      "community": {
+        "playId": 28,
+        "productKey": "sugarat_bird",
+        "title": "Pocket Bird",
+        "publishedVersion": "0.1.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-bird",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-bird.tar.gz"
+      }
     },
     "sugarat-card": {
       "version": "0.1.8",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-card",
-      "manifest": "plays/sugarat-card/play.json"
+      "manifest": "plays/sugarat-card/play.json",
+      "keywords": "名片 社交 二维码 qr",
+      "community": {
+        "playId": 33,
+        "productKey": "sugarat_card",
+        "title": "Sugarat Social Card",
+        "publishedVersion": "0.1.8",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.19/plays/sugarat-card",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.19/sugarat-card.tar.gz"
+      }
     },
     "sugarat-cover": {
       "version": "0.2.3",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-cover",
-      "manifest": "plays/sugarat-cover/play.json"
+      "manifest": "plays/sugarat-cover/play.json",
+      "keywords": "封面 图片 展示 cover",
+      "community": {
+        "playId": 31,
+        "productKey": "sugarat_cover",
+        "title": "Sugarat Cover",
+        "publishedVersion": "0.2.3",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/sugarat-cover",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-cover.tar.gz"
+      }
     },
     "sugarat-fluid": {
       "version": "0.2.1",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-fluid",
-      "manifest": "plays/sugarat-fluid/play.json"
+      "manifest": "plays/sugarat-fluid/play.json",
+      "keywords": "瓶子 液体 流体 重力 bottle",
+      "community": {
+        "playId": 26,
+        "productKey": "sugarat_fluid",
+        "title": "Magic Bottle",
+        "publishedVersion": "0.2.1",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-fluid",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-fluid.tar.gz"
+      }
     },
     "sugarat-hamster": {
       "version": "1.0.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-hamster",
-      "manifest": "plays/sugarat-hamster/play.json"
+      "manifest": "plays/sugarat-hamster/play.json",
+      "keywords": "仓鼠 跑轮 宠物 wheel",
+      "community": {
+        "playId": 44,
+        "productKey": "sugarat_hamster",
+        "title": "Hamster Wheel",
+        "publishedVersion": "1.0.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.6/plays/sugarat-hamster",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.6/sugarat-hamster.tar.gz"
+      }
     },
     "sugarat-helm": {
       "version": "1.4.1",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-helm",
-      "manifest": "plays/sugarat-helm/play.json"
+      "manifest": "plays/sugarat-helm/play.json",
+      "keywords": "航海 舵轮 船 sailing",
+      "community": {
+        "playId": 47,
+        "productKey": "sugarat_helm",
+        "title": "Open Water",
+        "publishedVersion": "1.4.1",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/sugarat-helm",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-helm.tar.gz"
+      }
     },
     "sugarat-lunch": {
       "version": "0.1.6",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-lunch",
-      "manifest": "plays/sugarat-lunch/play.json"
+      "manifest": "plays/sugarat-lunch/play.json",
+      "keywords": "午餐 吃什么 抽签 随机 food",
+      "community": {
+        "playId": 35,
+        "productKey": "sugarat_lunch",
+        "title": "Lunch Shuffle",
+        "publishedVersion": "0.1.6",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-lunch",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-lunch.tar.gz"
+      }
     },
     "sugarat-pet": {
       "version": "0.2.2",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-pet",
-      "manifest": "plays/sugarat-pet/play.json"
+      "manifest": "plays/sugarat-pet/play.json",
+      "keywords": "电子宠物 陪伴 养成 pet",
+      "community": {
+        "playId": 27,
+        "productKey": "sugarat_pet",
+        "title": "Pocket Companion",
+        "publishedVersion": "0.1.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-pet",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-pet.tar.gz"
+      }
     },
     "sugarat-race": {
       "version": "0.2.1",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-race",
-      "manifest": "plays/sugarat-race/play.json"
+      "manifest": "plays/sugarat-race/play.json",
+      "keywords": "赛车 竞速 游戏 racing",
+      "community": {
+        "playId": 30,
+        "productKey": "sugarat_race",
+        "title": "Round Race",
+        "publishedVersion": "0.2.1",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/sugarat-race",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/sugarat-race.tar.gz"
+      }
     },
     "sugarat-radio": {
       "version": "0.1.3",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-radio",
-      "manifest": "plays/sugarat-radio/play.json"
+      "manifest": "plays/sugarat-radio/play.json",
+      "keywords": "收音机 网络电台 音乐 radio",
+      "community": {
+        "playId": 21,
+        "productKey": "sugarat-play-4",
+        "title": "Sugarat Radio",
+        "publishedVersion": "0.1.2",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.17/plays/sugarat-radio",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.17/sugarat-radio.tar.gz"
+      }
     },
     "sugarat-recorder": {
       "version": "0.1.4",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-recorder",
-      "manifest": "plays/sugarat-recorder/play.json"
+      "manifest": "plays/sugarat-recorder/play.json",
+      "keywords": "录音机 录音 语音 备忘 voice recorder",
+      "community": {
+        "playId": 38,
+        "productKey": "sugarat_recorder",
+        "title": "Sugarat Voice Recorder",
+        "publishedVersion": "0.1.4",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.5/plays/sugarat-recorder",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.5/sugarat-recorder.tar.gz"
+      }
     },
     "sugarat-star-drop": {
       "version": "0.1.1",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-star-drop",
-      "manifest": "plays/sugarat-star-drop/play.json"
+      "manifest": "plays/sugarat-star-drop/play.json",
+      "keywords": "星星 降落 游戏 star",
+      "community": {
+        "playId": 92,
+        "productKey": "sugarat_star_drop",
+        "title": "Star Drop",
+        "publishedVersion": "0.1.1",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.18/plays/sugarat-star-drop",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.18/sugarat-star-drop.tar.gz"
+      }
     },
     "sugarat-wolf": {
       "version": "1.1.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-wolf",
-      "manifest": "plays/sugarat-wolf/play.json"
+      "manifest": "plays/sugarat-wolf/play.json",
+      "keywords": "狼 陪伴 宠物 wolf",
+      "community": {
+        "playId": 45,
+        "productKey": "sugarat_wolf",
+        "title": "Wolf Companion",
+        "publishedVersion": "1.1.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.7/plays/sugarat-wolf",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.7/sugarat-wolf.tar.gz"
+      }
     },
     "sugarat-zodiac": {
       "version": "0.1.1",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/sugarat-zodiac",
-      "manifest": "plays/sugarat-zodiac/play.json"
+      "manifest": "plays/sugarat-zodiac/play.json",
+      "keywords": "星座 星盘 zodiac",
+      "community": {
+        "playId": 51,
+        "productKey": "sugarat_zodiac",
+        "title": "Zodiac Ring",
+        "publishedVersion": "0.1.1",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.11/plays/sugarat-zodiac",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.11/sugarat-zodiac.tar.gz"
+      }
     },
     "threejs-badge": {
       "version": "0.1.0",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/threejs-badge",
-      "manifest": "plays/threejs-badge/play.json"
+      "manifest": "plays/threejs-badge/play.json",
+      "keywords": "会议 徽章 threejs",
+      "community": {
+        "playId": 40,
+        "productKey": "threejs_badge",
+        "title": "threejs.paris Conf Buddy",
+        "publishedVersion": "0.1.0",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/threejs-badge",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/threejs-badge.tar.gz"
+      }
     },
     "vinyl-disc": {
       "version": "1.0.6",
       "productId": "sugarat-esp32s3-round",
       "sourceDirectory": "plays/vinyl-disc",
-      "manifest": "plays/vinyl-disc/play.json"
+      "manifest": "plays/vinyl-disc/play.json",
+      "keywords": "黑胶 唱片 音乐 播放器 music",
+      "community": {
+        "playId": 60,
+        "productKey": "vinyl_disc",
+        "title": "Vinyl Disc",
+        "publishedVersion": "1.0.6",
+        "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/v0.3.14/plays/vinyl-disc",
+        "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/vinyl-disc.tar.gz"
+      }
     }
   }
 }

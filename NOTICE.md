@@ -7,11 +7,10 @@
 | 本包入口说明、Python 辅助脚本和最小主题接入示例 | 根目录 MIT 许可；保留其版权声明 |
 | 固件基础模板、BSP 和应用 | 压缩包内原始 LICENSE、NOTICE、LICENSING.md、TRADEMARK.md；另提供 [原始声明副本](licenses/sdgoods/LICENSING.md) |
 | LVGL 8.3.11 和 GIF 补丁 | 压缩包内 LVGL 的 LICENCE.txt 与补丁目录内的原始声明；沿用 MIT |
-| 功能、主题、案例及角色源码 | 各文件的 SPDX 声明；Apache-2.0 全文见 [随附许可](licenses/Apache-2.0.txt) |
+| 功能、主题及角色源码 | 各文件的 SPDX 声明；Apache-2.0 全文见 [随附许可](licenses/Apache-2.0.txt) |
 | 中文字体和派生字体 | 各主题、Wi-Fi UI 及模板中的 OFL.txt 和字体文件头声明 |
 | Watch 图标 | 组件内 FONT-AWESOME-LICENSE.txt；保留 Font Awesome 的归属和许可说明 |
 | Game 的 unscii 字形 | 组件 README 中的上游声明；其余字体保持各自许可 |
-| 媒体案例原创音频 | 组件内 NOTICE.txt 和生成脚本 |
 
 保留每个文件原有的版权、许可及修改声明。基础模板及上游许可原样保留，模板内的说明可能描述其上游分发方式；本包实际包含本地 LVGL 源码，并在模板说明中记录了 Sugarat 修改。
 

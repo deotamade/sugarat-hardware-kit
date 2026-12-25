@@ -6,5 +6,4 @@ list(APPEND EXTRA_COMPONENT_DIRS
     "${CMAKE_CURRENT_LIST_DIR}/../../shared/components/sdgoods_board"
     "${CMAKE_CURRENT_LIST_DIR}/../../shared/components/sdgoods_launcher"
     "${CMAKE_CURRENT_LIST_DIR}/../../assets/components/sugarat-pixel-characters/components/sugarat_pixel"
-    "${CMAKE_CURRENT_LIST_DIR}/../../assets/components/sugarat-case-time/components/sugarat_time"
     "${CMAKE_CURRENT_LIST_DIR}/../../assets/components/sugarat-ui-watch/components/sugarat_watch")

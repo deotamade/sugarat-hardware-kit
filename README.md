@@ -12,13 +12,11 @@ English | [中文](README.zh.md)
 
 <a href="boards/sugarat-esp32s3-round.json"><img src="https://img.shields.io/badge/ESP32--S3-360%C3%97360_round-6FE3C1?style=for-the-badge&labelColor=14121F" alt="ESP32-S3 360×360 round"></a> <a href="references/environment.md"><img src="https://img.shields.io/badge/ESP--IDF-5.5.4-FFD24A?style=for-the-badge&labelColor=14121F" alt="ESP-IDF 5.5.4"></a> <a href="references/components.md"><img src="https://img.shields.io/badge/LVGL-8.3.11-FF6FA3?style=for-the-badge&labelColor=14121F" alt="LVGL 8.3.11"></a> <a href="SKILL.md"><img src="https://img.shields.io/badge/Agent-skill_ready-6FA8FF?style=for-the-badge&labelColor=14121F" alt="Agent skill ready"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-AA87FF?style=for-the-badge&labelColor=14121F" alt="MIT license"></a>
 
-<img src="media/readme/hud.svg" width="100%" alt="Kit stats: 16 components, 20 pixel characters, 50 UI screens, 71 pixel icons, 13 radio skins, 8 moods per character">
-
 </div>
 
 ## Summary
 
-Give your preferred Agent this kit's GitHub entry link to develop firmware for the Sugarat ESP32-S3 360×360 round badge. The kit includes a source foundation, Watch/Game themes, 16 component bundles, 20 pixel characters, a complete radio application and hardware records. It works without Sugarat or this parent repository. ESP-IDF and its toolchain are installed separately.
+Develop for the Sugarat ESP32-S3 360×360 round badge with your preferred Agent. Search the community, remix one published play, start with a minimal ESP-IDF foundation or improve battery life in your own firmware. The kit lists 22 source plays and 11 optional components.
 
 <table align="center">
 <tr>
@@ -46,22 +44,22 @@ Give your preferred Agent this kit's GitHub entry link to develop firmware for t
 <a id="give-this-kit-to-an-agent"></a>
 ## Give this kit to an Agent
 
-Copy [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) into your preferred Agent, then describe the application you want. The sentence points to the fixed [v0.3.19 Agent entry](https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.19/AGENTS.md); the complete [v0.3.19 source ZIP](https://github.com/deotamade/sugarat-hardware-kit/archive/refs/tags/v0.3.19.zip) contains the matching kit. The receiving Agent reads [AGENTS.md](AGENTS.md) and [SKILL.md](SKILL.md), then downloads that version. A supported Skill installer must retain the whole directory, including assets and scripts.
+Send [COPY_TO_AGENT.txt](COPY_TO_AGENT.txt) with your request. The Agent reads [AGENTS.md](AGENTS.md) and [SKILL.md](SKILL.md) at one commit. New play requests start with a community search. Existing projects, explicit originals and chosen plays skip recommendations. For example, ask “Reduce standby drain in this firmware without interrupting the alarm.” See [power optimization](references/power.md).
 
 Generate the sentence for an actual publication destination with `python3 scripts/kit.py prompt --repo <repository-url> --ref <release-tag-or-commit> --task <application-request>`. This command formats text; it does not publish or check repository access. The output can be copied by a product clipboard action.
 
 <a id="use-the-sources-locally"></a>
 ## Use the sources locally
 
-Use Python 3.9 or newer for the kit helper. Run from the kit root:
+Use Python 3.9+. For [on-demand downloads](references/resources.md), use a dedicated sparse checkout. Example for an original project after choosing to start from scratch:
 
 ```sh
-python3 scripts/kit.py check
+python3 scripts/kit.py find "番茄钟 pomodoro"
 python3 scripts/kit.py components --id sugarat-ui-watch
-python3 scripts/kit.py init --directory ../my-badge --name my_badge --components sugarat-ui-watch
+python3 scripts/kit.py init --fetch --directory ../my-badge --name my_badge
 ```
 
-Initialization creates a new firmware project and installs the theme with its Pixel dependency. It leaves application wiring to the Agent and refuses an existing destination. For an existing compatible project, use `python3 scripts/kit.py add --directory ../my-badge --components sugarat-case-time`; differing files are preserved and reported before component writes begin.
+Only the template is needed here. To add motion sensing, run `python3 scripts/kit.py add --fetch --directory ../my-badge --components sugarat-imu`. Wire it into the application explicitly. For a complete offline checkout, run `python3 scripts/kit.py check` and omit `--fetch`. Existing projects and customized files are preserved.
 
 Read [development](references/development.md) and [environment](references/environment.md) before compiling. The helper never installs SDKs, opens a port, flashes, or creates a private backup. Device work follows [deployment](references/deployment.md) and the user's authorization.
 
@@ -72,18 +70,16 @@ Read [development](references/development.md) and [environment](references/envir
 
 A request passes through four parts of the kit. Entry documents tell the Agent what to read and what needs authorization. The helper verifies files and copies sources. Source resources hold the firmware foundation, components, board records and plays. The user's own project is where the Agent wires the application, builds it with ESP-IDF and, only after approval, writes it to the device.
 
-<img src="media/readme/world-map.en.svg" width="100%" alt="Kit architecture: Agent entry documents, kit.py helper, source resources, and the user's firmware project">
-
 ```text
 sugarat-hardware-kit/
 ├── COPY_TO_AGENT.txt      one-sentence Agent handoff
 ├── AGENTS.md, SKILL.md    Agent entry rules and workflow
-├── references/            hardware, environment, development, deployment, components, publishing
-├── scripts/kit.py         check, components, init, add, plays, play-prompt, prompt
+├── references/            resources, power, hardware, environment, development, deployment, components, publishing
+├── scripts/kit.py         find, check, export-play, components, init, add, plays, play-prompt, prompt
 ├── assets/
 │   ├── templates/         ESP-IDF firmware foundation archive and its manifest
 │   ├── starters/          Watch and Game application entry files
-│   └── components/        16 source component bundles
+│   └── components/        11 source component bundles
 ├── boards/                board record, pins, partitions, sdkconfig defaults
 ├── plays/                 complete source plays, indexed by plays.json
 ├── media/readme/          README images
@@ -96,7 +92,7 @@ sugarat-hardware-kit/
 <a id="components"></a>
 ## Components
 
-`init` and `add` install any of these 16 bundles and add their dependencies automatically. Choose one UI theme per application. Each card links to the component README with its interface, ownership rules and recorded verification scope; [components](references/components.md) lists dependencies and integration constraints. Theme, case and Wi-Fi cards show the closest host LVGL 8.3.11 gallery or play screen at 360×360; driver cards use icons from the Game theme's pixel icon set.
+Choose only the features you need. `init` and `add` resolve dependencies. Use custom LVGL screens or one of the two optional themes. See the [component catalog](references/components.md) for interfaces and integration constraints.
 
 <table>
 <tr>
@@ -106,13 +102,6 @@ sugarat-hardware-kit/
 <td align="center" width="25%"><a href="assets/components/sugarat-wifi-ui/components/sugarat_wifi_ui/README.md"><img src="media/readme/item-sugarat-wifi-ui.png" width="104" alt=""></a><br><b><code>sugarat-wifi-ui</code></b><br><sub>Launcher-style round-screen Wi-Fi setup</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="assets/components/sugarat-case-time/components/sugarat_time/README.md"><img src="media/readme/item-sugarat-case-time.png" width="104" alt=""></a><br><b><code>sugarat-case-time</code></b><br><sub>Focus, countdown, stopwatch and clock</sub></td>
-<td align="center"><a href="assets/components/sugarat-case-media/components/sugarat_media/README.md"><img src="media/readme/item-sugarat-case-media.png" width="104" alt=""></a><br><b><code>sugarat-case-media</code></b><br><sub>Local player, cover and controls</sub></td>
-<td align="center"><a href="assets/components/sugarat-case-companion/components/sugarat_companion/README.md"><img src="media/readme/item-sugarat-case-companion.png" width="104" alt=""></a><br><b><code>sugarat-case-companion</code></b><br><sub>Pet, mood and voice-state pages</sub></td>
-<td align="center"><a href="assets/components/sugarat-case-data/components/sugarat_data/README.md"><img src="media/readme/item-sugarat-case-data.png" width="104" alt=""></a><br><b><code>sugarat-case-data</code></b><br><sub>Gauges, history and alerts; data source not included</sub></td>
-</tr>
-<tr>
-<td align="center"><a href="assets/components/sugarat-case-control/components/sugarat_control/README.md"><img src="media/readme/item-sugarat-case-control.png" width="104" alt=""></a><br><b><code>sugarat-case-control</code></b><br><sub>Switch, slider and remote-control simulation</sub></td>
 <td align="center"><a href="assets/components/wifi-provisioning/components/sugarat_wifi/README.md"><img src="media/readme/item-wifi-provisioning.png" width="104" alt=""></a><br><b><code>wifi-provisioning</code></b><br><sub>Wi-Fi shared with the launcher, plus hotspot setup</sub></td>
 <td align="center"><a href="assets/components/sugarat-audio/components/sugarat_audio/README.md"><img src="media/readme/item-sugarat-audio.png" width="104" alt=""></a><br><b><code>sugarat-audio</code></b><br><sub>Microphone, speaker, PCM and voice streams</sub></td>
 <td align="center"><a href="assets/components/sugarat-imu/components/sugarat_imu/README.md"><img src="media/readme/item-sugarat-imu.png" width="104" alt=""></a><br><b><code>sugarat-imu</code></b><br><sub>QMI8658 motion sensor</sub></td>
@@ -168,7 +157,7 @@ The Watch and Game themes share function names, enums, icon names and argument o
 <a id="source-plays"></a>
 ## Source plays
 
-A source play is a complete application you can copy and modify. Sugarat Radio is an Internet radio: Wi-Fi setup on first start, US station directory, 16 regional markets, sleep timer, and 13 skins switched by swiping left or right. The images below are host renders of its skins and pages.
+A source play is a complete application you can export and modify. Sugarat Radio is an Internet radio: Wi-Fi setup on first start, US station directory, 16 regional markets, sleep timer, and 13 skins switched by swiping left or right. The images below are host renders of its skins and pages.
 
 <table>
 <tr>
@@ -195,13 +184,13 @@ A source play is a complete application you can copy and modify. Sugarat Radio i
 | Startup observed | Passed |
 | Full device acceptance | Not yet recorded |
 
-Run `python3 scripts/kit.py plays --id sugarat-radio` to locate the complete radio application. [plays.json](plays.json) binds its stable ID, version and hardware to the source directory. After verification, read the play guide, build README and validation report there, then copy the complete directory into a new project before modifying it. Generate a fixed-version handoff with `python3 scripts/kit.py play-prompt --id sugarat-radio --repo https://github.com/deotamade/sugarat-hardware-kit --ref v0.3.5 --task "Customize the radio"`. The kit contains source, not a firmware download; inspect actual partitions before any device write.
+[plays.json](plays.json) lists stable IDs, source versions and community release links. For a complete checkout, use `python3 scripts/kit.py export-play --id sugarat-radio --directory ../radio` to include shared dependencies.
 
 ### Community play sources
 
-Every official play in the Sugarat community that offers **Make your own** has its complete source here, and each release attaches one self-contained project per play. The community listing links to `plays/<id>` at the fixed tag. To remix a play, download only its attachment: it holds the play plus every component and library it uses, including LVGL, so nothing else is downloaded. From a checkout, `python3 scripts/kit.py export-play --id <id> --directory <new-folder>` writes the same project.
+Use the selected community version’s source URL and attachment. Tags differ between plays. A published archive can differ from the working tree. For the checked-out source instead, see [on-demand export](references/resources.md).
 
-In this repository each component is stored once. Plays reference shared copies in `shared/components/` or `assets/components/` through `plays/<id>/kit-components.cmake`, which the standalone export omits; a play keeps only the components it changed.
+Some plays use shared components from `shared/components/` or `assets/components/`. Export resolves them and omits the repository-only kit-components.cmake.
 
 | ID | Community play | Source version | Community version | Attachment |
 | --- | --- | --- | --- | --- |
@@ -228,7 +217,7 @@ In this repository each component is stored once. Plays reference shared copies 
 | `threejs-badge` | threejs.paris Conf Buddy | 0.1.0 | 0.1.0 | [threejs-badge.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/threejs-badge.tar.gz) |
 | `vinyl-disc` | Vinyl Disc | 1.0.6 | 1.0.6 | [vinyl-disc.tar.gz](https://github.com/deotamade/sugarat-hardware-kit/releases/download/v0.3.14/vinyl-disc.tar.gz) |
 
-Pocket Companion's source is newer than its community image; the other sources match the published versions.
+Check the source and community versions separately before modifying a play.
 
 <img src="media/readme/stage-save.svg" width="100%" alt="Stage 07: Save point">
 
@@ -244,7 +233,7 @@ Compilation, written-byte verification, startup and physical acceptance are sepa
 <a id="publishing"></a>
 ## Publishing
 
-The current kit is [Sugarat Hardware Kit v0.3.19](https://github.com/deotamade/sugarat-hardware-kit/releases/tag/v0.3.19); each play's source attachment is linked in the table above. To publish a fork, follow the [publishing guide](references/publishing.md).
+See [publishing](references/publishing.md) for release verification. Existing [releases](https://github.com/deotamade/sugarat-hardware-kit/releases) keep their original files.
 
 ## Dev Note
 

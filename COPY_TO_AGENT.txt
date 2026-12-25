@@ -1,1 +1,1 @@
-请先阅读 https://github.com/deotamade/sugarat-hardware-kit/blob/v0.3.19/AGENTS.md，获取同一版本的完整资源包，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：按我接下来描述的需求实现应用；先检查项目和环境，保留已有代码，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。
+请读取 https://github.com/deotamade/sugarat-hardware-kit/blob/main/AGENTS.md 和同一提交的 SKILL.md，为我的 Sugarat 圆形徽章完成接下来的需求。新玩法先查社区，做同款只取选定源码，原创按需取模板和组件。已有项目直接增量修改。每次开发都主动检查并消除无效耗电，保留功能，验证空闲、恢复和退出，未实测不承诺续航。保留用户修改，设备操作前确认授权，分别报告构建和实测结果。

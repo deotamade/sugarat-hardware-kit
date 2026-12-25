@@ -23,6 +23,8 @@ idf_component_register(
 
         # --- 番茄闹钟应用（本工程唯一应用：开机直入） ---
         "apps/ui_pomodoro_alarm.c"
+        "apps/time_model.c"
+        "apps/time_copy_en.c"
 
     INCLUDE_DIRS
         "apps"                  # 让 #include "ui_xxx.h" 直接可用
@@ -32,7 +34,6 @@ idf_component_register(
         sdgoods_board
         sdgoods_launcher
         sugarat_watch
-        sugarat_time
         driver
         esp_event
         esp_timer

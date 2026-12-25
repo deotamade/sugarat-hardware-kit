@@ -1,6 +1,6 @@
 # 从基础工程开发应用
 
-以下命令在完整资源包根目录运行。资源包本身是参考资料和源码集合；固件工程放在另一个目录。先查看用户已有项目，避免把基础工程覆盖到用户代码上。
+以下离线命令在完整资源包根目录运行。精简检出请按[按需获取](resources.md)操作。开发新功能时检查空闲刷新和后台任务，优化现有固件续航时先读[省电指南](power.md)。资源包本身是参考资料和源码集合；固件工程放在另一个目录。先查看用户已有项目，避免把基础工程覆盖到用户代码上。
 
 ## 新工程
 
@@ -11,12 +11,12 @@ python3 scripts/kit.py init --directory ../my-badge --name my_badge --components
 
 目标目录必须不存在。项目名以 ASCII 字母开头，最多 31 个字母、数字或下划线。脚本校验模板及组件，安装依赖后创建工程；已存在的目标不会被替换。文件系统写入失败会报告保留的工程位置，检查后再处理，不自动删除工程。中文界面通过主题字体和应用文本实现，工程名无需使用中文。
 
-Game 风格将上面的组件改为 `sugarat-ui-game`。两套主题都需要 Pixel 角色组件，脚本会自动加入。只有基础工程时可省略 `--components`。按用户需求选择 [组件或完整案例](components.md)；现有案例依赖 Watch，安装器会拒绝同时选择 Watch 和 Game。
+Game 风格将上面的组件改为 `sugarat-ui-game`。两套主题都需要 Pixel 角色组件，脚本会自动加入。只有基础工程时可省略 `--components`。按用户需求选择 [可选组件](components.md)；安装器会拒绝同时选择 Watch 和 Game。
 
 ## 已有工程
 
 ```sh
-python3 scripts/kit.py add --directory ../my-badge --components sugarat-case-time
+python3 scripts/kit.py add --directory ../my-badge --components sugarat-imu
 ```
 
 目标必须是含 `components/sdgoods_board` 的 ESP-IDF 工程。先核对其板卡、SDK、LVGL、BSP 版本和本包兼容；安装器不替代这项判断。已存在且相同的文件复用，不同内容或符号链接会阻止安装，且在已知冲突检查完成前不写任何组件。意外 IO 失败会报告已写文件，保留它们供检查或同版本重试。
@@ -27,7 +27,7 @@ python3 scripts/kit.py add --directory ../my-badge --components sugarat-case-tim
 
 修改 `main/apps/ui_helloapp.c`，保留 `ui_helloapp_start()` 和 `ui_helloapp_poll()` 接口；新增源码时同步 `main/CMakeLists.txt` 和应用注册。BSP 由 `main/main.c` 初始化。先创建屏幕、`lv_scr_load()`，再绑定 `sdgoods_app_shell_bind()`；继续保留退出、暂停和恢复行为。不要从应用调用 launcher 的宿主清理逻辑。
 
-Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw_gallery.c`；Game 对应 `sugarat_game.h` 和 `examples/sg_gallery.c`。两者均在初始化 LVGL 后调用各自的 `sw_init()` 或 `sg_init()`，并在 LVGL 线程组合界面。例子包含画廊创建函数；启用画廊时还需将对应示例 `.c` 和头文件目录加入应用 CMake。独立应用只取需要的页面，案例设置 `gallery_navigation=false`。
+Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw_gallery.c`；Game 对应 `sugarat_game.h` 和 `examples/sg_gallery.c`。两者均在初始化 LVGL 后调用各自的 `sw_init()` 或 `sg_init()`，并在 LVGL 线程组合界面。例子包含画廊创建函数；启用画廊时还需将对应示例 `.c` 和头文件目录加入应用 CMake。独立应用只取需要的页面。
 
 两套最小应用接入示例放在 [Watch](../assets/starters/watch/ui_helloapp.c) 和 [Game](../assets/starters/game/ui_helloapp.c)。它们只演示主题页面和本地按钮反馈。确认目标是新建工程后，可将选定示例复制到其 `main/apps/ui_helloapp.c`，并在 `main/CMakeLists.txt` 的 `REQUIRES` 加入 `sugarat_watch` 或 `sugarat_game`。初始化器不会替用户执行这次替换。
 
@@ -39,7 +39,7 @@ Watch 对应 `components/sugarat_watch/include/sugarat_watch.h` 和 `examples/sw
 
 - 引导程序、分区表和 otadata 是平台通用文件，由一键烧录工具和启动器提供。不要修改 `platform/partitions.csv` 和引导程序配置，也不要让应用依赖新增分区。
 - 不要增加需要单独烧写的 bin，例如 SPIFFS、FAT 或 LittleFS 镜像，以及字体、模型、音频和资源包 bin。启动器按镜像大小给每个应用分配一段连续空间，只写入这一个镜像，其他 bin 没有安装位置。
-- 资源编进应用镜像（C 数组、`EMBED_FILES` 或 `EMBED_TXTFILES`），或在首次运行时下载到 `sdgoods_appdata_begin(<app_id>, ...)` 返回的应用数据目录。该目录位于共享的 16 MiB appdata 分区，按 app_id 隔离，安装和替换应用都会保留。函数返回 `ESP_ERR_NOT_FOUND` 表示设备没有 appdata 分区，应用改用 NVS，或在不保存数据时也能运行。
+- 资源编进应用镜像（C 数组、`EMBED_FILES` 或 `EMBED_TXTFILES`），或在首次运行时下载到 `sdgoods_appdata_begin(<app_id>, ...)` 返回的应用数据目录。该目录位于共享的 appdata 分区，按 app_id 隔离。独立模板预留 16 MiB，SayCraft V3 布局预留 7 MiB。写入前检查实际可用空间，容量不足时保留已有数据。函数返回 `ESP_ERR_NOT_FOUND` 表示设备没有 appdata 分区，应用改用 NVS，或在不保存数据时也能运行。
 - 小配置先调用 `sdgoods_nvs_ensure()`，再打开应用自己的 NVS 命名空间。NVS 由所有应用共用，不调用 `nvs_flash_init()` 或 `nvs_flash_erase()`，不读写其他应用的命名空间。
 - 单应用烧录时镜像最大 0xFE0000 字节。启动器安装占用 `向上取整(镜像大小 + 56 KiB, 64 KiB)`，所有已安装应用共用约 10 MiB；镜像越大，同时能安装的应用越少，大资源优先放应用数据目录。
 - `esp_app_desc` 的项目名是应用身份，发布后保持不变。版本号与 `play.json` 一致，每次发布使用新的版本号。
@@ -55,5 +55,13 @@ idf.py build
 ```
 
 新工程通过 `sdkconfig.defaults` 声明 `esp32s3`。已有工程若目标不同，先解决目标和配置冲突，不对其盲目运行会重置配置的命令。构建目录默认是 `build`；应用产物是 `<project-name>.bin`，构建目录中的引导程序、分区表和烧录参数供本机烧录使用，发布时只交付应用镜像。编译失败时保留诊断，停止烧录。
+
+## SayCraft V3 兼容性
+
+基础模板修订版 2 保留旧版 factory 启动器和独立运行支持。V3 使用 sc_boot 发起单次启动，退出时重启并保留已确认的 A/B 启动选择。沿用模板的 sdgoods_launcher 组件，改写侧键时保留控制中心入口。现有工程和已发布的独立玩法包不会随模板更新。
+
+ESP-IDF 5.5.4 下保留 `CONFIG_IDF_EXPERIMENTAL_FEATURES=y` 和 `CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y`。已有 sdkconfig 可能覆盖默认值。完整构建检查生效的 32 位 Flash 映射、应用镜像和链接结果。跨越 16 MiB 或从更高地址启动还需设备引导程序支持。
+
+在可信工程中使用主机 C 编译器运行 `python3 tools/check_build.py build <项目名> <版本号>`，核对构建结果并模拟两条退出路径。上机后单独验证从启动器打开、退出、再次打开和数据保留。
 
 固件构建不等于预览或真机运行。新增应用完成后按用户要求选择后续操作，设备操作见 [部署说明](deployment.md)。

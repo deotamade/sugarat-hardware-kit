@@ -33,7 +33,6 @@
     "sdgoods_board": "shared/components/sdgoods_board",
     "sdgoods_launcher": "shared/components/sdgoods_launcher",
     "sugarat_pixel": "assets/components/sugarat-pixel-characters/components/sugarat_pixel",
-    "sugarat_time": "assets/components/sugarat-case-time/components/sugarat_time",
     "sugarat_watch": "assets/components/sugarat-ui-watch/components/sugarat_watch"
   }
 }

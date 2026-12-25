@@ -12,7 +12,9 @@
 
 ## 识别多应用启动器
 
-徽章可能装着多应用启动器。写入前读取 0x8000 起的分区表和 0x10000 起的出厂镜像头，例如 `esptool.py --chip esp32s3 -p <port> --after hard_reset read_flash 0x8000 0x8200 <file>`；结束时必须硬复位，`no_reset` 会让设备停在下载模式。出厂镜像的项目名（镜像第 80 字节起）是 `SDGOODS_LAUNCHER`，或分区表含 ota_0 至 ota_15 和 `pt_guard`，即为启动器设备。
+先核对当前分区布局。SayCraft V3 使用两份 6 MiB 的启动器分区（ota_0 和 ota_1）及 sc_boot，没有 factory 分区。通过启动器安装社区应用镜像，保留 A/B 选择和回滚记录。不得将独立工程的烧录参数用于 V3。无法确认布局时停止写入。
+
+对带 factory 分区的旧版设备，写入前读取 0x8000 起的分区表和 0x10000 起的出厂镜像头，例如 `esptool.py --chip esp32s3 -p <port> --after hard_reset read_flash 0x8000 0x8200 <file>`；结束时必须硬复位，`no_reset` 会让设备停在下载模式。出厂镜像的项目名（镜像第 80 字节起）是 `SDGOODS_LAUNCHER`，或分区表含 ota_0 至 ota_15 和 `pt_guard`，即为启动器设备。
 
 在启动器设备上写入完整工程会替换启动器和分区表，已安装应用的入口全部失效；工程本身不写 appdata 分区。先告诉用户已安装应用数量，让用户选择：发布应用镜像后通过启动器安装测试，或者明确同意用这个应用替换启动器。只同意“烧录”不等于同意替换启动器。
 
