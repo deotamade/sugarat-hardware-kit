@@ -1,0 +1,26 @@
+{
+  "id": "threejs-badge",
+  "name": "threejs.paris Conf Buddy",
+  "version": "0.1.1",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/threejs_badge.cpp",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "threejs_badge",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 40,
+    "firmwareId": 199,
+    "productKey": "threejs_badge",
+    "title": "threejs.paris Conf Buddy",
+    "publishedVersion": "0.1.1",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/threejs-badge",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/threejs-badge.tar.gz"
+  }
+}

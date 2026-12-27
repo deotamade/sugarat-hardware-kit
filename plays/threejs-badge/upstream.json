@@ -1,0 +1,23 @@
+{
+  "firmware": {
+    "repository": "https://github.com/hervestudio/firmware-badge",
+    "commit": "c9ed3efaf40a668fe0d3bec3d1aa91f52d58fab4",
+    "license": "MIT",
+    "licenseFile": "main/upstream/LICENSE",
+    "embeddedAssets": "Original procedural avatar and animation data, logo, display fonts, and gzipped Setup and Draw pages. The upstream font ownership notice still applies.",
+    "excluded": [
+      "Bundled example photos",
+      "Upstream board pinout, display driver, battery calibration and OTA writer"
+    ]
+  },
+  "boardKit": {
+    "directory": "../../../hardware-kits/sugarat-sdgoods",
+    "version": "0.2.1"
+  },
+  "companion": {
+    "source": "../sugarat-pet",
+    "version": "0.2.2",
+    "license": "Apache-2.0",
+    "epetCoreLicenseFile": "components/epet_core/LICENSE"
+  }
+}

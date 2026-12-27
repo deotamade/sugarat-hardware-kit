@@ -1,0 +1,26 @@
+{
+  "id": "lz-3d",
+  "name": "lz Real-Time 3D Character",
+  "version": "1.0.1",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/ui_helloapp.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "lz_3d",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 22,
+    "firmwareId": 206,
+    "productKey": "sugarat-play-3",
+    "title": "lz Real-Time 3D Character",
+    "publishedVersion": "1.0.1",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/lz-3d",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/lz-3d.tar.gz"
+  }
+}

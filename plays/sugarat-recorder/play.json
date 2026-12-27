@@ -1,0 +1,26 @@
+{
+  "id": "sugarat-recorder",
+  "name": "Sugarat Voice Recorder",
+  "version": "0.1.7",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/ui_helloapp.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "sugarat_recorder",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 38,
+    "firmwareId": 198,
+    "productKey": "sugarat_recorder",
+    "title": "Sugarat Voice Recorder",
+    "publishedVersion": "0.1.7",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/sugarat-recorder",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/sugarat-recorder.tar.gz"
+  }
+}

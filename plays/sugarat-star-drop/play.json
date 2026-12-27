@@ -1,0 +1,26 @@
+{
+  "id": "sugarat-star-drop",
+  "name": "Star Drop",
+  "version": "0.1.1",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/game.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "sugarat_star_drop",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 92,
+    "firmwareId": 182,
+    "productKey": "sugarat_star_drop",
+    "title": "Star Drop",
+    "publishedVersion": "0.1.1",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/sugarat-star-drop",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/sugarat-star-drop.tar.gz"
+  }
+}

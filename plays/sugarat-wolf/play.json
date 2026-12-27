@@ -1,0 +1,26 @@
+{
+  "id": "sugarat-wolf",
+  "name": "Black Wolf",
+  "version": "1.1.1",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/wolf_app.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "sugarat_wolf",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 45,
+    "firmwareId": 208,
+    "productKey": "sugarat_wolf",
+    "title": "Black Wolf",
+    "publishedVersion": "1.1.1",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/sugarat-wolf",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/sugarat-wolf.tar.gz"
+  }
+}

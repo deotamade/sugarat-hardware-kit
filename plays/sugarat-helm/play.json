@@ -1,0 +1,26 @@
+{
+  "id": "sugarat-helm",
+  "name": "Open Water",
+  "version": "1.4.2",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/ui_helloapp.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "sugarat_helm",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 47,
+    "firmwareId": 205,
+    "productKey": "sugarat_helm",
+    "title": "Open Water",
+    "publishedVersion": "1.4.2",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/sugarat-helm",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/sugarat-helm.tar.gz"
+  }
+}

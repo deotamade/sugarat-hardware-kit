@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+#pragma once
+/* Sugarat application names for the original board and launcher APIs. */
+#define sugarat_bsp_app_shell_bind sdgoods_app_shell_bind
+#define sugarat_bsp_app_shell_init sdgoods_app_shell_init
+#define sugarat_bsp_app_shell_leave sdgoods_app_shell_leave
+#define sugarat_bsp_app_shell_set_exit_cb sdgoods_app_shell_set_exit_cb
+#define sugarat_bsp_app_shell_set_pause_cb sdgoods_app_shell_set_pause_cb
+#define sugarat_bsp_app_shell_set_resume_cb sdgoods_app_shell_set_resume_cb
+#define sugarat_bsp_apps_set_poll sdgoods_apps_set_poll
+#define sugarat_bsp_audio_init sdgoods_audio_init
+#define sugarat_bsp_audio_stream_start sdgoods_audio_stream_start
+#define sugarat_bsp_audio_stream_stop sdgoods_audio_stream_stop
+#define sugarat_bsp_audio_stream_write sdgoods_audio_stream_write
+#define sugarat_bsp_cc_bind sdgoods_cc_bind
+#define sugarat_bsp_hw_info_init sdgoods_hw_info_init
+#define sugarat_bsp_key_init sdgoods_key_init
+#define sugarat_bsp_lcd_apply_vendor_madctl sdgoods_lcd_apply_vendor_madctl
+#define sugarat_bsp_lcd_init_panel sdgoods_lcd_init_panel
+#define sugarat_bsp_lcd_set_backlight sdgoods_lcd_set_backlight
+#define sugarat_bsp_lvgl_init sdgoods_lvgl_init
+#define sugarat_bsp_lvgl_loop sdgoods_lvgl_loop
+#define sugarat_bsp_set_power_short_handler sdgoods_set_power_short_handler
+#define sugarat_bsp_tap_bind sdgoods_tap_bind
+#define sugarat_bsp_touch_init sdgoods_touch_init
+#define sugarat_bsp_ui_home_create_show sdgoods_ui_home_create_show
+#define sugarat_bsp_ui_set_nav sdgoods_ui_set_nav

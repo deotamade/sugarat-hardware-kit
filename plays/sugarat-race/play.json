@@ -1,0 +1,26 @@
+{
+  "id": "sugarat-race",
+  "name": "Round Race",
+  "version": "0.2.2",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/ui_helloapp.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "sugarat_race",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 30,
+    "firmwareId": 188,
+    "productKey": "sugarat_race",
+    "title": "Round Race",
+    "publishedVersion": "0.2.2",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/sugarat-race",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/sugarat-race.tar.gz"
+  }
+}

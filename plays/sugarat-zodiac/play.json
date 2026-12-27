@@ -1,0 +1,26 @@
+{
+  "id": "sugarat-zodiac",
+  "name": "Zodiac Ring",
+  "version": "0.1.2",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/zodiac/zd_app.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "sugarat_zodiac",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 51,
+    "firmwareId": 203,
+    "productKey": "sugarat_zodiac",
+    "title": "Zodiac Ring",
+    "publishedVersion": "0.1.2",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/sugarat-zodiac",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/sugarat-zodiac.tar.gz"
+  }
+}

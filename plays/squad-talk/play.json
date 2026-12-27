@@ -1,0 +1,26 @@
+{
+  "id": "squad-talk",
+  "name": "Squad Talk",
+  "version": "0.2.1",
+  "stage": 1,
+  "target": "esp32s3",
+  "productId": "sugarat-esp32s3-round",
+  "entry": "main/main.c",
+  "applicationEntry": "main/apps/ui_helloapp.c",
+  "playGuide": "PLAY.md",
+  "build": {
+    "sdkVersion": "5.5.4",
+    "projectName": "squad_talk",
+    "command": "idf.py build",
+    "partitionTable": "platform/partitions.csv"
+  },
+  "community": {
+    "playId": 29,
+    "firmwareId": 197,
+    "productKey": "squad_talk",
+    "title": "Squad Talk",
+    "publishedVersion": "0.2.1",
+    "sourceUrl": "https://github.com/deotamade/sugarat-hardware-kit/tree/remix-2026.12.27/plays/squad-talk",
+    "attachmentUrl": "https://github.com/deotamade/sugarat-hardware-kit/releases/download/remix-2026.12.27/squad-talk.tar.gz"
+  }
+}
