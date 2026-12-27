@@ -113,11 +113,11 @@ def catalog(root):
     return json_file(root / "resources.lock.json")
 
 
-def community_matches(api, query):
-    """Only read public listings and versions. No attachment requests."""
+def community_matches(origin, query):
+    """Read public listings and versions without an account. No attachment requests."""
     import publish
     def get(path):
-        return api.call("GET", path, timeout=4)
+        return publish.envelope("GET", origin + path, timeout=8)[0]
     hardware = next((item for item in get("/api/product-hardwares/all")
                      if item.get("name") == publish.HARDWARE_NAME), None)
     if not hardware or not publish._positive_int(hardware.get("id")):
@@ -149,16 +149,12 @@ def community_matches(api, query):
 
 
 def find_plays(query):
-    """Use existing Sugarat authentication only, without opening a login page."""
+    """Search the public community. No sign-in is needed or requested."""
     import publish
     try:
-        origin = publish.api_origin()
-        token = publish.load_token(origin)
-        if token:
-            return community_matches(publish.BotApi(origin, token, interactive=False), query)
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, publish.PublishError):
-        return {"unavailable": "request_failed", "matches": []}
-    return {"unavailable": "signed_out", "matches": []}
+        return community_matches(publish.api_origin(), query)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, publish.PublishError) as error:
+        return {"unavailable": "request_failed", "message": str(error), "matches": []}
 
 
 def fetch_directories(root, paths):

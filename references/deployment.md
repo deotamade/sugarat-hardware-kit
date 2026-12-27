@@ -12,10 +12,10 @@
 
 ## 将本地应用装到 V3 的 Apps
 
-不需要先发布。复用已取得的同一设备和操作授权。预览需要重启授权，安装需要写入授权和已确认的备份策略。若同项目旧版本将被替换，告知版本并核实授权。不要询问用户选哪个空槽。
+不需要先发布。复用已取得的同一设备和操作授权。预览需要重启授权，安装需要写入授权和已确认的备份策略。先在模拟器中完成基本操作检查。若同项目旧版本将被替换，告知版本并核实授权。不要询问用户选哪个空槽。
 
 - 桌面 Agent 先读取 deployment，检查串口占用。调用 `hardware_flash_firmware`，给出 `deviceId`、`buildId`、`launcherAction=preview` 和 `confirmed=true`。核对预览后使用相同设备和构建、`launcherAction=install`、`confirmed=true` 和原样的 `planId`。不得设置 `replaceLauncher`。
-- 外部 Agent 先在可信工程根目录完成 `python3 tools/check_build.py build PROJECT VERSION`。保留原构建目录中的映射文件和配置，使用 Node.js 22.19+ 与已激活 ESP-IDF 的 Python，按需使用 `--python` 指定解释器。将下列变量换成实际路径和端口。
+- 外部 Agent 先在可信工程根目录完成 `python3 tools/check_build.py build PROJECT VERSION`。保留原构建目录中的映射文件和配置，使用 Node.js 22.19+ 与已激活 ESP-IDF 的 Python，按需使用 `--python` 指定解释器。运行 `python -m serial.tools.list_ports -v` 列出串口，徽章显示为 `USB VID:PID=303A:1001`，列出串口不会重启设备。没有该项时请用户连接数据线并开机。将下列变量换成实际路径和端口。
 
 ```sh
 node "$KIT/scripts/apps.mjs" --bin "$BIN"

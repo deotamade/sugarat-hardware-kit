@@ -84,7 +84,9 @@ class MockApi:
         self.uploads = {}
         self.products = products if products is not None else []
         self.firmware = firmware if firmware is not None else []
-        self.categories = categories if categories is not None else [{"id": 3, "name": "Focus"}, {"id": 4, "name": "Games"}]
+        self.categories = categories if categories is not None else [
+            {"id": 3, "name": "Focus", "category_code": "focus"}, {"id": 4, "name": "Games", "category_code": "games"},
+            {"id": 6, "name": "Others", "category_code": "others"}]
         self.token = token
         self.oauth = oauth
         handler = self._handler()
@@ -370,7 +372,7 @@ class PublishTests(unittest.TestCase):
         self.assertEqual((result["action"], result["productId"]), ("update", 7))
         self.assertEqual([row for row in server.requests if row["method"] == "POST" and row["path"] == "/api/products"], [])
         product = server.calls("PUT", "/api/products/7")[0]["body"]
-        self.assertNotIn("category_id", product)
+        self.assertEqual(product["category_id"], 6)
         self.assertEqual(product["icon_url"], "https://cdn.example/cover.jpg")
         play = product["extra_info"]["play"]
         self.assertEqual(play["category"], {"kind": "custom", "name": "My Custom Category"})
@@ -389,6 +391,14 @@ class PublishTests(unittest.TestCase):
             publish.submit(server2.origin, write_spec(directory), yes=True, dry_run=False)
         self.assertEqual(caught.exception.code, "version_exists")
         self.assertEqual(server2.calls("POST", "/api/products/cover/presigned-put"), [])
+
+    def test_custom_category_needs_the_others_entry(self):
+        catalog = [{"id": 3, "name": "Focus", "category_code": "focus"}, {"id": 6, "name": "Others", "category_code": "others"}]
+        self.assertEqual(publish.resolve_category("focus", catalog), (3, None))
+        self.assertEqual(publish.resolve_category("Wellness", catalog), (6, {"kind": "custom", "name": "Wellness"}))
+        with self.assertRaisesRegex(publish.PublishError, "Focus") as caught:
+            publish.resolve_category("Wellness", catalog[:1])
+        self.assertEqual(caught.exception.code, "category_invalid")
 
     def test_submit_requires_confirmation_and_dry_run_never_writes(self):
         server = self.mock()

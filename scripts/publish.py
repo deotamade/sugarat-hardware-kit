@@ -236,17 +236,19 @@ html[lang="en-US"] [lang="zh-CN"],html[lang="zh-CN"] [lang="en-US"]{{display:non
     return html.encode("utf-8")
 
 
-def open_browser(url: str) -> None:
-    """Ask the local desktop environment to open the authorization page; failures stay non-fatal."""
+def open_browser(url: str) -> bool:
+    """Ask the desktop to open a page. False means it refused, for example inside an Agent sandbox."""
     try:
-        if sys.platform == "darwin":
-            subprocess.Popen(["open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        elif os.name == "nt":
+        if os.name == "nt":
             os.startfile(url)  # type: ignore[attr-defined]
-        else:
-            subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        process = subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", url],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return process.wait(5) == 0
+    except subprocess.TimeoutExpired:  # Some launchers stay in the foreground while the browser runs.
+        return True
     except OSError:
-        pass
+        return False
 
 
 class _CallbackServer:
@@ -273,9 +275,10 @@ class _CallbackServer:
     def serve(self, authorize_url: str, opener=open_browser) -> str:
         thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         thread.start()
-        print("CLI 登录需要浏览器授权，已尝试自动打开授权页。", flush=True)
+        print("登录 Sugarat 账号需要在浏览器中授权。", flush=True)
         print(authorize_url, flush=True)
-        opener(authorize_url)
+        if opener(authorize_url) is False:
+            print("无法自动打开浏览器，请让用户在本机浏览器打开上面的链接，命令会继续等待授权。", flush=True)
         if not self.finished.wait(self.timeout):
             self.server.shutdown()
             self.server.server_close()
@@ -679,13 +682,18 @@ def list_inventory(api: BotApi) -> tuple[list, list, list, dict]:
     return products, firmware, categories, hardware
 
 
-def resolve_category(category: str, categories: list) -> tuple[int | None, dict | None]:
-    for row in categories:
-        if isinstance(row, dict) and (str(row.get("id")) == category or str(row.get("name", "")).casefold() == category.casefold()):
-            return int(row["id"]), None
+def resolve_category(category: str, categories: list) -> tuple[int, dict | None]:
+    """Match a platform category, or file a custom name under Others because every play needs a category ID."""
+    rows = [row for row in categories if isinstance(row, dict) and _positive_int(row.get("id"))]
+    for row in rows:
+        if category.casefold() in (str(row["id"]), str(row.get("name", "")).casefold(), str(row.get("category_code", "")).casefold()):
+            return row["id"], None
     if len(category) > 30 or any(ord(char) < 32 or char in "\u2028\u2029" for char in category):
         raise PublishError("category_invalid", f"分类不在平台目录中，自定义分类需为 1–30 个字符: {category}")
-    return None, {"kind": "custom", "name": category}
+    carrier = next((row["id"] for row in rows if row.get("category_code") == "others"), None)
+    if carrier is None:
+        raise PublishError("category_invalid", "平台目录暂不支持自定义分类，请从中选择: " + "、".join(str(row.get("name")) for row in rows))
+    return carrier, {"kind": "custom", "name": category}
 
 
 def find_target(spec: dict, products: list, firmware: list) -> dict | None:
@@ -737,7 +745,7 @@ def build_plan(spec: dict, api: BotApi | None) -> dict:
     return plan
 
 
-def _product_payload(spec: dict, existing: dict | None, category_id: int | None, custom_category: dict | None,
+def _product_payload(spec: dict, existing: dict | None, category_id: int, custom_category: dict | None,
                      cover_url: str | None) -> dict:
     existing_extra = existing.get("extra_info") if isinstance(existing, dict) and isinstance(existing.get("extra_info"), dict) else {}
     stored_play = existing_extra.get("play") if isinstance(existing_extra.get("play"), dict) else {}
@@ -751,9 +759,7 @@ def _product_payload(spec: dict, existing: dict | None, category_id: int | None,
         play["category"] = None
     extra_info = {**existing_extra, "play": play}
     payload: dict = {"name": spec["title"], "description": spec["summary"], "extra_info": extra_info,
-                     "hardware_id": None, "chip_type": CHIP_TYPE}
-    if category_id is not None:
-        payload["category_id"] = category_id
+                     "hardware_id": None, "chip_type": CHIP_TYPE, "category_id": category_id}
     if cover_url is not None:
         payload["icon_url"] = cover_url
     return payload
