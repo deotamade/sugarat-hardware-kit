@@ -52,7 +52,7 @@ python3 scripts/kit.py add --directory ../my-badge --components wifi-provisionin
 - 资源编进应用镜像（C 数组、`EMBED_FILES` 或 `EMBED_TXTFILES`），或在首次运行时下载到 `sugarat_appdata_begin(<app_id>, ...)` 返回的应用数据目录。该目录位于共享的 appdata 分区，按 app_id 隔离。独立模板预留 16 MiB，SayCraft V3 布局预留 7 MiB。写入前检查实际可用空间，容量不足时保留已有数据。函数返回 `ESP_ERR_NOT_FOUND` 表示设备没有 appdata 分区，应用改用 NVS，或在不保存数据时也能运行。
 - 小配置先调用 `sugarat_nvs_ensure()`，再打开应用自己的 NVS 命名空间。NVS 由所有应用共用，不调用 `nvs_flash_init()` 或 `nvs_flash_erase()`，不读写其他应用的命名空间；启动器共享的 `sugarat_wifi` 网络只能通过 `wifi-provisioning` 组件的接口读写。
 - 单应用烧录时镜像最大 0xFE0000 字节。启动器安装占用 `向上取整(镜像大小 + 56 KiB, 64 KiB)`，所有已安装应用共用约 10 MiB；镜像越大，同时能安装的应用越少，大资源优先放应用数据目录。
-- `esp_app_desc` 的项目名是应用身份，发布后保持不变。版本号与 `play.json` 一致，每次发布使用新的版本号。
+- `esp_app_desc` 的项目名是应用身份，发布后保持不变。版本号以 `version.txt` 为准，有 `play.json` 时两者保持一致，每次发布使用新的版本号。
 - 启动器通过重启切换应用，运行时全部内存归当前应用。保留应用外壳的退出路径，由它调用 `sugarat_return_to_launcher()`；应用不写 otadata、分区表或其他应用的空间。
 - 每个应用都要能被启动器安装运行。启动器把镜像写进自己选定位置的 ota_N 槽并重启进入，应用不假定运行在出厂区、0x10000 地址或某个分区标签，不调用 `esp_ota_set_boot_partition` 或 OTA 更新接口。保留平台控制中心：`sugarat_device_is_managed_app()` 为真时它显示返回启动器的 Exit，否则显示 Power。
 

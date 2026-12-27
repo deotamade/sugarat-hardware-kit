@@ -31,3 +31,5 @@ python3 scripts/kit.py add --fetch --directory ../new-badge --components sugarat
 优先采用选中版本的社区 source_url。GitHub 链接 `https://github.com/OWNER/REPO/tree/TAG/plays/ID` 对应同仓库同标签 Release 的 `ID.tar.gz`。检查实际附件和发布方提供的校验信息，在新目录安全解包，拒绝越界路径、链接和特殊文件。核对 play.json 中的玩法、设备与版本。仅有预编译固件或其他格式链接时按发布者说明确认是否提供可用源码。不要猜测官方仓库、凭据或地址。
 
 源码包与缓存都在用户工程外。每次交付记录实际仓库、标签或提交及附件名。安装已有固件和获取做同款源码是不同操作。
+
+仅在用户明确要求维护源码时，按 [play-sources 分支的单项导出说明](https://github.com/deotamade/sugarat-hardware-kit/tree/play-sources) 获取指定项目。维护版与社区版本可能不同。选中版本缺少附件时先说明情况，不自动切换到维护分支或克隆整个仓库。
