@@ -30,7 +30,7 @@
 
 - 必填：`firmware`、`title`、`summary`、`content`、`category`、`requirements`、`testing`、`changelog`、`license`；新建玩法还需要 `cover`。
 - `license` 只能是 `mit`、`apache`、`personal`。`tags` 最多 5 个、每个不超过 20 字符。`creatorLinks` 最多 3 条，支持 `youtube`、`instagram`、`tiktok`、`github`、`facebook`、`reddit`、`x`、`website`，每条为 `{"platform": "...", "url": "https://..."}`，平台不能重复。
-- `category` 先按平台目录名称或 ID 匹配；匹配不到时作为 1–30 字符的自定义分类保存，在平台目录中归入 Others。
+- `category` 先按平台目录名称或 ID 匹配；匹配不到时作为 1–30 字符的自定义分类保存，在平台目录中归入 Others。预览中的 `categoryKind` 说明是平台分类（`catalog`）还是自定义（`custom`）。
 - `sourceUrl` 选填，必须是 https，指向已发布的源码 tag 与附件；源码尚未发布时留空，不要填写不存在的地址。
 - `isPublic`: `true` 表示申请公开并进入平台审核，审核通过后才展示在玩法社区；`false` 只保存为自己可见的版本，之后可在“我的玩法”申请公开。
 - 更新已有玩法可加 `productId`（或 `productKey`）。未指定时工具按镜像中的应用标识自动匹配账号下的已有玩法；匹配到唯一玩法即上传新版本，匹配不到则创建新玩法。

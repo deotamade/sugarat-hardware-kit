@@ -414,6 +414,13 @@ class PublishTests(unittest.TestCase):
         # Read-only inventory calls happen for the plan.
         self.assertTrue(server.calls("GET", "/api/firmware/products"))
 
+    def test_signed_out_preview_resolves_the_public_category(self):
+        server = self.mock()
+        for category, kind in (("Games", "catalog"), ("Wellness", "custom")):
+            preview = publish.submit(server.origin, write_spec(self.directory, category=category), yes=False, dry_run=False)
+            self.assertEqual((preview["status"], preview["categoryKind"]), ("confirmation_required", kind))
+        self.assertEqual([row for row in server.requests if row["method"] != "GET"], [])
+
     def test_submit_logs_in_when_no_token_and_reuses_token(self):
         server = self.mock()
         os.environ["SUGARAT_PUBLISH_CALLBACK_PORT"] = str(free_port())

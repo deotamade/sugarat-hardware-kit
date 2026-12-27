@@ -724,11 +724,16 @@ def find_target(spec: dict, products: list, firmware: list) -> dict | None:
 
 
 def build_plan(spec: dict, api: BotApi | None) -> dict:
-    """Compute the target product and duplicate-version checks; offline if no account token exists."""
+    """Compute the target product and duplicate-version checks. Without an account only the public category list is read."""
     plan: dict = {"action": "new", "productId": None, "existingProduct": None, "hardwareId": None,
                   "categoryId": None, "customCategory": None, "planNote": None}
     if api is None or api.token is None:
         plan["planNote"] = "未登录或未提供账号，提交时会先登录并自动匹配是否更新已有玩法"
+        try:
+            catalog = _items(envelope("GET", api_origin() + "/api/product-categories/all", timeout=8)[0])
+        except PublishError:  # The signed-in submission reads the catalog again.
+            return plan
+        plan["categoryId"], plan["customCategory"] = resolve_category(spec["category"], catalog)
         return plan
     products, firmware, categories, hardware = list_inventory(api)
     category_id, custom_category = resolve_category(spec["category"], categories)
@@ -780,6 +785,7 @@ def plan_summary(spec: dict, plan: dict) -> dict:
     """Printable, secret-free publication summary."""
     return {"action": plan["action"], "productId": plan["productId"],
             "title": spec["title"], "summary": spec["summary"], "category": spec["category"],
+            "categoryKind": "unchecked" if plan["categoryId"] is None else "custom" if plan["customCategory"] else "catalog",
             "tags": spec["tags"], "license": spec["license"], "sourceUrl": spec["sourceUrl"],
             "creatorLinks": spec["creatorLinks"], "isPublic": spec["isPublic"], "changelog": spec["changelog"],
             "image": {key: spec["image"][key] for key in ("project", "version", "versionCode", "sizeBytes",
