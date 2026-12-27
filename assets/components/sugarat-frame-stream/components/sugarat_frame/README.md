@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-Install `sugarat-frame-stream` with `target=esp-idf` under the Sugarat firmware project root and add `sugarat_frame` to `main/REQUIRES`. The component sends a continuously changing screen region straight to the panel from internal RAM, rendered on both cores, at an even frame rate. It requires the Sugarat template BSP with the panel completion yield and `sdgoods_lvgl_fast_loop()`; without them every strip waits about 1.5 ms extra. On the badge a full 360x360 bilinear rotation runs at an even 30 fps (24 ms per frame, longest 30 ms); a smaller disc costs proportionally less.
+Install `sugarat-frame-stream` with `target=esp-idf` under the Sugarat firmware project root and add `sugarat_frame` to `main/REQUIRES`. The component sends a continuously changing screen region straight to the panel from internal RAM, rendered on both cores, at an even frame rate. It requires the Sugarat template BSP with the panel completion yield and `sugarat_lvgl_fast_loop()`; without them every strip waits about 1.5 ms extra. On the badge a full 360x360 bilinear rotation runs at an even 30 fps (24 ms per frame, longest 30 ms); a smaller disc costs proportionally less.
 
 ```c
 static sugarat_frame_stream_t *stream;
@@ -15,7 +15,7 @@ static void fill(uint16_t *pixels, int x1, int y, int x2, int rows, void *arg)
     sugarat_frame_rotate(&job, y, y + rows, x1, x2 - 1);
 }
 
-/* once, after sdgoods_lvgl_init() */
+/* once, after sugarat_lvgl_init() */
 sugarat_frame_workers_config_t workers = sugarat_frame_workers_default_config();
 ESP_ERROR_CHECK(sugarat_frame_workers_start(&workers));
 sugarat_frame_stream_config_t config = sugarat_frame_stream_default_config();
@@ -30,17 +30,17 @@ if (sugarat_frame_pacer_due(&pacer, now)) {
     esp_err_t err = can_stream ? sugarat_frame_stream_send(stream, x0, y0, x1 + 1, y1 + 1, fill, NULL) : ESP_FAIL;
     if (err != ESP_OK) { /* render the frame into the LVGL image instead and invalidate it */ }
     sugarat_frame_pacer_finish(&pacer, esp_timer_get_time(), true);
-    sdgoods_lvgl_fast_loop(true);
+    sugarat_lvgl_fast_loop(true);
 }
 ```
 
 ## When the panel may be written directly
 
-A direct strip overwrites whatever LVGL showed in that region, and LVGL does not redraw it. Send only when all of these hold, and otherwise draw the frame through LVGL: `sugarat_frame_lvgl_layers_clear()` is true; no finger is pressed (touch feedback and swipes are LVGL drawing); the app shell has not paused the application (track `sdgoods_app_shell_set_pause_cb()` and `set_resume_cb()`); and the last LVGL frame of this screen drew the static backdrop around the region. After a failed send, draw the frame through LVGL. `ESP_ERR_TIMEOUT` disables the stream for good, because the sender may still own a strip.
+A direct strip overwrites whatever LVGL showed in that region, and LVGL does not redraw it. Send only when all of these hold, and otherwise draw the frame through LVGL: `sugarat_frame_lvgl_layers_clear()` is true; no finger is pressed (touch feedback and swipes are LVGL drawing); the app shell has not paused the application (track `sugarat_app_shell_set_pause_cb()` and `set_resume_cb()`); and the last LVGL frame of this screen drew the static backdrop around the region. After a failed send, draw the frame through LVGL. `ESP_ERR_TIMEOUT` disables the stream for good, because the sender may still own a strip.
 
 ## Pacing
 
-Derive motion from `esp_timer_get_time()`, never from frame counts. `sugarat_frame_pacer_due()` admits frames on a fixed 16.667 ms grid; a frame longer than one slot starts at the next free slot, so frames between 16.7 and 33.3 ms run at an even 30 fps instead of alternating gaps. Outside touch the BSP loop sleeps a 10 ms tick per pass, which quantizes the timer: call `sdgoods_lvgl_fast_loop(true)` while animating and `false` when the animation stops or the screen leaves. Also hold `_lv_disp_get_refr_timer()` at a short period (for example 4 ms) while the screen is visible, so LVGL-path frames reach the panel in the same pass; restore `CONFIG_LV_DISP_DEF_REFR_PERIOD` on exit. `sugarat_frame_stats_record()` and `sugarat_frame_stats_window()` produce fps, average and maximum frame time and the largest gap between animated frames; log them every 10 s and compare before and after a change on the device.
+Derive motion from `esp_timer_get_time()`, never from frame counts. `sugarat_frame_pacer_due()` admits frames on a fixed 16.667 ms grid; a frame longer than one slot starts at the next free slot, so frames between 16.7 and 33.3 ms run at an even 30 fps instead of alternating gaps. Outside touch the BSP loop sleeps a 10 ms tick per pass, which quantizes the timer: call `sugarat_lvgl_fast_loop(true)` while animating and `false` when the animation stops or the screen leaves. Also hold `_lv_disp_get_refr_timer()` at a short period (for example 4 ms) while the screen is visible, so LVGL-path frames reach the panel in the same pass; restore `CONFIG_LV_DISP_DEF_REFR_PERIOD` on exit. `sugarat_frame_stats_record()` and `sugarat_frame_stats_window()` produce fps, average and maximum frame time and the largest gap between animated frames; log them every 10 s and compare before and after a change on the device.
 
 ## Rendering
 

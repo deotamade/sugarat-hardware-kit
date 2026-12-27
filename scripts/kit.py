@@ -3,7 +3,6 @@
 
 import argparse
 import hashlib
-import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -17,8 +16,6 @@ from urllib.parse import quote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-# Repository-only CMake fragment that points a play at shared components; standalone exports omit it.
-SHARED_COMPONENTS_CMAKE = "kit-components.cmake"
 
 
 def json_file(path):
@@ -103,33 +100,65 @@ def verify_files(root, names=(), directories=(), full=False):
 
 def verify(root):
     """Verify the entire distribution even when partial checkout support is enabled."""
-    count = verify_files(root, directories=("assets", "plays", "shared"), full=True)
+    count = verify_files(root, directories=("assets", "boards", "scripts", "references"), full=True)
     lock = json_file(root / "resources.lock.json")
     template_files(root, lock)
-    play_records(root, lock)
+    dependencies(lock["components"], list(lock["components"]))
     return lock, count
 
 
 def catalog(root):
     """Read only root metadata. Search never fetches a project."""
-    verify_files(root, names=("resources.lock.json", "plays.json"))
-    return json_file(root / "resources.lock.json"), json_file(root / "plays.json")["plays"]
+    verify_files(root, names=("resources.lock.json",))
+    return json_file(root / "resources.lock.json")
 
 
-def find_plays(root, query):
-    """Rank the bundled community snapshot, keeping published and source versions distinct."""
-    _, plays = catalog(root)
+def community_matches(api, query):
+    """Only read public listings and versions. No attachment requests."""
+    import publish
+    def get(path):
+        return api.call("GET", path, timeout=4)
+    hardware = next((item for item in get("/api/product-hardwares/all")
+                     if item.get("name") == publish.HARDWARE_NAME), None)
+    if not hardware or not publish._positive_int(hardware.get("id")):
+        raise ValueError("Sugarat hardware unavailable")
+    rows = get(f"/api/firmware/products?scope=all&hardware_id={hardware['id']}&page=1&page_size=100")["items"]
     terms = set(query.casefold().split())
-    matches = []
-    for key, entry in plays.items():
-        info = entry["community"]
-        text = " ".join((key, info["title"], entry["keywords"])).casefold()
+    candidates = []
+    for row in rows:
+        info = row.get("extra_info") or {}
+        if isinstance(info, str):
+            info = json.loads(info)
+        play = info.get("play") or {}
+        if row.get("chip_type") != publish.CHIP_TYPE or play.get("listed") is False:
+            continue
+        text = " ".join(map(str, (row.get("name"), row.get("description"), play.get("tags"), play.get("title")))).casefold()
         score = sum(word in text for word in terms)
-        if score:
-            matches.append((score, {"id": key, "version": entry["version"], **info,
-                                    "remixable": bool(info.get("sourceUrl") and info.get("attachmentUrl"))}))
-    matches.sort(key=lambda item: -item[0])
-    return {"source": "offline-index", "matches": [item for _, item in matches[:3]]}
+        if score and publish._positive_int(row.get("id")):
+            candidates.append((score, row, play))
+    matches = []
+    for _, row, play in sorted(candidates, key=lambda item: -item[0])[:3]:
+        versions = get(f"/api/firmware/list?product_id={row['id']}&page=1&page_size=100")["items"]
+        latest = max((v for v in versions if v.get("is_public") and v.get("is_published")
+                      and (v.get("is_official") or v.get("review_status") == "approved")),
+                     key=lambda v: v["version_code"], default=None)
+        if latest:
+            matches.append({"playId": row["id"], "title": play.get("title") or row["name"],
+                            "version": latest["version"], "sourceUrl": play.get("source_url")})
+    return {"source": "community", "matches": matches}
+
+
+def find_plays(query):
+    """Use existing Sugarat authentication only, without opening a login page."""
+    import publish
+    try:
+        origin = publish.api_origin()
+        token = publish.load_token(origin)
+        if token:
+            return community_matches(publish.BotApi(origin, token, interactive=False), query)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, publish.PublishError):
+        return {"unavailable": "request_failed", "matches": []}
+    return {"unavailable": "signed_out", "matches": []}
 
 
 def fetch_directories(root, paths):
@@ -138,7 +167,7 @@ def fetch_directories(root, paths):
         return
     for path in paths:
         child(root, path)
-        if not re.fullmatch(r"(assets|shared|plays)/[a-zA-Z0-9_./-]+", path):
+        if not re.fullmatch(r"(assets|scripts)/[a-zA-Z0-9_./-]+", path):
             raise ValueError(f"Unsupported resource directory: {path}")
     git = ["git", "-C", str(root)]
     if not (root / ".git").exists() or subprocess.run(
@@ -152,7 +181,7 @@ def install_inputs(root, ids, template, fetch):
     """Resolve the dependency closure before requesting any source directories."""
     if not fetch:
         return verify(root)[0]
-    lock, _ = catalog(root)
+    lock = catalog(root)
     selected = dependencies(lock["components"], ids)
     paths = ["assets/templates"] if template else []
     paths.extend(lock["components"][key]["sourceDirectory"] for key in selected)
@@ -160,130 +189,8 @@ def install_inputs(root, ids, template, fetch):
     return lock
 
 
-def play_records(root, lock, only=None):
-    """Read indexed plays and reject mismatched IDs, versions or hardware."""
-    index = json_file(child(root, lock["plays"]))
-    if index["schemaVersion"] != 1:
-        raise ValueError("Unsupported play index version")
-    records = {}
-    for play_id, entry in index["plays"].items():
-        if only is not None and play_id != only:
-            continue
-        source = child(root, entry["sourceDirectory"])
-        manifest = child(root, entry["manifest"])
-        if not source.is_dir() or manifest != source / "play.json":
-            raise ValueError(f"Invalid play directory or manifest: {play_id}")
-        record = json_file(manifest)
-        if (record["id"] != play_id or record["version"] != entry["version"]
-                or record["productId"] != entry["productId"]
-                or record["productId"] != lock["productId"]
-                or record["target"] != lock["sdk"]["target"]):
-            raise ValueError(f"Play identity, version or hardware mismatch: {play_id}")
-        # ESP-IDF can take PROJECT_VER from version.txt even when CMake declares VERSION.
-        version_file = source / "version.txt"
-        if version_file.is_file() and version_file.read_text(encoding="utf-8").strip() != record["version"]:
-            raise ValueError(f"Play version.txt differs from manifest: {play_id}")
-        if entry["community"] != record["community"]:
-            raise ValueError(f"Community index differs from manifest: {play_id}")
-        for name in (record["entry"], record["playGuide"], record["validation"]["report"],
-                     record["build"]["partitionTable"], "README.md", "LICENSE", "NOTICE"):
-            if not child(source, name).is_file():
-                raise ValueError(f"Play file missing: {play_id}/{name}")
-        for name, location in record.get("sharedComponents", {}).items():
-            component = child(root, location)
-            if (PurePosixPath(location).name != name or not (component / "CMakeLists.txt").is_file()
-                    or (source / "components" / name).exists()):
-                raise ValueError(f"Invalid shared component for {play_id}: {name}")
-        records[play_id] = {**entry, **record}
-    if only is not None:
-        return records
-    directories = {path.name for path in (root / "plays").iterdir() if path.is_dir()}
-    if directories != set(records):
-        raise ValueError("Play index does not match source directories")
-    return records
-
-
-def select_play(root, play_id, fetch=False):
-    """Verify an entire kit or just the selected play and its shared components."""
-    if fetch:
-        lock, index = catalog(root)
-        if play_id not in index:
-            raise ValueError(f"Unknown play: {play_id}")
-        entry = index[play_id]
-        fetch_directories(root, [entry["sourceDirectory"]])
-        manifest = json_file(child(root, entry["manifest"]))
-        fetch_directories(root, list(manifest.get("sharedComponents", {}).values()))
-        records = play_records(root, lock, only=play_id)
-    else:
-        lock, _ = verify(root)
-        records = play_records(root, lock)
-    if play_id not in records:
-        raise ValueError(f"Unknown play: {play_id}; run the plays command")
-    return records[play_id]
-
-
-def play_bundle_files(root, play_id, fetch=False):
-    """Plan a standalone project: the play folder plus its shared components under components/."""
-    record = select_play(root, play_id, fetch)
-    source = child(root, record["sourceDirectory"])
-    files = {}
-    for base, prefix in [(source, ""), *[(child(root, location), f"components/{name}/")
-                                        for name, location in sorted(record.get("sharedComponents", {}).items())]]:
-        for path in sorted(base.rglob("*")):
-            if path.is_symlink():
-                raise ValueError(f"Play symlink: {path}")
-            name = prefix + path.relative_to(base).as_posix()
-            if path.is_file() and name != SHARED_COMPONENTS_CMAKE and "__pycache__" not in path.parts:
-                if name in files:
-                    raise ValueError(f"Play source conflict: {name}")
-                files[name] = path.read_bytes()
-    return record, files
-
-
-def export_play(root, play_id, directory, archive=None, fetch=False):
-    """Write one self-contained play project, or a .tar.gz of it, without replacing anything."""
-    target = destination_path(archive if archive is not None else directory)
-    if target.exists():
-        if archive is not None:
-            raise ValueError(f"Archive already exists: {target}")
-        raise ValueError(f"Destination already exists; sources preserved: {target}")
-    record, files = play_bundle_files(root, play_id, fetch)
-    if archive is not None:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with tarfile.open(target, "x:gz") as output:
-            for name, data in sorted(files.items()):
-                info = tarfile.TarInfo(f"{play_id}/{name}")
-                info.size, info.mode, info.mtime = len(data), 0o644, 0
-                output.addfile(info, io.BytesIO(data))
-        return {"archive": str(target), "play": play_id, "version": record["version"], "files": len(files)}
-    target.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
-    try:
-        for name, data in files.items():
-            path = child(staging, name)
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-        staging.rename(target)
-    finally:
-        if staging.exists():
-            shutil.rmtree(staging)
-    return {"project": str(target), "play": play_id, "version": record["version"], "files": len(files),
-            "next": f"Read PLAY.md, README.md and VALIDATION.md, then build with: idf.py -C {target} build"}
-
-
-def play_prompt(root, play_id, repository, ref, task):
-    """Pin a source play and its hardware checks in a pasteable development request."""
-    record = select_play(root, play_id)
-    request = (f"以玩法 {play_id}（{record['productId']}）为基础，"
-               f"获取社区附件 {record['community']['attachmentUrl']} 并核对 ID 和版本。若要改指定提交的源码，在精简检出中"
-               f"运行 python3 scripts/kit.py export-play --id {play_id} --fetch --directory <新目录> 导出自带共享组件的独立工程，"
-               "读取其中的 play.json、PLAY.md、README.md 和 VALIDATION.md 后修改并构建。烧录前重新检查实际设备分区与镜像大小，"
-               "不得沿用其他设备的 0x310000 地址。我的需求：" + task)
-    return prompt(repository, ref, request)
-
-
 def dependencies(catalog, ids):
-    """Resolve dependencies and reject a mixture of incompatible UI styles."""
+    """Resolve each dependency before its consumers."""
     ordered, active = [], set()
 
     def add(component_id):
@@ -301,8 +208,6 @@ def dependencies(catalog, ids):
 
     for component_id in ids:
         add(component_id)
-    if {"sugarat-ui-watch", "sugarat-ui-game"}.issubset(ordered):
-        raise ValueError("Choose one UI style")
     return ordered
 
 
@@ -311,6 +216,9 @@ def component_files(root, lock, ids):
     selected = dependencies(lock["components"], ids)
     files = {}
     for component_id in selected:
+        if component_id == "sugarat-pixel":
+            files["main/apps/sugarat_pixel.h"] = (root / "scripts/starter/sugarat_pixel.h").read_bytes()
+            continue
         source = child(root, lock["components"][component_id]["sourceDirectory"])
         for path in sorted(source.rglob("*")):
             if path.is_symlink():
@@ -343,10 +251,18 @@ def initialize(root, directory, name, ids, fetch=False):
     lock = install_inputs(root, ids, True, fetch)
     selected, extra = component_files(root, lock, ids)
     files = template_files(root, lock)
+    verify_files(root, names=("boards/sugarat_compat.h",), directories=("scripts/starter",))
+    files["main/sugarat_compat.h"] = (root / "boards/sugarat_compat.h").read_bytes()
+    files["main/main.c"] = (root / "scripts/starter/main.c").read_bytes()
+    files["SUGARAT_TEMPLATE.md"] = (root / "scripts/starter/SUGARAT_TEMPLATE.md").read_bytes()
+    for starter in ("ui_helloapp.c", "ui_helloapp.h", "sugarat_platform.h", "sugarat_pixel.h"):
+        files["main/apps/" + starter] = (root / "scripts/starter" / starter).read_bytes()
     for filename in ("CMakeLists.txt", "main/apps/ui_helloapp.c"):
         if b"SUGARAT_TEMPLATE" not in files[filename]:
             raise ValueError(f"Template project-name anchor missing: {filename}")
         files[filename] = files[filename].replace(b"SUGARAT_TEMPLATE", name.encode("ascii"))
+    if "sugarat-pixel" in selected:
+        extra.pop("main/apps/sugarat_pixel.h")
     if set(files).intersection(extra):
         raise ValueError("Selected components conflict with the foundation")
     files.update(extra)
@@ -366,7 +282,7 @@ def initialize(root, directory, name, ids, fetch=False):
             raise ValueError(f"Project initialization incomplete at {target}; inspect retained files before retrying: {error}") from error
     finally:
         shutil.rmtree(staging)
-    return {"project": str(target), "components": selected, "next": "Read component READMEs; add required CMake dependencies and application wiring; then build with ESP-IDF 5.5.4."}
+    return {"project": str(target), "components": selected, "next": "Read the selected component interfaces, wire them and build." if selected else "Edit main/apps/ui_helloapp.c now using references/quick-start.md, then build with ESP-IDF 5.5.4."}
 
 
 def install(root, directory, ids, fetch=False):
@@ -377,9 +293,6 @@ def install(root, directory, ids, fetch=False):
     lock = install_inputs(root, ids, False, fetch)
     selected, files = component_files(root, lock, ids)
     names = set(files)
-    for style, opposite in (("sugarat_watch", "sugarat-ui-game"), ("sugarat_game", "sugarat-ui-watch")):
-        if (target / "components" / style).exists() and opposite in selected:
-            raise ValueError("The project already contains the other UI style; reconcile it explicitly")
     for filename in names:
         path = child(target, filename)
         for parent in path.parents:
@@ -425,23 +338,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="Verify packaged sources and SHA-256 checksums")
-    find = commands.add_parser("find", help="Search the offline community snapshot without downloading sources")
+    find = commands.add_parser("find", help="Search public Sugarat listings without downloading sources")
     find.add_argument("query")
     listing = commands.add_parser("components", help="List components, or read one integration record")
     listing.add_argument("--id")
-    plays = commands.add_parser("plays", help="List source plays or read one fixed play record")
-    plays.add_argument("--id")
-    remix = commands.add_parser("play-prompt", help="Generate a version-pinned source-play request")
-    remix.add_argument("--id", required=True)
-    remix.add_argument("--repo", required=True)
-    remix.add_argument("--ref", required=True)
-    remix.add_argument("--task", required=True)
-    export = commands.add_parser("export-play", help="Write one play as a standalone project with its shared components")
-    export.add_argument("--fetch", action="store_true", help="Fetch this play and shared components in a sparse checkout")
-    export.add_argument("--id", required=True)
-    target = export.add_mutually_exclusive_group(required=True)
-    target.add_argument("--directory", type=Path)
-    target.add_argument("--archive", type=Path)
     for command in ("init", "add"):
         sub = commands.add_parser(command, help="Create a new firmware project" if command == "init" else "Add source components without replacing customized files")
         sub.add_argument("--fetch", action="store_true", help="Fetch only required sources in a sparse checkout")
@@ -455,32 +355,21 @@ def main():
     share.add_argument("--task", required=True)
     args = parser.parse_args()
     try:
-        if args.command == "play-prompt":
-            print(play_prompt(ROOT, args.id, args.repo, args.ref, args.task))
-            return 0
         if args.command == "prompt":
             print(prompt(args.repo, args.ref, args.task))
             return 0
         if args.command == "check":
             lock, count = verify(ROOT)
             result = {"status": "verified", "files": count, "kitVersion": lock["kitVersion"], "deviceAccess": False}
-        elif args.command == "plays":
-            if args.id:
-                result = select_play(ROOT, args.id)
-            else:
-                lock, _ = verify(ROOT)
-                result = play_records(ROOT, lock)
         elif args.command == "find":
-            result = find_plays(ROOT, args.query)
+            result = find_plays(args.query)
         elif args.command == "components":
-            lock, _ = catalog(ROOT)
+            lock = catalog(ROOT)
             if args.id:
                 dependencies(lock["components"], [args.id])
                 result = {"id": args.id, **lock["components"][args.id]}
             else:
                 result = [{"id": key, "version": value["version"], "scope": value["scope"], "dependencies": value["dependencies"]} for key, value in lock["components"].items()]
-        elif args.command == "export-play":
-            result = export_play(ROOT, args.id, args.directory, args.archive, args.fetch)
         elif args.command == "init":
             result = initialize(ROOT, args.directory, args.name, args.components, args.fetch)
         else:

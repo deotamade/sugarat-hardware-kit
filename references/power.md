@@ -12,15 +12,6 @@
 rg -n 'lv_timer_create|lv_anim_start|lv_obj_invalidate|fast_loop|set_backlight|trig_activity|esp_timer_start_periodic|vTaskDelay|esp_pm_lock_|esp_wifi_set_ps|i2s_channel_|suspend|deep_sleep' main components -g '!**/lvgl/**'
 ```
 
-## 两代启动器可复用的做法
-
-| 参考实现 | 已有做法 | 应用时的限制 |
-| --- | --- | --- |
-| 旧版 Sugarat 启动器 launcher_ui.c 的 standby_poll | 可选 30 秒、1 分钟、5 分钟、常亮。在熄屏前 15 秒用 400 毫秒渐变把亮度限制到 20%，恢复时还原原值。充电、更新、安装或启动期间不自动休眠。 | 用户原亮度更低时不能提亮。输入或任务开始要取消渐变，防止旧回调再次调暗。 |
-| 旧版 sdgoods_power.c 的 sleep_peripherals | 深睡前保存状态，检查下次启动镜像，条件满足才让触摸和 IMU 休眠、关闭功放并保持电平。相同镜像启动时释放保持。 | 玩法可能重启到另一个镜像。不要复制启动器的 GPIO 保持代码，也不要改动 GPIO7 电源自锁。 |
-| SayCraft PocketJS 继承的 update_display_power 和 stage_tidblink.py | 主界面、封面和应用分开计时，基线分别为 5、15、20 秒。静置时减少动画，主界面长时间静置后停掉连续动画。使用用户设置的超时进一步限制背光。 | 具体阈值是参考。区分背光很暗、熄屏和休眠。常亮设置不等于必须持续重绘。 |
-| SayCraft 的 update_wifi_power_save、saycraft_store.c | 安静状态允许调低性能，语音、连接或下载时按需提高响应，结束后恢复。 | 应用空闲不一定等于网络空闲。必须保留原有 Wi-Fi 策略并处理失败、取消和并发。 |
-
 ## 如何修改工程
 
 把状态转换放在已有 UI 或电源管理任务中。触摸、按键、用户动作更新活动时间，装饰动画和后台轮询不能不断刷新空闲计时。用单调时钟和截止时间计算倒计时，暂停绘制不能暂停业务时间。分别判断能否调暗、能否停止绘制、能否休眠。不要仅因无人触摸就打断录音、通信、存档、升级或计时。
@@ -37,7 +28,7 @@ rg -n 'lv_timer_create|lv_anim_start|lv_obj_invalidate|fast_loop|set_backlight|t
 
 ## 睡眠与返回启动器
 
-先阅读该项目的 sdgoods_power.h 和实现。基础模板修订版 2 的 sdgoods_power_suspend_toggle() 只切换背光和挂起标记，调用前先用 sdgoods_power_is_suspended() 判定，重复事件不能误唤醒。模板在挂起期间跳过 lv_timer_handler() 和应用轮询，不能依赖 LVGL 定时器在此期间响铃。旧启动器的定时挂起接口并非模板 API。需要轻睡时确认唤醒源、外设和网络能恢复。深睡会冷启动，先验证保存路径、下一启动目标与唤醒方式。V3 的单次启动可能在重启后回到启动器，不能承诺原地恢复。保留应用外壳和控制中心的正常退出，不能用深睡替代退出，也不写启动分区选择。
+先阅读该项目的 电源驱动头文件 和实现。基础模板修订版 2 的 sugarat_power_suspend_toggle() 只切换背光和挂起标记，调用前先用 sugarat_power_is_suspended() 判定，重复事件不能误唤醒。模板在挂起期间跳过 lv_timer_handler() 和应用轮询，不能依赖 LVGL 定时器在此期间响铃。旧启动器的定时挂起接口并非模板 API。需要轻睡时确认唤醒源、外设和网络能恢复。深睡会冷启动，先验证保存路径、下一启动目标与唤醒方式。V3 的单次启动可能在重启后回到启动器，不能承诺原地恢复。保留应用外壳和控制中心的正常退出，不能用深睡替代退出，也不写启动分区选择。
 
 ## 验收与交付
 

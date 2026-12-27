@@ -16,6 +16,6 @@
 
 ## 额外开发资源
 
-编译主题可直接使用随包字体，不需要安装字体生成工具。新增字符或重建图标时才需要 Pillow 及完整 LVGL v8.3.11 的 `scripts/built_in_font` 目录；基础模板裁剪了这个目录。主题的 `tools/make_fonts.py` 和 `tools/make_icons.py` 明确列出输入文件，包含 Source Han Sans、Montserrat、unscii 和 Font Awesome 的相应资源；保留其许可。先确认应用所有文字在字体子集中，运行时传入的任意汉字没有完整字库保证。
+像素数字和图标直接按网格绘制，不需要安装字体生成工具。新增字符或重建图标时才需要 Pillow 及完整 LVGL v8.3.11 的 `scripts/built_in_font` 目录；基础模板裁剪了这个目录。主题的 `tools/make_fonts.py` 和 `tools/make_icons.py` 明确列出输入文件，包含 Source Han Sans、Montserrat、unscii 和 Font Awesome 的相应资源；保留其许可。先确认应用所有文字在字体子集中，运行时传入的任意汉字没有完整字库保证。
 
 本包没有原生预览环境。若要在桌面运行同一应用源码，需要单独实现 Host 适配并准备本地 C/C++ 工具；不能直接运行 ESP32 BIN，也不能以预览代替真机验收。

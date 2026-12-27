@@ -1,0 +1,38 @@
+/* Sugarat application API for the pinned round badge SDK. */
+#pragma once
+#include "lvgl.h"
+#include "sdgoods_board.h"
+#include "sdgoods_app_sdk.h"
+#include "sdgoods_device_mode.h"
+#include "sdgoods_nvs.h"
+
+#define sugarat_lvgl_fast_loop sdgoods_lvgl_fast_loop
+#define sugarat_lcd_draw_bitmap_safe sdgoods_lcd_draw_bitmap_safe
+#define sugarat_app_shell_bind sdgoods_app_shell_bind
+#define sugarat_app_shell_set_exit_cb sdgoods_app_shell_set_exit_cb
+#define sugarat_app_shell_set_pause_cb sdgoods_app_shell_set_pause_cb
+#define sugarat_app_shell_set_resume_cb sdgoods_app_shell_set_resume_cb
+#define sugarat_power_suspend_toggle sdgoods_power_suspend_toggle
+#define sugarat_power_is_suspended sdgoods_power_is_suspended
+#define sugarat_nvs_ensure sdgoods_nvs_ensure
+#define sugarat_appdata_begin sdgoods_appdata_begin
+#define sugarat_device_is_managed_app sdgoods_device_is_managed_app
+#define sugarat_return_to_launcher sdgoods_return_to_launcher
+#define sugarat_lcd_init_panel sdgoods_lcd_init_panel
+#define sugarat_lcd_apply_vendor_madctl sdgoods_lcd_apply_vendor_madctl
+#define sugarat_key_init sdgoods_key_init
+#define sugarat_lvgl_init sdgoods_lvgl_init
+#define sugarat_touch_init sdgoods_touch_init
+#define sugarat_hw_info_init sdgoods_hw_info_init
+#define sugarat_board_audio_init sdgoods_audio_init
+#define sugarat_ui_home_create_show sdgoods_ui_home_create_show
+#define sugarat_lcd_set_backlight sdgoods_lcd_set_backlight
+#define sugarat_app_shell_init sdgoods_app_shell_init
+#define sugarat_lvgl_loop sdgoods_lvgl_loop
+#define sugarat_lvgl_post sdgoods_lvgl_post
+#define sugarat_hw_gyro sdgoods_hw_gyro
+#define sugarat_hw_bat_v sdgoods_hw_bat_v
+#define sugarat_board_audio_bgm_start sdgoods_audio_bgm_start
+#define sugarat_board_audio_bgm_stop sdgoods_audio_bgm_stop
+#define sugarat_board_audio_get_volume sdgoods_audio_get_volume
+#define sugarat_board_audio_set_volume sdgoods_audio_set_volume

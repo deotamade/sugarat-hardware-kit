@@ -1,7 +1,0 @@
-# Sugarat Cover validation
-
-Recorded results for the community release. They describe the recorded build and devices only; a rebuilt or modified image needs its own verification.
-
-## Community release notes
-
-No physical-device acceptance was recorded.

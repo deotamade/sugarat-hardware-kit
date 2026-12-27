@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-在Sugarat 固件工程根目录以 `target=esp-idf` 安装 `sugarat-frame-stream`，并把 `sugarat_frame` 加入 `main/REQUIRES`。组件把持续变化的屏幕区域从内部 RAM 直接推给屏幕，由两个核渲染，帧率均匀。它依赖Sugarat 模板 BSP 中的推屏完成切换和 `sdgoods_lvgl_fast_loop()`；缺少这两项时每条带额外等待约 1.5 ms。在徽章上，整屏 360x360 双线性旋转稳定为 30 fps（每帧 24 ms，最长 30 ms）；圆盘越小，耗时按比例越少。
+在Sugarat 固件工程根目录以 `target=esp-idf` 安装 `sugarat-frame-stream`，并把 `sugarat_frame` 加入 `main/REQUIRES`。组件把持续变化的屏幕区域从内部 RAM 直接推给屏幕，由两个核渲染，帧率均匀。它依赖Sugarat 模板 BSP 中的推屏完成切换和 `sugarat_lvgl_fast_loop()`；缺少这两项时每条带额外等待约 1.5 ms。在徽章上，整屏 360x360 双线性旋转稳定为 30 fps（每帧 24 ms，最长 30 ms）；圆盘越小，耗时按比例越少。
 
 ```c
 static sugarat_frame_stream_t *stream;
@@ -15,7 +15,7 @@ static void fill(uint16_t *pixels, int x1, int y, int x2, int rows, void *arg)
     sugarat_frame_rotate(&job, y, y + rows, x1, x2 - 1);
 }
 
-/* once, after sdgoods_lvgl_init() */
+/* once, after sugarat_lvgl_init() */
 sugarat_frame_workers_config_t workers = sugarat_frame_workers_default_config();
 ESP_ERROR_CHECK(sugarat_frame_workers_start(&workers));
 sugarat_frame_stream_config_t config = sugarat_frame_stream_default_config();
@@ -30,17 +30,17 @@ if (sugarat_frame_pacer_due(&pacer, now)) {
     esp_err_t err = can_stream ? sugarat_frame_stream_send(stream, x0, y0, x1 + 1, y1 + 1, fill, NULL) : ESP_FAIL;
     if (err != ESP_OK) { /* render the frame into the LVGL image instead and invalidate it */ }
     sugarat_frame_pacer_finish(&pacer, esp_timer_get_time(), true);
-    sdgoods_lvgl_fast_loop(true);
+    sugarat_lvgl_fast_loop(true);
 }
 ```
 
 ## 何时可以直接写屏
 
-直推的条带会覆盖 LVGL 在该区域显示的内容，LVGL 不会重画。以下条件全部成立时才发送，否则通过 LVGL 绘制这一帧：`sugarat_frame_lvgl_layers_clear()` 为真；没有手指按下（触摸反馈和滑动由 LVGL 绘制）；应用外壳没有暂停本应用（跟踪 `sdgoods_app_shell_set_pause_cb()` 与 `set_resume_cb()`）；本页面最近一次 LVGL 帧已画好该区域周围的静态背景。发送失败后通过 LVGL 绘制这一帧。`ESP_ERR_TIMEOUT` 会永久停用该推屏流，因为发送任务可能仍占用某条带。
+直推的条带会覆盖 LVGL 在该区域显示的内容，LVGL 不会重画。以下条件全部成立时才发送，否则通过 LVGL 绘制这一帧：`sugarat_frame_lvgl_layers_clear()` 为真；没有手指按下（触摸反馈和滑动由 LVGL 绘制）；应用外壳没有暂停本应用（跟踪 `sugarat_app_shell_set_pause_cb()` 与 `set_resume_cb()`）；本页面最近一次 LVGL 帧已画好该区域周围的静态背景。发送失败后通过 LVGL 绘制这一帧。`ESP_ERR_TIMEOUT` 会永久停用该推屏流，因为发送任务可能仍占用某条带。
 
 ## 出帧节奏
 
-运动量按 `esp_timer_get_time()` 计算，不按帧数计算。`sugarat_frame_pacer_due()` 在固定的 16.667 ms 网格上放行帧；超过一格的帧从下一个空闲格开始，因此 16.7～33.3 ms 的帧以均匀的 30 fps 运行，而不是间隔忽长忽短。非触摸状态下 BSP 主循环每轮睡一个 10 ms tick，定时器会被量化：动画期间调用 `sdgoods_lvgl_fast_loop(true)`，动画停止或离开页面时调用 `false`。页面可见时还要把 `_lv_disp_get_refr_timer()` 保持在较短周期（例如 4 ms），使走 LVGL 路径的帧在同一轮上屏；退出时恢复 `CONFIG_LV_DISP_DEF_REFR_PERIOD`。`sugarat_frame_stats_record()` 与 `sugarat_frame_stats_window()` 给出帧率、平均与最长帧时间以及动画帧之间的最大间隔；每 10 秒记录一次，在设备上对比改动前后。
+运动量按 `esp_timer_get_time()` 计算，不按帧数计算。`sugarat_frame_pacer_due()` 在固定的 16.667 ms 网格上放行帧；超过一格的帧从下一个空闲格开始，因此 16.7～33.3 ms 的帧以均匀的 30 fps 运行，而不是间隔忽长忽短。非触摸状态下 BSP 主循环每轮睡一个 10 ms tick，定时器会被量化：动画期间调用 `sugarat_lvgl_fast_loop(true)`，动画停止或离开页面时调用 `false`。页面可见时还要把 `_lv_disp_get_refr_timer()` 保持在较短周期（例如 4 ms），使走 LVGL 路径的帧在同一轮上屏；退出时恢复 `CONFIG_LV_DISP_DEF_REFR_PERIOD`。`sugarat_frame_stats_record()` 与 `sugarat_frame_stats_window()` 给出帧率、平均与最长帧时间以及动画帧之间的最大间隔；每 10 秒记录一次，在设备上对比改动前后。
 
 ## 渲染
 
