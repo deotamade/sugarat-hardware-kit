@@ -15,6 +15,9 @@ const $ = id => document.getElementById(id)
 const canvas = $('screen'), context = canvas.getContext('2d'), picture = context.createImageData(360, 360)
 const page = crypto.randomUUID()
 
+// Browsers may freeze a background tab, which would stop the firmware. A held lock exempts the page.
+void navigator.locks?.request('sugarat-simulator-' + page, () => new Promise(() => {}))
+
 const timer = new Worker('timer.js'), sleeps = new Map()
 let sleepId = 0
 timer.onmessage = ({ data }) => { sleeps.get(data)(); sleeps.delete(data) }

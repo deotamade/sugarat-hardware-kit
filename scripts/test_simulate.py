@@ -84,6 +84,7 @@ class SimulatorTests(unittest.TestCase):
         with mock.patch.object(simulate, "ensure_runtime"):
             result = simulate.start(self.build, True, 60, lambda address: False)
         self.assertEqual((result["error"], result["url"]), ("browser_blocked", url))
+        self.assertIn("start", simulate.request(url, "settle", {"timeout": 0})["next"])
 
     def test_newest_page_owns_the_session(self):
         url = self.serve()

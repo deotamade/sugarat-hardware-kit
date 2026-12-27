@@ -112,8 +112,10 @@ class Session:
         return self.page is not None and (self.polls > 0 or time.monotonic() - self.seen < PAGE_LOST_SECONDS)
 
     def snapshot(self) -> dict:
-        return {"status": self.state if self.connected() or self.state == "idle" else "page_closed", "run": self.run,
-                "project": self.build and self.build["project"], "sha256": self.build and self.build["sha256"], "logs": self.logs}
+        lost = self.state != "idle" and not self.connected()
+        return {"status": "page_closed" if lost else self.state, "run": self.run,
+                "project": self.build and self.build["project"], "sha256": self.build and self.build["sha256"], "logs": self.logs,
+                **({"next": "模拟器页面没有打开，固件已停止，logs 不会再更新。重新运行 start 会打开页面并从头启动固件。"} if lost else {})}
 
     def load(self, build: dict) -> dict:
         with self.changed:
