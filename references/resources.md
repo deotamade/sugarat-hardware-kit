@@ -15,7 +15,7 @@ python3 scripts/kit.py find "番茄钟 pomodoro"
 python3 scripts/kit.py components --id sugarat-pixel
 ```
 
-检索只在已有 Sugarat CLI 登录时请求社区元数据，最多返回三项，不下载源码或固件。未登录或无结果时继续原创。明确原创时略过检索。
+检索读取公开的社区元数据，无需登录，最多返回三项，不下载源码或固件。请求失败或无结果时继续原创。明确原创时略过检索。
 
 ## 原创或增量开发
 

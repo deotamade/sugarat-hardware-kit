@@ -30,6 +30,6 @@ idf.py build
 
 ## 测试和分享
 
-先用 Sugarat 模拟器确认首帧和实际操作反馈。真机测试时[预览 V3 启动器 Apps 安装计划](references/deployment.md)，经确认后安装。要[发布到社区](references/publish-play.md)时另行预览并确认。
+先用 Sugarat 模拟器确认首帧和实际操作反馈。其他编程助手可运行 `python3 scripts/simulate.py start ../badge`，在[浏览器模拟器](references/simulator.md)中点击、滑动和截图。真机测试时[预览 V3 启动器 Apps 安装计划](references/deployment.md)，经确认后安装。要[发布到社区](references/publish-play.md)时另行预览并确认。
 
 [硬件](references/hardware.md) · [省电](references/power.md) · [验证](VALIDATION.md) · [许可](NOTICE.md)

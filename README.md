@@ -30,6 +30,6 @@ Edit `main/apps/ui_helloapp.c`. The [pixel header](scripts/starter/sugarat_pixel
 
 ## Test and share
 
-Check the first frame and interaction in the Sugarat simulator. To test on a V3 badge, [preview an Apps installation](references/deployment.md) and approve the device plan. [Community publishing](references/publish-play.md) is separate and requires confirmation.
+Check the first frame and interaction in the Sugarat simulator. Other coding agents can run `python3 scripts/simulate.py start ../badge` to tap, swipe and take screenshots in a [browser simulator](references/simulator.md). To test on a V3 badge, [preview an Apps installation](references/deployment.md) and approve the device plan. [Community publishing](references/publish-play.md) is separate and requires confirmation.
 
 [Hardware](references/hardware.md) · [Power](references/power.md) · [Verification](VALIDATION.md) · [Licenses](NOTICE.md)

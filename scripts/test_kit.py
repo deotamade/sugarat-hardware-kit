@@ -8,8 +8,10 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 
 import kit
+import publish
 
 
 class KitTests(unittest.TestCase):
@@ -90,20 +92,21 @@ class KitTests(unittest.TestCase):
         self.assertFalse((self.directory / "other").exists())
 
     def test_search_reads_only_public_metadata(self):
-        class Api:
-            def call(self, method, path, timeout):
-                assert method == "GET" and timeout <= 4
-                if path == "/api/product-hardwares/all":
-                    return [{"id": 1, "name": "Sugarat"}]
-                if path.startswith("/api/firmware/products?"):
-                    return {"items": [{"id": 7, "name": "bell", "chip_type": "esp32-s3"},
-                                      {"id": 9, "name": "bell", "chip_type": "esp32-s3", "extra_info": {"play": {"listed": False}}}]}
-                if path.startswith("/api/firmware/list?product_id=7&"):
-                    return {"items": [{"is_public": True, "is_published": True, "is_official": True,
-                                       "version": "1.0.1", "version_code": 2}, {"is_public": False}]}
-                raise AssertionError(path)
-        self.assertEqual(kit.community_matches(Api(), "bell")["matches"],
-                         [{"playId": 7, "title": "bell", "version": "1.0.1", "sourceUrl": None}])
+        def envelope(method, url, timeout):
+            assert method == "GET" and timeout <= 8
+            path = url.removeprefix(publish.DEFAULT_ORIGIN)
+            if path == "/api/product-hardwares/all":
+                return [{"id": 1, "name": "Sugarat"}], b""
+            if path.startswith("/api/firmware/products?"):
+                return {"items": [{"id": 7, "name": "bell", "chip_type": "esp32-s3"},
+                                  {"id": 9, "name": "bell", "chip_type": "esp32-s3", "extra_info": {"play": {"listed": False}}}]}, b""
+            if path.startswith("/api/firmware/list?product_id=7&"):
+                return {"items": [{"is_public": True, "is_published": True, "is_official": True,
+                                   "version": "1.0.1", "version_code": 2}, {"is_public": False}]}, b""
+            raise AssertionError(path)
+        with mock.patch.object(publish, "envelope", envelope), mock.patch.object(publish, "load_token", side_effect=AssertionError):
+            self.assertEqual(kit.find_plays("bell")["matches"],
+                             [{"playId": 7, "title": "bell", "version": "1.0.1", "sourceUrl": None}])
 
     def test_sparse_install_loads_only_selected_components(self):
         root = self.directory / "sources"
