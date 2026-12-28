@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { installLocalPlay, validateApplication } from './local-play.mjs'
 
-const usage = `Check a build:   node apps.mjs --bin BUILD/PROJECT.bin
+const usage = `List ports:      node apps.mjs --list-ports
+Check a build:   node apps.mjs --bin BUILD/PROJECT.bin
 Preview a slot:  node apps.mjs --bin BUILD/PROJECT.bin --port PORT --allow-reset
 Install:         node apps.mjs --bin BUILD/PROJECT.bin --port PORT --allow-reset --accept-plan PLAN_ID
 --python PATH    Python that can run esptool. Found automatically from ESP-IDF when omitted.`
@@ -28,12 +29,35 @@ function pythons() {
   return [...process.env.IDF_PYTHON_ENV_PATH ? [inside(process.env.IDF_PYTHON_ENV_PATH)] : [], 'python3', 'python', ...installed]
 }
 
+/** First candidate whose esptool answers, with its version; stops with every attempt when none does. */
+function findPython(selected) {
+  const attempts = []
+  for (const candidate of selected ? [selected] : pythons()) {
+    try { return { python: candidate, version: execute(candidate, ['-m', 'esptool', 'version']) } }
+    catch (error) { attempts.push(`${candidate}: ${failure(error).split('\n').at(-1)}`) }
+  }
+  return stop('esptool_missing', attempts.join('\n'),
+    'The badge was not accessed. Activate ESP-IDF or pass --python with the Python of its environment, which can import esptool, then run the same command again.')
+}
+const execute = (python, args) => execFileSync(python, ['-I', ...args],
+  { timeout: 180000, encoding: 'utf8', stdio: 'pipe', env: { ...process.env, NO_COLOR: '1' } })
+
 const { values } = parseArgs({ options: {
-  bin: { type: 'string' }, port: { type: 'string' }, python: { type: 'string' }, help: { type: 'boolean' },
+  bin: { type: 'string' }, port: { type: 'string' }, python: { type: 'string' }, help: { type: 'boolean' }, 'list-ports': { type: 'boolean' },
   'allow-reset': { type: 'boolean' }, 'accept-plan': { type: 'string' },
 } })
 if (values.help) {
   console.log(usage)
+  process.exit(0)
+}
+if (values['list-ports']) {
+  const { python } = findPython(values.python)
+  const ports = JSON.parse(execute(python, ['-c', 'import json; from serial.tools.list_ports import comports; '
+    + 'print(json.dumps([{"port": p.device, "badge": (p.vid, p.pid) == (0x303A, 0x1001)} for p in comports()]))']))
+  const badges = ports.filter(item => item.badge).map(item => item.port)
+  console.log(JSON.stringify({ status: 'ports_listed', python, badges, otherPorts: ports.filter(item => !item.badge).map(item => item.port),
+    deviceAccess: false, nextAction: badges.length === 1 ? 'Use this port.' : badges.length
+      ? 'Ask the user which port is the badge to use.' : 'Ask the user to connect the badge with a USB data cable and turn it on.' }))
   process.exit(0)
 }
 const file = values.bin
@@ -59,20 +83,8 @@ if (!values.port && !plan && !values['allow-reset']) {
 } else {
   if (!values['allow-reset'] || !values.port || values.port.startsWith('-'))
     throw new Error('Explicit --port and --allow-reset are required for device access')
-  const execute = (python, args) => execFileSync(python, ['-I', '-m', 'esptool', ...args],
-    { timeout: 180000, encoding: 'utf8', stdio: 'pipe', env: { ...process.env, NO_COLOR: '1' } })
-  let python, version
-  const attempts = []
-  for (const candidate of values.python ? [values.python] : pythons()) {
-    try {
-      version = execute(candidate, ['version'])
-      python = candidate
-      break
-    } catch (error) { attempts.push(`${candidate}: ${failure(error).split('\n').at(-1)}`) }
-  }
-  if (!python) stop('esptool_missing', attempts.join('\n'),
-    'The badge was not accessed. Activate ESP-IDF or pass --python with the Python of its environment, which can import esptool, then run the same command again.')
-  const tool = (...args) => execute(python, args)
+  const { python, version } = findPython(values.python)
+  const tool = (...args) => execute(python, ['-m', 'esptool', ...args])
   const legacy = /^(?:esptool\.py v)?4\./m.test(version)
   function run(args) {
     const native = args.map((arg, i) => legacy && (i === 1 || i === 2) ? arg.replaceAll('-', '_') : arg)
