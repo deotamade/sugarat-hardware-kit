@@ -337,7 +337,12 @@ async function localPlayPlan(image, mac, read) {
     offset: allocation.offset
   };
   const planId = createHash4("sha256").update(JSON.stringify(facts)).update(table.bytes).update(guard).digest("hex");
-  return { preview: { ...facts, planId }, writes };
+  const freed = table.rows.filter((row) => replaced.some((old) => row.type === 0 && row.subtype === old.slot + 16)).reduce((sum, row) => sum + row.size, 0);
+  const after = {
+    freeBytes: allocation.freeBytes - allocation.size + freed,
+    installed: [...installed.filter((name) => !replaced.some((old) => name === `${identity.project} ${old.version}`)), `${identity.project} ${identity.version}`]
+  };
+  return { preview: { ...facts, planId }, after, writes };
 }
 async function installLocalPlay(image, mac, planId, run) {
   const dir = await mkdtemp(join(tmpdir(), "sugarat-slot-"));
@@ -353,14 +358,14 @@ async function installLocalPlay(image, mac, planId, run) {
       if (data.length !== size) throw new Error("Incomplete device read");
       return data;
     };
-    const { preview, writes } = await localPlayPlan(image, mac, read);
+    const { preview, after, writes } = await localPlayPlan(image, mac, read);
     if (!planId || planId !== preview.planId) {
       await run(["--after", "hard-reset", "flash-id"]);
       return {
         status: planId ? "plan_changed" : "launcher_preview",
         write: "not_started",
         preview,
-        nextAction: "Review the slot and same-project replacements. Only after acceptance use this planId to install. Preserve the launcher."
+        nextAction: (preview.replaced.some((old) => old.version === preview.version) ? "The badge already has this version of the play. If you only wanted to confirm the installation, stop here; install again only for a changed build. " : "") + "Review the slot and same-project replacements. Only after acceptance use this planId to install. Preserve the launcher."
       };
     }
     for (const [index, { offset, data }] of writes.entries()) {
@@ -373,8 +378,9 @@ async function installLocalPlay(image, mac, planId, run) {
     return {
       status: "launcher_installed",
       write: "verified",
+      after,
       preview,
-      nextAction: "Open the play in Apps. Check interaction, Exit, relaunch and saved data separately on hardware."
+      nextAction: "`after` lists the apps now on the badge; `preview` describes it before this install. Open the play in Apps. Check interaction, Exit, relaunch and saved data separately on hardware."
     };
   } catch (error) {
     if (!started && inLoader) {

@@ -22,15 +22,37 @@
 不需要先发布。复用已取得的同一设备和操作授权。预览需要重启授权，安装需要写入授权和已确认的备份策略。先在模拟器中完成基本操作检查。若同项目旧版本将被替换，告知版本并核实授权。不要询问用户选哪个空槽。
 
 - 桌面 Agent 先读取 deployment，检查串口占用。调用 `hardware_flash_firmware`，给出 `deviceId`、`buildId`、`launcherAction=preview` 和 `confirmed=true`。核对预览后使用相同设备和构建、`launcherAction=install`、`confirmed=true` 和原样的 `planId`。不得设置 `replaceLauncher`。
-- 外部 Agent 先在可信工程根目录完成 `python3 tools/check_build.py build PROJECT VERSION`。保留原构建目录中的映射文件和配置，使用 Node.js 22.19+。工具会自动查找已安装 ESP-IDF 环境里带 esptool 的 Python，找不到时用 `--python` 指定。用同一个 Python 运行 `python -m serial.tools.list_ports -v` 列出串口，徽章显示为 `USB VID:PID=303A:1001`，列出串口不会重启设备。没有该项时请用户连接数据线并开机。将下列变量换成实际路径和端口。
+- 外部 Agent 按下面的步骤操作，需要 Node.js 22.19+。
+
+**1. 编译并检查。** 在固件工程根目录执行，也就是含 `CMakeLists.txt` 和 `main/` 的目录；桌面端创建的工程通常是其中的 `firmware/`。先激活 ESP-IDF 5.5.4。`PROJECT` 是 `CMakeLists.txt` 里 `project(...)` 的名称，`VERSION` 是 `version.txt` 的内容。
 
 ```sh
+idf.py build
+python3 tools/check_build.py build PROJECT VERSION
+```
+
+编译结束时会提示运行 `idf.py flash`，**不要执行**：它会替换徽章的启动器和分区表。保留 `build` 目录，后续步骤需要其中的映射文件和配置。
+
+**2. 检测槽位并安装。** 以下命令不需要激活 ESP-IDF，工具会自动查找带 esptool 的 Python，找不到时用 `--python` 指定。
+
+```sh
+BIN=build/PROJECT.bin
+node "$KIT/scripts/apps.mjs" --list-ports
 node "$KIT/scripts/apps.mjs" --bin "$BIN"
 node "$KIT/scripts/apps.mjs" --bin "$BIN" --port "$PORT" --allow-reset
 node "$KIT/scripts/apps.mjs" --bin "$BIN" --port "$PORT" --allow-reset --accept-plan "$PLAN_ID"
 ```
 
-第一步离线核对构建，第二步只读设备并返回 `preview.slot`、`slotBytes`、`freeBytes`、`installed`、`replaced`、`planId`。第三步只在得到授权后执行，重新读取芯片、分区和恢复记录。设备、布局或固件变动时重新预览。缺少构建文件时从源码重建，不能用裸 BIN 猜地址。旧工具没有预览入口时停止写入，不能降级为单应用烧录。
+| 命令 | 作用 | 徽章 |
+| --- | --- | --- |
+| `--list-ports` | `badges` 是徽章串口，填入 `PORT`；为空时请用户连接数据线并开机 | 不访问 |
+| 仅 `--bin` | 离线核对构建，成功为 `build_checked` | 不访问 |
+| 加 `--port --allow-reset` | 预览，成功为 `launcher_preview`，返回 `slot`、`slotBytes`、`freeBytes`、`installed`、`replaced`、`planId` | 重启，只读 |
+| 再加 `--accept-plan` | 得到授权后安装，成功为 `launcher_installed` 且 `write` 为 `verified` | 重启，写入 |
+
+安装结果中，`after` 是安装后的应用列表和剩余空间，`preview` 是安装前的状态。`after` 已能说明结果，不需要再预览。安装后再预览同一个应用时，会给出新槽位并把刚装的版本列入 `replaced`，这是重新安装的方案，不代表安装失败，不要接受它。
+
+安装时会重新读取芯片、分区和恢复记录。设备、布局或固件变动时重新预览。缺少构建文件时从源码重建，不能用裸 BIN 猜地址。旧工具没有预览入口时停止写入，不能降级为单应用烧录。
 
 工具在应用槽位（V3 为 ota_2 至 ota_15，旧版为 ota_0 至 ota_15）之间分配新的连续空间，先写并校验应用和保留区，再依次写入恢复记录和分区表。只释放同项目旧槽，保留启动器 A/B、启动选择、其他应用、NVS 和 appdata。appdata 容量不代表应用可用空间。失败时停止，报告写入状态。成功后从 Apps 打开、退出、重进并核对数据。
 
