@@ -1,9 +1,3 @@
-// packages/experimental/hardware-studio/src/local-play.ts
-import { createHash as createHash4 } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 // packages/experimental/hardware-studio/src/application-image.ts
 import { createHash } from "node:crypto";
 
@@ -42,6 +36,12 @@ function validateApplication(bytes) {
   if (end + 32 !== bytes.length || bytes[end - 1] !== checksum || !createHash("sha256").update(bytes.subarray(0, end)).digest().equals(bytes.subarray(end))) throw new CommunityInstallError("firmware_invalid");
   return identity;
 }
+
+// packages/experimental/hardware-studio/src/local-play.ts
+import { createHash as createHash4 } from "node:crypto";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 // packages/experimental/hardware-studio/src/community-platform.ts
 import { createHash as createHash2 } from "node:crypto";
@@ -188,43 +188,43 @@ var sha = (data) => createHash3("sha256").update(data).digest("hex");
 var selector = "3f514483b8c5c439d071c69a25dc9de51b6ae81928a91950761ce3e20730f3f6";
 var slotOffset = (slot) => 65536 + slot * 6291456;
 async function v3Target(table, capture) {
-  const reject = () => {
-    throw new CommunityInstallError("launcher_required");
+  const reject = (detail) => {
+    throw new CommunityInstallError("launcher_required", { cause: new Error(detail) });
   };
-  if (sha(await capture(0, 25664)) !== selector) return reject();
+  if (sha(await capture(0, 25664)) !== selector) return reject("The badge has an earlier bootloader without dual boot. Waiting does not change this: back up the badge, then use Full flash in Getting Started.");
   const guard = await capture(25567232, 16384);
   const records = [guard.subarray(0, 8192), guard.subarray(8192)];
   const latest = records.sort((a, b) => (journalGeneration(b) ?? 0) - (journalGeneration(a) ?? 0))[0];
-  if (!journalGeneration(latest) || !latest.subarray(32, 4128).equals(table.bytes)) return reject();
+  if (!journalGeneration(latest) || !latest.subarray(32, 4128).equals(table.bytes)) return reject("The partition recovery record does not match the live partition table.");
   const stages = await capture(25624576, 65552);
   let confirmed = false;
   for (const at of [0, 65536]) {
     const state = stages.readUInt32LE(at);
     if (state === 4294967295 || state === 4294967276) continue;
-    if (state !== 4294967288 || stages.readUInt32LE(at + 4) !== 826422099) return reject();
+    if (state !== 4294967288 || stages.readUInt32LE(at + 4) !== 826422099) return reject("A bootloader update is not confirmed yet. Let the launcher finish starting.");
     confirmed = true;
   }
-  if (!confirmed) return reject();
+  if (!confirmed) return reject("No bootloader stage is confirmed yet. Let the launcher finish starting.");
   const ota = await capture(57344, 8192);
   let active = -1, sequence = 0, highest = 0;
   for (const record of [0, 1]) {
     const at = record * 4096, seq = ota.readUInt32LE(at), state = ota.readUInt32LE(at + 24);
     if (seq === 4294967295) continue;
-    if (!seq || (seq - 1) % 16 !== record || crc322(ota.subarray(at, at + 4), 4294967295) !== ota.readUInt32LE(at + 28)) return reject();
+    if (!seq || (seq - 1) % 16 !== record || crc322(ota.subarray(at, at + 4), 4294967295) !== ota.readUInt32LE(at + 28)) return reject("The launcher boot selection record is invalid.");
     highest = Math.max(highest, seq);
     if (state === 3 || state === 4) continue;
-    if (state !== 2) return reject();
+    if (state !== 2) return reject("A launcher update is not confirmed yet. Let the launcher finish starting.");
     if (seq > sequence) {
       sequence = seq;
       active = record;
     }
   }
-  if (active < 0) return reject();
+  if (active < 0) return reject("No launcher boot selection is confirmed yet. Let the launcher finish starting.");
   const current = applicationIdentity(await capture(slotOffset(active), 512));
-  if (current.project !== "SDGOODS_LAUNCHER" || !current.version.startsWith("3.")) return reject();
+  if (current.project !== "SDGOODS_LAUNCHER" || !current.version.startsWith("3.")) return reject("The selected system slot does not hold a V3 launcher.");
   const target = 1 - active;
   const next = Math.ceil((highest - target) / 16) * 16 + target + 1;
-  if (next >= 4294967295) return reject();
+  if (next >= 4294967295) return reject("The launcher boot sequence is exhausted.");
   const sector = Buffer.alloc(4096, 255);
   sector.writeUInt32LE(next);
   sector.writeUInt32LE(0, 24);
@@ -234,41 +234,105 @@ async function v3Target(table, capture) {
 
 // packages/experimental/hardware-studio/src/local-play.ts
 var hash = (bytes) => createHash4("sha256").update(bytes).digest("hex");
+var blocked = {
+  no_launcher: "The badge has no supported Sugarat launcher. Tell the user, then ask them to choose: install the launcher from Getting Started and preview again, or keep a single-application badge. Do not write standalone firmware without that explicit choice.",
+  launcher_not_ready: "Relay the message. Let the launcher finish starting, then preview once more. If it repeats, stop and suggest a backup followed by a full launcher installation.",
+  no_space: "Tell the user which plays are installed and how much space is needed. Ask them to remove a play in the launcher, then preview again. Do not erase slots yourself."
+};
+var LocalPlayBlocked = class extends Error {
+  constructor(reason, message, space) {
+    super(message);
+    this.reason = reason;
+    this.space = space;
+  }
+  reason;
+  space;
+};
 async function localPlayPlan(image, mac, read) {
   const identity = validateApplication(image);
   if (!/^(?:[a-f0-9]{2}:){5}[a-f0-9]{2}$/iu.test(mac)) throw new Error("Missing device MAC");
   if (identity.project === "SDGOODS_LAUNCHER" || !image.includes("sc_boot\0") || !image.includes("SDGOODS_LAUNCHER\0"))
-    throw new Error("A V3-compatible play build is required");
-  const table = readFlashTable(await read(32768, 4096));
-  if (!isV3Table(table)) throw new Error("Unsupported launcher layout. Stop without standalone flashing.");
-  const guard = await read(25567232, 16384);
-  const launcher = await v3Target(table, (at, size) => at === 25567232 ? Promise.resolve(guard) : read(at, size));
+    throw new Error("A launcher-compatible play build is required");
+  const tableBytes = await read(32768, 4096);
+  let table;
+  try {
+    table = readFlashTable(tableBytes);
+  } catch (_unreadableTable) {
+    throw new LocalPlayBlocked("no_launcher", "The partition table is not readable.");
+  }
+  const v3 = isV3Table(table);
+  if (!v3 && !isLauncherTable(table)) throw new LocalPlayBlocked("no_launcher", "The partition table is not a supported launcher layout.");
+  const guardAt = v3 ? 25567232 : 16130048;
+  const guard = await read(guardAt, 16384);
+  let launcherVersion;
+  if (v3) {
+    try {
+      launcherVersion = (await v3Target(table, (at, size) => at === guardAt ? Promise.resolve(guard) : read(at, size))).version;
+    } catch (error) {
+      if (!(error instanceof CommunityInstallError)) throw error;
+      throw new LocalPlayBlocked("launcher_not_ready", error.cause instanceof Error ? error.cause.message : "The active launcher is not readable.");
+    }
+  } else {
+    const header = await read(65536, 512);
+    let launcher;
+    try {
+      launcher = applicationIdentity(header);
+    } catch (_unreadableLauncher) {
+      launcher = null;
+    }
+    if (launcher?.project !== "SDGOODS_LAUNCHER")
+      throw new LocalPlayBlocked("no_launcher", "The factory partition does not hold the Sugarat launcher.");
+    launcherVersion = launcher.version;
+  }
   const first = guard.subarray(0, 8192), second = guard.subarray(8192);
   const a = journalGeneration(first) ?? 0, b = journalGeneration(second) ?? 0;
-  if (a === b) throw new Error("Ambiguous launcher journal");
-  const allocation = allocateLauncherSlot(table, image.length, true);
-  const replaced = [];
-  for (const row of table.rows.slice(4, 18)) {
-    if (!row.size) continue;
-    const old = applicationIdentity(await read(row.offset, 512));
+  const latest = a > b ? first : second;
+  if (a === b || !latest.subarray(32, 4128).equals(table.bytes))
+    throw new LocalPlayBlocked("launcher_not_ready", "The partition recovery record does not match the live partition table.");
+  const plays = table.rows.filter((row) => row.type === 0 && row.subtype >= (v3 ? 18 : 16) && row.subtype < 32 && row.size);
+  const installed = [], replaced = [];
+  for (const row of plays) {
+    const header = await read(row.offset, 512);
+    let old;
+    try {
+      old = applicationIdentity(header);
+    } catch (_unreadableApplication) {
+      installed.push(row.label);
+      continue;
+    }
+    installed.push(`${old.project} ${old.version}`);
     if (old.project === identity.project) replaced.push({ slot: row.subtype - 16, version: old.version });
   }
+  let allocation;
+  try {
+    allocation = allocateLauncherSlot(table, image.length, v3);
+  } catch (_noContiguousSlot) {
+    throw new LocalPlayBlocked("no_space", "No free play slot has enough contiguous space.", {
+      requiredBytes: Math.ceil((image.length + 57344) / 65536) * 65536,
+      freeBytes: 10485760 - plays.reduce((sum, row) => sum + row.size, 0),
+      installed
+    });
+  }
   const next = releaseLauncherSlots(allocation.table, replaced.map((row) => row.slot));
-  if (!isV3Table(next)) throw new Error("Invalid updated launcher table");
-  const journal = buildJournal(next, Math.max(a, b) + 1, a > b ? first : second);
+  if (!(v3 ? isV3Table(next) : isLauncherTable(next))) throw new Error("Invalid updated launcher table");
+  const journal = buildJournal(next, Math.max(a, b) + 1, latest);
   const writes = [
     { offset: allocation.offset, data: image },
     { offset: allocation.offset + allocation.size - 57344, data: Buffer.alloc(57344, 255) },
-    { offset: a > b ? 25575424 : 25567232, data: journal },
-    { offset: 32768, data: next.bytes }
+    { offset: a > b ? guardAt + 8192 : guardAt, data: journal },
+    { offset: 32768, data: next.bytes },
+    // The earlier launcher runs from factory; an erased selection starts it instead of the play it last opened.
+    ...v3 ? [] : [{ offset: 57344, data: Buffer.alloc(8192, 255) }]
   ];
   const facts = {
     ...identity,
     mac,
-    launcherVersion: launcher.version,
+    launcherVersion,
     sha256: hash(image),
     slot: allocation.slot,
     slotBytes: allocation.size,
+    freeBytes: allocation.freeBytes,
+    installed,
     replaced,
     offset: allocation.offset
   };
@@ -324,6 +388,16 @@ async function installLocalPlay(image, mac, planId, run) {
           nextAction: "Could not confirm exit from download mode. Check USB and restart the badge. " + String(resetError)
         };
       }
+    }
+    if (error instanceof LocalPlayBlocked) {
+      return {
+        status: "launcher_blocked",
+        write: "not_started",
+        reason: error.reason,
+        message: error.message,
+        ...error.space,
+        nextAction: blocked[error.reason]
+      };
     }
     return {
       status: started ? "flash_incomplete" : "launcher_blocked",

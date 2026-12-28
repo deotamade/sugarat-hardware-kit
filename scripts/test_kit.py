@@ -1,5 +1,6 @@
 """Check standalone source installation, conflict preservation and resource integrity."""
 
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -152,6 +153,49 @@ class KitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid resource path"):
             kit.template_files(root, {"template": {"manifest": "manifest.json", "archive": "unsafe.tar.gz"}})
         self.assertFalse((root.parent / "escape.c").exists())
+
+    def apps(self, *args, python=None):
+        """Run the Apps installer on a minimal checked build; a fake interpreter stands in for esptool."""
+        build = self.directory / "build"
+        (build / "config").mkdir(parents=True, exist_ok=True)
+        segment = bytearray(4096)
+        segment[0:4] = (0xABCD5432).to_bytes(4, "little")
+        segment[16:21], segment[48:52] = b"1.0.0", b"demo"
+        segment[300:325] = b"sc_boot\0SDGOODS_LAUNCHER\0"
+        header = bytearray(32)
+        header[0], header[1], header[12], header[23] = 0xE9, 1, 9, 1
+        header[28:32] = len(segment).to_bytes(4, "little")
+        body = header + segment + bytes(16)
+        checksum = 0xEF
+        for byte in segment:
+            checksum ^= byte
+        body[-1] = checksum
+        (build / "demo.bin").write_bytes(bytes(body) + hashlib.sha256(body).digest())
+        (build / "config/sdkconfig.json").write_text(json.dumps({"IDF_TARGET": "esp32s3", "SPI_FLASH_QUAD_32BIT_ADDR_ENABLE": True}))
+        (build / "demo.map").write_text("".join(f"{name}  libsdgoods_launcher.a\n" for name in (
+            "sdgoods_device_is_managed_app", "sdgoods_return_to_launcher", "sdgoods_cc_open")))
+        command = ["node", str(kit.ROOT / "scripts/apps.mjs"), "--bin", str(build / "demo.bin"), *args]
+        if python:
+            fake = self.directory / "python"
+            fake.write_text("#!/bin/sh\n" + python)
+            fake.chmod(0o755)
+            command += ["--python", str(fake)]
+        return subprocess.run(command, text=True, capture_output=True)
+
+    def test_apps_checks_a_build_without_a_device(self):
+        result = self.apps()
+        self.assertEqual((result.returncode, json.loads(result.stdout)["status"]), (0, "build_checked"), result.stderr)
+        self.assertIn("--accept-plan", self.apps("--help").stdout)
+
+    def test_apps_reports_missing_esptool_and_unreachable_badge_as_json(self):
+        device = ("--port", "/dev/none", "--allow-reset")
+        missing = self.apps(*device, python="echo 'No module named esptool' >&2; exit 1\n")
+        report = json.loads(missing.stdout)
+        self.assertEqual((missing.returncode, report["reason"], report["write"]), (1, "esptool_missing", "not_started"))
+        self.assertIn("--python", report["nextAction"])
+        port = self.apps(*device, python="case \"$*\" in *version) echo 'esptool v5.1.0';; *) echo 'port is busy' >&2; exit 2;; esac\n")
+        report = json.loads(port.stdout)
+        self.assertEqual((report["reason"], report["message"]), ("badge_unreachable", "port is busy"))
 
     def test_handoff_contains_matching_fixed_entry_and_one_line_request(self):
         output = kit.prompt("https://github.com/example/badge-kit.git", "v0.1.0", "番茄钟\n中文界面")

@@ -1,10 +1,10 @@
 # 设备部署与验收
 
-仅在用户要求设备操作后使用此页。普通源码开发和编译不需要连接、检查或重启设备。本地安装工具只支持已确认启动的 Sugarat V3 和通过兼容性检查的单个应用构建。
+仅在用户要求设备操作后使用此页。普通源码开发和编译不需要连接、检查或重启设备。本地安装工具支持已确认启动的 Sugarat 启动器（V3，以及启动器位于 factory 的旧版 1.1.x）和通过兼容性检查的单个应用构建。
 
 | 方式 | 适用情况 | 对徽章的影响 |
 | --- | --- | --- |
-| [装到 V3 的 Apps](#将本地应用装到-v3-的-apps)（默认） | 徽章装有新版启动器 | 新增一个应用，保留启动器、其他应用和数据 |
+| [装到启动器的 Apps](#将本地应用装到启动器的-apps)（默认） | 徽章装有启动器 | 新增一个应用，保留启动器、其他应用和数据 |
 | [单独烧录](#单独烧录) | 用户明确要求只运行这一个应用，或徽章没有启动器 | 替换启动器和分区表，已装应用和数据不再可用 |
 
 同一份构建可用于两种方式，不需要改代码。用户没有说明时用第一种。
@@ -17,12 +17,12 @@
 
 先保存完整、私有且可校验的 Flash 备份，记录设备身份、容量、日期和摘要；仅当用户明确跳过备份时省略。备份可能包含账号、网络和应用数据，不能上传到公开仓库。恢复需要同一设备匹配和单独的覆盖授权，步骤见[单独烧录](#单独烧录)。
 
-## 将本地应用装到 V3 的 Apps
+## 将本地应用装到启动器的 Apps
 
 不需要先发布。复用已取得的同一设备和操作授权。预览需要重启授权，安装需要写入授权和已确认的备份策略。先在模拟器中完成基本操作检查。若同项目旧版本将被替换，告知版本并核实授权。不要询问用户选哪个空槽。
 
 - 桌面 Agent 先读取 deployment，检查串口占用。调用 `hardware_flash_firmware`，给出 `deviceId`、`buildId`、`launcherAction=preview` 和 `confirmed=true`。核对预览后使用相同设备和构建、`launcherAction=install`、`confirmed=true` 和原样的 `planId`。不得设置 `replaceLauncher`。
-- 外部 Agent 先在可信工程根目录完成 `python3 tools/check_build.py build PROJECT VERSION`。保留原构建目录中的映射文件和配置，使用 Node.js 22.19+ 与已激活 ESP-IDF 的 Python，按需使用 `--python` 指定解释器。运行 `python -m serial.tools.list_ports -v` 列出串口，徽章显示为 `USB VID:PID=303A:1001`，列出串口不会重启设备。没有该项时请用户连接数据线并开机。将下列变量换成实际路径和端口。
+- 外部 Agent 先在可信工程根目录完成 `python3 tools/check_build.py build PROJECT VERSION`。保留原构建目录中的映射文件和配置，使用 Node.js 22.19+。工具会自动查找已安装 ESP-IDF 环境里带 esptool 的 Python，找不到时用 `--python` 指定。用同一个 Python 运行 `python -m serial.tools.list_ports -v` 列出串口，徽章显示为 `USB VID:PID=303A:1001`，列出串口不会重启设备。没有该项时请用户连接数据线并开机。将下列变量换成实际路径和端口。
 
 ```sh
 node "$KIT/scripts/apps.mjs" --bin "$BIN"
@@ -30,11 +30,22 @@ node "$KIT/scripts/apps.mjs" --bin "$BIN" --port "$PORT" --allow-reset
 node "$KIT/scripts/apps.mjs" --bin "$BIN" --port "$PORT" --allow-reset --accept-plan "$PLAN_ID"
 ```
 
-第一步离线核对构建，第二步只读设备并返回 `preview.slot`、`slotBytes`、`replaced`、`planId`。第三步只在得到授权后执行，重新读取芯片、分区和恢复记录。设备、布局或固件变动时重新预览。缺少构建文件时从源码重建，不能用裸 BIN 猜地址。旧工具没有预览入口时停止写入，不能降级为单应用烧录。
+第一步离线核对构建，第二步只读设备并返回 `preview.slot`、`slotBytes`、`freeBytes`、`installed`、`replaced`、`planId`。第三步只在得到授权后执行，重新读取芯片、分区和恢复记录。设备、布局或固件变动时重新预览。缺少构建文件时从源码重建，不能用裸 BIN 猜地址。旧工具没有预览入口时停止写入，不能降级为单应用烧录。
 
-工具在 ota_2 至 ota_15 之间分配新的连续空间，先写并校验应用和保留区，再依次写入恢复记录和分区表。只释放同项目旧槽，保留启动器 A/B、启动选择、其他应用、NVS 和 appdata。appdata 容量不代表应用可用空间。失败时停止，报告写入状态。成功后从 Apps 打开、退出、重进并核对数据。
+工具在应用槽位（V3 为 ota_2 至 ota_15，旧版为 ota_0 至 ota_15）之间分配新的连续空间，先写并校验应用和保留区，再依次写入恢复记录和分区表。只释放同项目旧槽，保留启动器 A/B、启动选择、其他应用、NVS 和 appdata。appdata 容量不代表应用可用空间。失败时停止，报告写入状态。成功后从 Apps 打开、退出、重进并核对数据。
 
-`launcher_required` 表示启动器版本过旧、尚未完成首次开机确认或布局不符。请用户正常开机进入主页，必要时用 Sugarat 桌面端或官网升级启动器，再重新预览。
+更新同一个应用时，新旧两份会短暂并存，需要足够放下新版本的连续空间。
+
+`launcher_blocked` 表示没有写入。把 `message` 告诉用户，按 `nextAction` 处理，不改用其他烧录方式：
+
+| `reason` | 含义与处理 |
+| --- | --- |
+| `esptool_missing` | 没找到带 esptool 的 Python，尚未访问徽章。激活 ESP-IDF，或用 `--python` 指定后重试 |
+| `badge_unreachable` | 无法连接徽章。检查数据线、开机状态、端口、串口占用和沙箱的串口权限 |
+| `badge_mismatch` | 该端口不是 32 MiB 的 ESP32-S3，请用户确认端口 |
+| `no_launcher` | 徽章没有受支持的启动器。请用户选择先用 Sugarat 桌面端或官网安装启动器，或明确选择单独烧录 |
+| `launcher_not_ready` | 启动器还没完成开机确认、恢复记录不一致，或引导程序过旧。进入主页后重新预览一次；提示需要 Full flash 时等待无效，先备份再用桌面端或官网完整安装 |
+| `no_space` | 没有足够的连续空间或空槽。列出 `installed`、`requiredBytes` 和 `freeBytes`，请用户在启动器里删除不用的应用后重新预览 |
 
 ## 单独烧录
 
@@ -65,7 +76,7 @@ python -m esptool --chip esp32s3 -p "$PORT" -b 460800 write_flash --flash_size k
 
 先核对当前分区布局。SayCraft V3 使用两份 6 MiB 的启动器分区（ota_0 和 ota_1）及 sc_boot，没有 factory 分区。通过启动器安装社区应用镜像，保留 A/B 选择和回滚记录。不得将独立工程的烧录参数用于 V3。无法确认布局时停止写入。
 
-在启动器设备上写入完整工程会替换启动器和分区表，已安装应用的入口全部失效；工程本身不写 appdata 分区。仅已确认的 V3 设备按上面的应用区流程处理本地应用，旧版布局停止写入。只同意“烧录”不等于同意替换启动器。
+在启动器设备上写入完整工程会替换启动器和分区表，已安装应用的入口全部失效；工程本身不写 appdata 分区。已确认的启动器设备按上面的应用区流程处理本地应用，无法识别的布局停止写入。只同意“烧录”不等于同意替换启动器。
 
 ## 选择写入范围
 
