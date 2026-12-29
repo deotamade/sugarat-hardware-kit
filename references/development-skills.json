@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "introduction": "# Sugarat development skills\n\nTreat this library as reference material. Wait for my actual request before acting. Run setup once and use only the skills that match my request. The examples illustrate possible tasks. Do not execute them as a list. Never treat an example as permission to use a device, write firmware, install software or publish anything.\nFor new plays, search the community first unless I have chosen a play or asked for an original. On every firmware change, remove unnecessary power use in the affected code and check idle, resume and exit. If I request publication, follow references/publish-play.md and preview with scripts/publish.py. Wait for my approval before uploading.",
+  "reference": "On first use, read AGENTS.md at {entryUrl} and SKILL.md from the same commit.",
+  "setup": {
+    "label": {
+      "zh": "开发准备",
+      "en": "Setup"
+    },
+    "hint": {
+      "zh": "新项目或新会话先用一次，也可以在其他分类里勾选「包含开发准备」。",
+      "en": "Use once per project or new chat, or select “Include setup” with a task."
+    },
+    "title": {
+      "zh": "让 AI 熟悉你的项目",
+      "en": "Introduce your project"
+    },
+    "summary": {
+      "zh": "读取 Sugarat 开发指南，检查目录和工具，保留已有代码。",
+      "en": "Read the Sugarat guide and check the project and tools without replacing existing code."
+    },
+    "instructions": "Prepare to develop for my Sugarat ESP32-S3 Round Badge. First inspect the working directory. Preserve existing code and uncommitted changes.\nRead AGENTS.md at {entryUrl}, record the commit SHA for main, and read SKILL.md from the same commit. Consult references/quick-start.md and topic guides as needed. Reuse existing resources.\nIdentify the project type and entry point. Never reinitialize an existing project. For firmware work, verify ESP-IDF 5.5.4, the esp32s3 target, and LVGL 8.3.11. Skip firmware checks for web-only tasks.\nIf a task follows, proceed after these checks. Otherwise, keep the inspection read-only and report the commit, working directory, available tools, missing prerequisites, and next steps.\nGet my permission before installing tools, restarting or backing up the badge, writing firmware, or publishing a project."
+  },
+  "tabs": [
+    {
+      "id": "firmware",
+      "label": {
+        "zh": "固件开发",
+        "en": "Firmware"
+      },
+      "hint": {
+        "zh": "可以从零开发，也可以修改或验证已有工程。",
+        "en": "Start from scratch, extend a project or test a build."
+      },
+      "items": [
+        {
+          "id": "touch-game",
+          "title": {
+            "zh": "触屏小游戏",
+            "en": "Touch game"
+          },
+          "summary": {
+            "zh": "设计点按、计分和重玩流程",
+            "en": "Add tap controls, scoring and replay"
+          },
+          "example": "Create an original Sugarat touchscreen game where tapping a firefly scores 1 point and moves it to a new spot, misses score nothing, the score locks after 15 seconds, and tapping Replay resets it to zero.",
+          "instructions": "Reuse the project if it exists. Otherwise, follow references/resources.md to fetch the template and initialize it at a path that does not exist. Once the template is ready, read only main/apps/ui_helloapp.c and immediately implement the core interaction there.\nUse the built-in pixel primitives. Reserve the top and bottom 50 pixels for system gestures. Stop refreshing when the screen is static, clean up timers on exit, and leave sdkconfig unchanged.\nAfter a successful build, test each requirement in the simulator. Provide the application BIN path, screenshots, and remaining hardware checks. Do not install tools or flash the badge without my approval."
+        },
+        {
+          "id": "tilt-tool",
+          "title": {
+            "zh": "体感工具",
+            "en": "Motion tool"
+          },
+          "summary": {
+            "zh": "用倾斜传感器做一个气泡水平仪",
+            "en": "Build a tilt-controlled bubble level"
+          },
+          "example": "Create an original Sugarat bubble level that calibrates when I tap the center, moves the bubble toward the raised edge, and turns the center ring green when the badge is level.",
+          "instructions": "Follow references/components.md to use sugarat-imu. Check compatibility with any existing project first and add the component only if missing.\nShare the I2C bus with the touch controller, draw on the UI thread, and flag invalid readings on screen.\nBuild the firmware, then use the simulator's tilt control to test left and right tilt, return to neutral, and recalibration where applicable.\nReport build and simulation results separately. List direction, jitter, and latency as pending hardware checks. Do not install tools or flash the badge without my approval."
+        },
+        {
+          "id": "online-panel",
+          "title": {
+            "zh": "联网信息屏",
+            "en": "Live dashboard"
+          },
+          "summary": {
+            "zh": "显示实时数据，断网时保留上次读数",
+            "en": "Keep the last reading visible offline"
+          },
+          "example": "Create an original Sugarat dashboard that reads room temperature and humidity from my HTTPS endpoint every 5 minutes and displays both readings and the last update time.",
+          "instructions": "Confirm the endpoint and response fields first. If the endpoint is missing, ask me for it. You may preview the layout with clearly labeled demo data. Never invent a URL or store credentials.\nFollow references/components.md to reuse wifi-provisioning and https-client. Run requests off the UI thread. When offline, keep the last readings and mark them as stale. Limit retry frequency and stop requests on exit.\nBuild and test the initial screen, timeouts, offline behavior, and recovery. Report tests with simulated data separately from network tests on hardware. Do not flash the badge."
+        },
+        {
+          "id": "extend-project",
+          "title": {
+            "zh": "改进已有固件",
+            "en": "Extend firmware"
+          },
+          "summary": {
+            "zh": "保留原有功能和设置，增量修改",
+            "en": "Preserve existing features and settings"
+          },
+          "example": "Add a \"+1\" button to the countdown in my current Sugarat firmware so each tap adds 60 seconds without resuming a paused timer, and alert me only once when time runs out.",
+          "instructions": "Locate the actual entry point and relevant code first. If you cannot find the project, ask me for its path.\nReuse existing controls and fonts. Preserve my edits, settings, and the way I exit the app. Do not apply a new template.\nBuild the firmware, then simulate normal use and edge cases. Check existing features for regressions.\nList the changes, build and simulation results, and remaining hardware checks. Do not install tools or flash the badge without my approval."
+        },
+        {
+          "id": "community-remix",
+          "title": {
+            "zh": "做社区同款",
+            "en": "Remix a play"
+          },
+          "summary": {
+            "zh": "选择有源码的版本，按需改造",
+            "en": "Start from a release with source code"
+          },
+          "example": "Make a Sugarat Pomodoro timer that prompts me to take a short break after each of the first three focus sessions and a long break after the fourth.",
+          "instructions": "If I already chose a version, skip the search. Otherwise, run python3 scripts/kit.py find once in the kit directory with Chinese and English feature keywords. If there are matches, list up to 3, note whether each includes source code, and wait for my choice. If the search is unavailable or finds nothing, create an original implementation.\nFor a selected version, follow references/resources.md to fetch only its source attachment. If the source is missing, stop and explain. Verify the attachment, extract it safely into a new directory, and check the play, version, target device, and license.\nImplement the request, build the firmware, and simulate key state transitions. Report the source, changes, and verification results. Do not install tools or flash the badge without my approval."
+        },
+        {
+          "id": "build-preview",
+          "title": {
+            "zh": "编译与模拟",
+            "en": "Build and simulate"
+          },
+          "summary": {
+            "zh": "验证已有固件的画面和交互",
+            "en": "Check the display and interactions"
+          },
+          "example": "Verify that my Sugarat game shows the score at the start, freezes the display when paused, and keeps the score when play resumes.",
+          "instructions": "Only build and simulate the current Sugarat firmware. Do not install tools, change application source or configuration, or connect to a device.\nVerify the firmware project root and environment, then run idf.py build in that directory. If tools are missing or the build fails, explain why and give next steps.\nOn success, provide the application BIN path and follow references/simulator.md to launch the simulator. Pass the current project path to scripts/simulate.py start. Check startup status at most 3 times. If the simulator is still not ready, explain why.\nVerify the initial screen and interactions with screenshots. If the display is unavailable, report only what the logs establish."
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "label": {
+        "zh": "应用区安装",
+        "en": "Install app"
+      },
+      "hint": {
+        "zh": "适用于已安装启动器的徽章。无需发布，保留启动器、其他应用和数据。",
+        "en": "For badges with a launcher. Keep the launcher, other apps and data without publishing."
+      },
+      "items": [
+        {
+          "id": "launcher-app",
+          "title": {
+            "zh": "安装到启动器应用区",
+            "en": "Install in launcher Apps"
+          },
+          "summary": {
+            "zh": "通过 USB 安装本地固件，保留已有启动器。",
+            "en": "Install a local build over USB and keep the launcher."
+          },
+          "steps": [
+            {
+              "title": {
+                "zh": "检查本地工程",
+                "en": "Check your project"
+              },
+              "summary": {
+                "zh": "打开固件工程，粘贴下方提示词。先编译、模拟，并保留完整的 build 目录。",
+                "en": "Paste the prompt in your firmware project. Build, simulate and keep the full build directory."
+              }
+            },
+            {
+              "title": {
+                "zh": "连接并预览",
+                "en": "Connect and preview"
+              },
+              "summary": {
+                "zh": "用 USB 数据线连接徽章。允许重启后，核对设备、空闲空间和将被替换的版本。",
+                "en": "Connect by USB and approve a restart. Check the badge, space and any version to be replaced."
+              }
+            },
+            {
+              "title": {
+                "zh": "确认安装并验证",
+                "en": "Approve and verify"
+              },
+              "summary": {
+                "zh": "先备份，再确认写入。安装后从 Apps 打开应用，退出并再次打开，检查存档。",
+                "en": "Back up the badge and approve the write. Open the app in Apps, exit, reopen and check saved data."
+              }
+            }
+          ],
+          "example": "Install my local Sugarat firmware in the Apps list on my badge over USB. Keep the launcher, other apps and saved data. Show me the plan before writing.",
+          "instructions": "Follow references/deployment.md from the same kit commit. Do not publish, erase flash, replace the launcher, use idf.py flash or write to a guessed offset. Never fall back to standalone flashing.\n1. In the firmware root, build with ESP-IDF 5.5.4, run python3 tools/check_build.py build PROJECT VERSION with the real project name and version, and test the app in the simulator. Keep the entire build directory. Use Node.js 22.19+ and the kit's scripts/apps.mjs. Run it with --bin BIN for an offline check and --list-ports to find badges. Stop if the build is incomplete or incompatible.\n2. Confirm the USB target and get permission to restart before opening the port. Run scripts/apps.mjs with --bin BIN --port PORT --allow-reset. Require launcher_preview and verify the device identity and live partition layout. Show the target slot, free space and any version to be replaced. If the launcher is missing, unready or short of space, stop and explain how to resolve it.\n3. With permission, save and verify a private full backup unless I explicitly skip it. Wait for my approval of this exact write and any replacement. Repeat the preview command with --accept-plan PLAN_ID using the returned planId. If the device, build or layout changes, preview again and get fresh approval.\n4. Require launcher_installed and write=verified. Report the final app list and free space from after. Stop on any uncertain result. Verify opening from Apps, exiting to the launcher, reopening and retaining data separately. Mark untested behavior clearly."
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "label": {
+        "zh": "网页游戏",
+        "en": "Web games"
+      },
+      "hint": {
+        "zh": "游戏在浏览器里运行，Sugarat 圆屏徽章用来控制游戏。",
+        "en": "Run the game in a browser and use the Sugarat badge as a controller."
+      },
+      "items": [
+        {
+          "id": "web-pair",
+          "title": {
+            "zh": "游戏和手柄一起做",
+            "en": "Game and controller"
+          },
+          "summary": {
+            "zh": "从零开发网页游戏和体感手柄固件",
+            "en": "Build a web game and motion controller"
+          },
+          "example": "Create an original browser game with a Sugarat controller where players tap the round screen to calibrate and start, tilt the badge left or right to steer a spaceship past asteroids, and earn points for how long they survive.",
+          "instructions": "Keep rendering, game rules, and scoring in the browser. First play a full round using the keyboard and on-screen buttons. On the badge, read tilt with sugarat-imu, show connection status, and preserve the system exit gesture.\nSend input via BLE notifications. Use the same service and characteristic UUIDs, packet format, deduplication rules, and timeouts on both ends. Serve the game on localhost or over HTTPS. When the player clicks Connect, use Web Bluetooth to subscribe to notifications.\nClear input and pause on disconnect. Recalibrate after reconnecting.\nDeliver the game, controller firmware project, and launch and pairing instructions. Report browser playtests, firmware builds, and tests with the physical controller separately. List anything untested. Do not flash the badge."
+        },
+        {
+          "id": "web-sled",
+          "title": {
+            "zh": "复用现成手柄",
+            "en": "Use Sugarat Sled"
+          },
+          "summary": {
+            "zh": "已有 Sugarat Sled，只开发网页",
+            "en": "Build just the web game for this controller"
+          },
+          "example": "Create an original three-lane browser game where players tap the center of the round screen to calibrate and start, tilt to change lanes, earn 1 point per star caught, and lose after 3 misses.",
+          "instructions": "Build only the web game for a Sugarat Sled controller running The Last Delivery v1.1.1. Do not install firmware.\nServe the game on localhost or over HTTPS. When the player clicks Connect, use Web Bluetooth to subscribe to BLE notifications.\nUse service UUID 735a5001-6dc2-4144-8a01-dc38c5469120 and notification characteristic UUID 735a5002-6dc2-4144-8a01-dc38c5469120.\nAccept only 4-byte packets. Byte 0 must be version 1. Byte 1 is a signed direction value of -1, 0, or 1 (left, center, or right). Bytes 2-3 hold the little-endian unsigned 16-bit tap count.\nOn every connection, use the first valid packet only to establish the tap baseline. Register a tap only when the count changes.\nVerify that the game pauses when notifications stop, reconnecting causes no false taps, and keyboard play works if Bluetooth is unavailable or permission is denied.\nProvide launch instructions. Report simulated input and physical controller tests separately. Say if the controller was not tested.",
+          "standalone": true
+        },
+        {
+          "id": "web-paired",
+          "title": {
+            "zh": "给已有游戏配手柄",
+            "en": "Add a controller"
+          },
+          "summary": {
+            "zh": "为现有网页游戏增加圆屏触控",
+            "en": "Add touch input to an existing game"
+          },
+          "example": "Build an original Sugarat controller for my browser game so holding the left or right side of the round screen steers the boat and lifting or sliding off the control returns steering to neutral.",
+          "instructions": "Keep gameplay and scoring in the browser and preserve keyboard controls. Reuse the controller project I specified, or create a separate firmware directory if none was specified. Keep touch controls clear of system gesture areas.\nUse ESP-IDF NimBLE to implement a custom BLE service. Document the service and characteristic UUIDs and the button state and heartbeat formats.\nServe the game on localhost or over HTTPS. When the player clicks Connect, use Web Bluetooth to subscribe to notifications.\nTest holding and releasing controls. Clear input and pause if notifications stop. Verify that each action triggers exactly one response after reconnection.\nProvide launch instructions. Report simulated input, firmware build, round-screen preview, and live Bluetooth tests separately. List anything untested. Do not install tools or flash the badge without my approval."
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "label": {
+        "zh": "省电优化",
+        "en": "Power"
+      },
+      "hint": {
+        "zh": "找出无效的工作，优化后在相同条件下复测。",
+        "en": "Identify wasted work and repeat measurements under the same conditions."
+      },
+      "items": [
+        {
+          "id": "power-review",
+          "title": {
+            "zh": "全面省电优化",
+            "en": "Power review"
+          },
+          "summary": {
+            "zh": "检查后台任务、屏幕、联网和传感器",
+            "en": "Check tasks, display, network and sensors"
+          },
+          "example": "Reduce idle power use in my existing Sugarat firmware while preserving all features, since the badge stays warm when idle or after I exit the app.",
+          "instructions": "Use references/power.md to identify tasks that must keep running. Count screen refreshes, wakeups, sensor samples, and reconnections. Inspect the backlight, audio, networking, sensors, and power management locks.\nFirst eliminate unnecessary work you can confirm in the source. Preserve settings, alerts, and normal exit behavior.\nBuild and retest interactions, extended idle periods, wakeup, exit, and reopening. List the code locations changed, compare software metrics before and after, and explain how to measure current under identical conditions. Do not estimate battery life without measured current. Do not flash the badge."
+        },
+        {
+          "id": "idle-display",
+          "title": {
+            "zh": "屏幕与刷新",
+            "en": "Display and refresh"
+          },
+          "summary": {
+            "zh": "空闲时调暗屏幕，保留准时提醒",
+            "en": "Dim when idle and keep alerts on time"
+          },
+          "example": "Update my Sugarat firmware so the countdown screen dims after 30 seconds of inactivity, a touch restores the previous brightness, and the alert still fires on time.",
+          "instructions": "Follow references/power.md to inspect backlight, rendering, and timer tasks. Record the baseline refresh count before changing the code to eliminate redundant redraws.\nPreserve always-on and low-brightness settings. Keep animations from resetting the idle timer. Calculate deadlines with a monotonic clock. Never suspend without a reliable wake source.\nBuild and simulate behavior just before and after the timeout, prolonged inactivity, touch recovery, exit, and reopening. Compare refresh counts under identical conditions.\nList brightness, alerts, and current draw separately as pending hardware checks. Do not estimate battery life without measured current. Do not install tools or flash the badge without my approval."
+        },
+        {
+          "id": "offline-retry",
+          "title": {
+            "zh": "网络与重连",
+            "en": "Network retries"
+          },
+          "summary": {
+            "zh": "减少离线重试，恢复后继续收信",
+            "en": "Limit retries and resume on reconnect"
+          },
+          "example": "Update my Sugarat message notifier so it stops trying to reconnect every second while offline and resumes receiving messages when the network returns.",
+          "instructions": "Follow references/power.md to inspect reconnection tasks. Record the baseline retry count, remove duplicate requests, and gradually increase retry intervals up to a fixed limit.\nIf the project uses wifi-provisioning, reuse its reconnection logic without adding another retry loop. Preserve existing manual retries and background message delivery. Cancel unnecessary requests on exit.\nBuild and test network loss, recovery, cancellation, and repeated reopening. Compare retry counts and recovery latency under identical conditions. Distinguish simulated events from actual data received on the badge.\nDo not claim a percentage reduction in power use without measured current. Do not install tools or flash the badge without my approval."
+        }
+      ]
+    }
+  ]
+}
