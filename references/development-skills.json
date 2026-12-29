@@ -70,7 +70,7 @@
             "en": "Keep the last reading visible offline"
           },
           "example": "Create an original Sugarat dashboard that reads room temperature and humidity from my HTTPS endpoint every 5 minutes and displays both readings and the last update time.",
-          "instructions": "Confirm the endpoint and response fields first. If the endpoint is missing, ask me for it. You may preview the layout with clearly labeled demo data. Never invent a URL or store credentials.\nFollow references/components.md to reuse wifi-provisioning and https-client. Run requests off the UI thread. When offline, keep the last readings and mark them as stale. Limit retry frequency and stop requests on exit.\nBuild and test the initial screen, timeouts, offline behavior, and recovery. Report tests with simulated data separately from network tests on hardware. Do not flash the badge."
+          "instructions": "Confirm the endpoint and response fields first. If the endpoint is missing, ask me for it. You may preview the layout with clearly labeled demo data. Never invent a URL or hard-code credentials.\nFollow references/components.md and references/development.md to reuse wifi-provisioning and https-client. Let sugarat_wifi restore the network saved by the SayCraft launcher. Show progress while snapshot.restoring is true. Offer setup only if no network is known or all restore attempts fail. Never copy or log Wi-Fi passwords. Run requests off the UI thread. When offline, keep the last readings and mark them as stale. Limit retry frequency and stop requests on exit.\nBuild and test the initial screen, timeouts, offline behavior, and recovery. Report tests with simulated data separately from network tests on hardware. Do not flash the badge."
         },
         {
           "id": "extend-project",
@@ -168,6 +168,64 @@
           ],
           "example": "Install my local Sugarat firmware in the Apps list on my badge over USB. Keep the launcher, other apps and saved data. Show me the plan before writing.",
           "instructions": "Follow references/deployment.md from the same kit commit. Do not publish, erase flash, replace the launcher, use idf.py flash or write to a guessed offset. Never fall back to standalone flashing.\n1. In the firmware root, build with ESP-IDF 5.5.4, run python3 tools/check_build.py build PROJECT VERSION with the real project name and version, and test the app in the simulator. Keep the entire build directory. Use Node.js 22.19+ and the kit's scripts/apps.mjs. Run it with --bin BIN for an offline check and --list-ports to find badges. Stop if the build is incomplete or incompatible.\n2. Confirm the USB target and get permission to restart before opening the port. Run scripts/apps.mjs with --bin BIN --port PORT --allow-reset. Require launcher_preview and verify the device identity and live partition layout. Show the target slot, free space and any version to be replaced. If the launcher is missing, unready or short of space, stop and explain how to resolve it.\n3. With permission, save and verify a private full backup unless I explicitly skip it. Wait for my approval of this exact write and any replacement. Repeat the preview command with --accept-plan PLAN_ID using the returned planId. If the device, build or layout changes, preview again and get fresh approval.\n4. Require launcher_installed and write=verified. Report the final app list and free space from after. Stop on any uncertain result. Verify opening from Apps, exiting to the launcher, reopening and retaining data separately. Mark untested behavior clearly."
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "label": {
+        "zh": "Wi-Fi 共享",
+        "en": "Wi-Fi sharing"
+      },
+      "hint": {
+        "zh": "同一枚徽章上的应用可复用启动器保存的网络，无需再次输入密码。",
+        "en": "Apps on the same badge can reconnect without asking for the Wi-Fi password again."
+      },
+      "items": [
+        {
+          "id": "inherit-launcher-wifi",
+          "title": {
+            "zh": "继承 SayCraft 启动器的 Wi-Fi 凭证",
+            "en": "Reuse Wi-Fi saved by the SayCraft launcher"
+          },
+          "summary": {
+            "zh": "应用区固件启动时自动连接已保存的网络，避免重复配网。",
+            "en": "Reconnect on app startup without asking for the Wi-Fi password again."
+          },
+          "steps": [
+            {
+              "title": {
+                "zh": "复用启动器配网",
+                "en": "Reuse launcher Wi-Fi"
+              },
+              "summary": {
+                "zh": "在 SayCraft 连过 Wi-Fi 后，从 Apps 打开应用。固件用官方组件自动重连。",
+                "en": "Connect in SayCraft, then open the app from Apps. The Wi-Fi component tries the saved network."
+              }
+            },
+            {
+              "title": {
+                "zh": "等待自动连接",
+                "en": "Wait for reconnection"
+              },
+              "summary": {
+                "zh": "恢复期间只显示连接进度。连上后进入应用，单独检查在线服务是否可用。",
+                "en": "Show progress during restore. Once connected, check the online service separately."
+              }
+            },
+            {
+              "title": {
+                "zh": "需要时再配网",
+                "en": "Offer setup if needed"
+              },
+              "summary": {
+                "zh": "没有已知网络或全部尝试失败时，再提供重试和配网入口。保留已存凭证。",
+                "en": "Offer retry and setup only if there are no known networks or all attempts fail. Keep saved credentials."
+              }
+            }
+          ],
+          "example": "Update my Sugarat firmware so that opening the app from Apps automatically reconnects to the Wi-Fi network saved by the SayCraft launcher without asking for the password again.",
+          "instructions": "Read references/development.md and references/components.md at the same kit commit. Run python3 scripts/kit.py components --id wifi-provisioning and follow the sugarat_wifi README.\n1. Check who owns Wi-Fi in the firmware. Reuse the existing owner if it already uses sugarat_wifi. If ESP-NOW or a custom access point owns the radio, flag the conflict before changing it. For a compatible project, add wifi-provisioning if missing and include sugarat_wifi in REQUIRES in main/CMakeLists.txt. Do not initialize esp_wifi separately.\n2. In the kit template, call sugarat_nvs_ensure() before creating the single Wi-Fi owner with sugarat_wifi_default_config() and sugarat_wifi_create(). Let the component restore the shared sugarat_wifi network first, then try available SayCraft networks from sc_config if present. Leave sc_config read-only. Never hard-code, log or copy passwords, access shared NVS directly, erase NVS or forget a network on failure.\n3. While snapshot.restoring is true, show connection progress and keep setup closed. Handle SUGARAT_WIFI_EVENT_CONNECTED or the retained last_connected event for late subscribers. Forward events from the network worker to the LVGL thread. Check service reachability separately. Report storage and portal errors separately from join failures.\n4. Offer retry and setup only if no network is known or all restore attempts fail. Open the setup hotspot only on request. Use the component for bounded retries and keep offline features usable. Remove dependent UI before destroying the Wi-Fi owner.\nBuild and test the UI with simulated states. List hardware checks separately for a saved network, no saved network, an unreachable router and reopening the app. Do not flash the badge or change its network settings without permission."
         }
       ]
     },
