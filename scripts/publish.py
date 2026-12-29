@@ -26,6 +26,8 @@ from urllib import error as urlerror
 from urllib import parse as urlparse
 from urllib import request as urlrequest
 
+from board_identity import FACTORY_PROJECT
+
 
 DEFAULT_ORIGIN = "https://bot.sugarat.ai"
 CALLBACK_HOST = "127.0.0.1"
@@ -473,7 +475,7 @@ def validate_image(data: bytes) -> dict:
     if (not re.fullmatch(r"[A-Za-z0-9_.-]{1,32}", project)
             or project.lower() in ("wifi", "device", "push", "launcher") or not version):
         raise PublishError("firmware_invalid", "应用标识或版本无效")
-    if project == "SDGOODS_LAUNCHER":
+    if project == FACTORY_PROJECT:
         raise PublishError("firmware_invalid", "启动器镜像不能作为玩法上传")
     code = version_code(version)
     if code is None:

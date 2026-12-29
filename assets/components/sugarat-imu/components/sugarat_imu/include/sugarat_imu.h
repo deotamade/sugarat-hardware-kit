@@ -1,14 +1,14 @@
 /*
- * Sugarat IMU component for the SDGOODS ESP32-S3 round badge (QMI8658, shared I2C bus).
+ * Sugarat IMU component for the Sugarat ESP32-S3 round badge (QMI8658, shared I2C bus).
  * SPDX-License-Identifier: Apache-2.0
  *
  * Ownership: one sampling task owns QMI8658 configuration while running. The I2C
- * port itself stays owned by the BSP touch driver (sdgoods_touch_init installs it);
+ * port itself stays owned by the BSP touch driver (sugarat_touch_init installs it);
  * this component only issues transactions on that port.
  *
- * Start order: sdgoods_touch_init() -> sdgoods_hw_info_init() -> sugarat_imu_start().
- * sdgoods_hw_info_init() writes its own QMI8658 ranges; this component replaces them,
- * so sdgoods_hw_gyro() scaling is invalid while the component runs.
+ * Start order: sugarat_touch_init() -> sugarat_hw_info_init() -> sugarat_imu_start().
+ * sugarat_hw_info_init() writes its own QMI8658 ranges; this component replaces them,
+ * so sugarat_hw_gyro() scaling is invalid while the component runs.
  *
  * Bus sharing: reads use a 90 ms timeout and back off (20 ms steps, up to 300 ms) after a
  * slow or failed read, matching the touch driver, so flash writes never trigger repeated
@@ -16,7 +16,7 @@
  *
  * Axes: values are reported in the device frame produced by axis_map: +X toward the
  * screen's right edge, +Y toward its top edge, +Z out of the screen. The default map
- * {2, -1, 3} matches the SDGOODS round badge mounting; other boards supply their own.
+ * {2, -1, 3} matches the Sugarat round badge mounting; other boards supply their own.
  */
 #pragma once
 
@@ -66,7 +66,7 @@ typedef struct {
 
 /**
  * Event callback. Runs on the IMU sampling task: never call LVGL here; copy the
- * event or post it to the LVGL thread (sdgoods_lvgl_post) instead. Keep it short.
+ * event or post it to the LVGL thread (sugarat_lvgl_post) instead. Keep it short.
  */
 typedef void (*sugarat_imu_event_cb_t)(const sugarat_imu_event_t *event, void *user_data);
 
@@ -126,7 +126,7 @@ typedef struct {
 
 /**
  * Default configuration tuned for a hand-held or worn badge.
- * @returns Configuration with the SDGOODS round badge axis map and no callback.
+ * @returns Configuration with the Sugarat round badge axis map and no callback.
  */
 sugarat_imu_config_t sugarat_imu_default_config(void);
 

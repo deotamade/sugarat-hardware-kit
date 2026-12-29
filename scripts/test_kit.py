@@ -28,11 +28,11 @@ class KitTests(unittest.TestCase):
         result = kit.initialize(kit.ROOT, project, "my_badge", ["sugarat-imu"])
         self.assertEqual(result["components"], ["sugarat-imu"])
         self.assertIn("project(my_badge)", (project / "CMakeLists.txt").read_text())
-        for name in ("sdgoods_board", "lvgl", "sugarat_imu"):
+        for name in ("sugarat_board", "lvgl", "sugarat_imu"):
             self.assertTrue((project / "components" / name / "CMakeLists.txt").is_file())
         self.assertIn("Hello my_badge!", (project / "main/apps/ui_helloapp.c").read_text())
         for path in ("main/main.c", "main/apps/sugarat_platform.h", "main/apps/ui_helloapp.c"):
-            self.assertNotRegex((project / path).read_text().lower(), r"sdgoods|谷仓")
+            self.assertNotRegex((project / path).read_text().lower(), kit.LEGACY_PREFIX)
         self.assertIn("sugarat_app_shell_init()", (project / "main/main.c").read_text())
         pixel = (project / "main/apps/sugarat_pixel.h").read_text()
         self.assertNotRegex(pixel, r"0x[0-9a-fA-F]{6}")
@@ -46,6 +46,29 @@ class KitTests(unittest.TestCase):
             self.assertTrue((project / "tools" / tool).is_file())
         self.assertFalse((project / "build").exists())
         self.assertTrue((project / "NOTICE").is_file())
+
+    def test_board_components_follow_the_project_sdk(self):
+        project = self.directory / "current"
+        kit.initialize(kit.ROOT, project, "badge", ["sugarat-audio", "sugarat-battery", "sugarat-frame-stream", "sugarat-imu"])
+        self.assertFalse((project / "upstream-notices.zip").exists())
+        self.assertIn("LVGL Kft", (project / "NOTICE").read_text())
+        for entry in project.rglob("*"):
+            self.assertNotIn(kit.LEGACY_PREFIX, entry.name.lower())
+            if entry.is_file():
+                data = entry.read_bytes().lower()
+                for tag in (kit.LEGACY_PREFIX, "upstream-notices"):
+                    self.assertNotIn(tag.encode(), data, str(entry))
+        audio = "components/sugarat_audio/src/sugarat_audio.c"
+        self.assertIn('"sugarat_board_audio.h"', (project / audio).read_text())
+        old = self.directory / "original"
+        (old / f"components/{kit.LEGACY_PREFIX}_board").mkdir(parents=True)
+        (old / "CMakeLists.txt").write_text("project(Original)")
+        kit.install(kit.ROOT, old, ["sugarat-audio"])
+        self.assertIn(f'"{kit.LEGACY_PREFIX}_audio.h"', (old / audio).read_text())
+        self.assertIn(f"{kit.LEGACY_PREFIX}_board", (old / "components/sugarat_audio/CMakeLists.txt").read_text())
+        (old / "components/sugarat_board").mkdir()
+        with self.assertRaisesRegex(ValueError, "one board"):
+            kit.install(kit.ROOT, old, ["sugarat-battery"])
 
     def test_existing_project_and_unknown_selection_are_preserved(self):
         project = self.directory / "badge"
@@ -154,14 +177,14 @@ class KitTests(unittest.TestCase):
             kit.template_files(root, {"template": {"manifest": "manifest.json", "archive": "unsafe.tar.gz"}})
         self.assertFalse((root.parent / "escape.c").exists())
 
-    def apps(self, *args, python=None):
+    def apps(self, *args, python=None, family="sugarat", last=None):
         """Run the Apps installer on a minimal checked build; a fake interpreter stands in for esptool."""
         build = self.directory / "build"
         (build / "config").mkdir(parents=True, exist_ok=True)
         segment = bytearray(4096)
         segment[0:4] = (0xABCD5432).to_bytes(4, "little")
         segment[16:21], segment[48:52] = b"1.0.0", b"demo"
-        segment[300:325] = b"sc_boot\0SDGOODS_LAUNCHER\0"
+        segment[300:325] = b"sc_boot\0" + publish.FACTORY_PROJECT.encode("ascii") + b"\0"
         header = bytearray(32)
         header[0], header[1], header[12], header[23] = 0xE9, 1, 9, 1
         header[28:32] = len(segment).to_bytes(4, "little")
@@ -172,8 +195,9 @@ class KitTests(unittest.TestCase):
         body[-1] = checksum
         (build / "demo.bin").write_bytes(bytes(body) + hashlib.sha256(body).digest())
         (build / "config/sdkconfig.json").write_text(json.dumps({"IDF_TARGET": "esp32s3", "SPI_FLASH_QUAD_32BIT_ADDR_ENABLE": True}))
-        (build / "demo.map").write_text("".join(f"{name}  libsdgoods_launcher.a\n" for name in (
-            "sdgoods_device_is_managed_app", "sdgoods_return_to_launcher", "sdgoods_cc_open")))
+        (build / "demo.map").write_text("".join(
+            f"{prefix}_{name}  lib{prefix}_launcher.a\n" for prefix, name in (
+                (family, "device_is_managed_app"), (family, "return_to_launcher"), (last or family, "cc_open"))))
         command = ["node", str(kit.ROOT / "scripts/apps.mjs"), "--bin", str(build / "demo.bin"), *args]
         if python:
             fake = self.directory / "python"
@@ -186,6 +210,12 @@ class KitTests(unittest.TestCase):
         result = self.apps()
         self.assertEqual((result.returncode, json.loads(result.stdout)["status"]), (0, "build_checked"), result.stderr)
         self.assertIn("--accept-plan", self.apps("--help").stdout)
+
+    def test_apps_supports_legacy_and_rejects_mixed_link_maps(self):
+        self.assertEqual(self.apps(family=kit.LEGACY_PREFIX).returncode, 0)
+        mixed = self.apps(last=kit.LEGACY_PREFIX)
+        self.assertNotEqual(mixed.returncode, 0)
+        self.assertIn("Missing launcher integration", mixed.stderr)
 
     def test_apps_reports_missing_esptool_and_unreachable_badge_as_json(self):
         device = ("--port", "/dev/none", "--allow-reset")

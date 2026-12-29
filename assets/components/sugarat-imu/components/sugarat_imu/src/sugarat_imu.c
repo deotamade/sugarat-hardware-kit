@@ -43,7 +43,7 @@ static const char *TAG = "sugarat_imu";
 #define ACCEL_G_PER_LSB  (8.0f / 32768.0f)
 #define GYRO_DPS_PER_LSB (512.0f / 32768.0f)
 
-/* Bus policy shared with the BSP touch driver (sdgoods_input.c): flash writes stall I2C
+/* Bus policy shared with the BSP touch driver (sugarat_input.c): flash writes stall I2C
  * transactions for up to ~80 ms, and a legacy-driver timeout runs a non-yielding bus reset
  * (~50 ms each) that freezes the UI when repeated. So the timeout stays above the measured
  * worst case, and slow or failed reads back off instead of polling at the sample rate. */
@@ -127,7 +127,7 @@ static esp_err_t write_ranges(void)
     return ESP_OK;
 }
 
-/* Another owner (for example sdgoods_hw_info_init) may rewrite the ranges; detect and restore. */
+/* Another owner (for example sugarat_hw_info_init) may rewrite the ranges; detect and restore. */
 static void verify_ranges(void)
 {
     uint8_t ctrl[6] = { 0 }; /* CTRL2..CTRL7 */
@@ -495,7 +495,7 @@ sugarat_imu_config_t sugarat_imu_default_config(void)
 {
     return (sugarat_imu_config_t){
         .sample_hz = 100,
-        /* SDGOODS round badge: chip +Y points to the screen's right edge and chip +X to its
+        /* Sugarat round badge: chip +Y points to the screen's right edge and chip +X to its
          * bottom edge (right edge lowered moved the gravity reading along chip -Y on hardware). */
         .axis_map = { 2, -1, 3 },
         .shake_threshold_g = 0.9f,

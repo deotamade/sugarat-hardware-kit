@@ -275,7 +275,7 @@ class PublishTests(unittest.TestCase):
         self.assertIsNone(publish.inspect_spec(spec_path)["cover"])
 
     def test_image_rejects_launcher_damaged_and_bad_version(self):
-        cases = [(application_image("SDGOODS_LAUNCHER", "1.0.0"), "firmware_invalid"),
+        cases = [(application_image(publish.FACTORY_PROJECT, "1.0.0"), "firmware_invalid"),
                  (application_image("my_play", "v1"), "firmware_version_invalid"),
                  (application_image()[:-4] + b"\0\0\0\0", "firmware_invalid"),
                  (application_image()[:200], "firmware_invalid")]

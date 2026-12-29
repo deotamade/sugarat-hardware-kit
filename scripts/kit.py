@@ -14,6 +14,8 @@ import tarfile
 import tempfile
 from urllib.parse import quote, urlsplit
 
+from board_identity import LEGACY_PREFIX
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -284,10 +286,19 @@ def initialize(root, directory, name, ids, fetch=False):
 def install(root, directory, ids, fetch=False):
     """Preflight all conflicts, then add files exclusively; report any partial IO effects."""
     target = destination_path(directory)
-    if not (target / "CMakeLists.txt").is_file() or not (target / "components/sdgoods_board").is_dir():
-        raise ValueError("Choose an existing Sugarat ESP-IDF project, not the resource-kit directory")
+    legacy = (target / f"components/{LEGACY_PREFIX}_board").is_dir()
+    current = (target / "components/sugarat_board").is_dir()
+    if not (target / "CMakeLists.txt").is_file() or legacy == current:
+        raise ValueError("Choose a Sugarat ESP-IDF project with exactly one board component")
     lock = install_inputs(root, ids, False, fetch)
     selected, files = component_files(root, lock, ids)
+    if legacy:
+        # Only the pinned component sources need adapting. Never rewrite an installed project.
+        prefix = LEGACY_PREFIX.encode("ascii") + b"_"
+        for name, data in files.items():
+            if name.endswith((".c", ".h", ".md", "/CMakeLists.txt")):
+                data = data.replace(b"sugarat_board_audio", prefix + b"audio")
+                files[name] = re.sub(rb"\bsugarat_(?=board\b|app_shell|hw_|touch_|lvgl_|input\b|lcd)", prefix, data)
     names = set(files)
     for filename in names:
         path = child(target, filename)

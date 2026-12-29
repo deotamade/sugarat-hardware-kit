@@ -1,5 +1,5 @@
-/* Direct-to-panel animation for the SDGOODS round badge: a two-core work queue, double-buffered
- * internal-RAM strips sent with sdgoods_lcd_draw_bitmap_safe(), and a parallel sugarat_rotate
+/* Direct-to-panel animation for the Sugarat round badge: a two-core work queue, double-buffered
+ * internal-RAM strips sent with sugarat_lcd_draw_bitmap_safe(), and a parallel sugarat_rotate
  * renderer. Pacing and statistics live in sugarat_frame_pacing.h. */
 #pragma once
 #include <stdbool.h>

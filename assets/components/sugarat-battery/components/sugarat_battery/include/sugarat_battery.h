@@ -1,10 +1,10 @@
 /*
- * Sugarat battery component for the SDGOODS ESP32-S3 round badge.
+ * Sugarat battery component for the Sugarat ESP32-S3 round badge.
  * SPDX-License-Identifier: Apache-2.0
  *
- * Ownership: the BSP owns ADC1 (sdgoods_hw_info_init creates the one-shot unit);
- * this component samples through sdgoods_hw_bat_v() and never creates an ADC unit.
- * Start after sdgoods_hw_info_init().
+ * Ownership: the BSP owns ADC1 (sugarat_hw_info_init creates the one-shot unit);
+ * this component samples through sugarat_hw_bat_v() and never creates an ADC unit.
+ * Start after sugarat_hw_info_init().
  *
  * Percentages come from an open-circuit voltage curve. Voltage sags under load
  * (backlight, speaker) and rises while charging, so the percentage is an estimate.

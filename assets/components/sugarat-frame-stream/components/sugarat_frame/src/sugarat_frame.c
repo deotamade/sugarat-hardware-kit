@@ -9,8 +9,8 @@
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "lvgl.h"
-#include "sdgoods_app_shell.h"
-#include "sdgoods_lcd.h"
+#include "sugarat_app_shell.h"
+#include "sugarat_lcd.h"
 
 static const char *TAG="sugarat_frame";
 
@@ -114,7 +114,7 @@ static void sender_task(void *arg)
         strip_t strip;
         xQueueReceive(s->queue,&strip,portMAX_DELAY);
         int64_t t=esp_timer_get_time();
-        esp_err_t err=sdgoods_lcd_draw_bitmap_safe(strip.x1,strip.y1,strip.x2,strip.y2,strip.pixels);
+        esp_err_t err=sugarat_lcd_draw_bitmap_safe(strip.x1,strip.y1,strip.x2,strip.y2,strip.pixels);
         s->send_us+=esp_timer_get_time()-t;
         if(err!=ESP_OK)s->error=err;
         xSemaphoreGive(s->free[strip.index]);
@@ -193,5 +193,5 @@ esp_err_t sugarat_frame_stream_send(sugarat_frame_stream_t *s,int x1,int y1,int 
 
 bool sugarat_frame_lvgl_layers_clear(void)
 {
-    return !lv_obj_get_child_cnt(lv_layer_top()) && !lv_obj_get_child_cnt(lv_layer_sys()) && !sdgoods_app_shell_menu_is_open();
+    return !lv_obj_get_child_cnt(lv_layer_top()) && !lv_obj_get_child_cnt(lv_layer_sys()) && !sugarat_app_shell_menu_is_open();
 }

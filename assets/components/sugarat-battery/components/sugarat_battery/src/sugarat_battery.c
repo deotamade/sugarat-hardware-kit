@@ -12,7 +12,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
-#include "sdgoods_hw_info.h"
+#include "sugarat_hw_info.h"
 
 static const char *TAG = "sugarat_battery";
 
@@ -73,13 +73,13 @@ static bool curve_valid(const sugarat_battery_point_t *curve, size_t len)
     return true;
 }
 
-/* Median of the non-zero reads; sdgoods_hw_bat_v() returns 0 when the ADC is unavailable or busy. */
+/* Median of the non-zero reads; sugarat_hw_bat_v() returns 0 when the ADC is unavailable or busy. */
 static uint16_t read_median_mv(void)
 {
     uint16_t v[READS_PER_SAMPLE];
     int n = 0;
     for (int i = 0; i < READS_PER_SAMPLE; i++) {
-        const float volts = sdgoods_hw_bat_v();
+        const float volts = sugarat_hw_bat_v();
         if (volts > 0.5f && volts < 6.0f) {
             v[n++] = (uint16_t)(volts * 1000.0f + 0.5f);
         }

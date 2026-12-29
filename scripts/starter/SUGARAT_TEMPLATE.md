@@ -1,6 +1,6 @@
 # Sugarat firmware foundation
 
-Use the [Sugarat hardware kit](https://github.com/deotamade/sugarat-hardware-kit) for the ESP32-S3 round badge. Build with ESP-IDF 5.5.4 and the included LVGL 8.3.11. See NOTICE and LICENSE for source credits and redistribution terms.
+Use the [Sugarat hardware kit](https://github.com/deotamade/sugarat-hardware-kit) for the ESP32-S3 round badge. Build with ESP-IDF 5.5.4 and the included LVGL 8.3.11. See NOTICE and LICENSE for third-party credits and redistribution terms.
 
 Edit main/apps/ui_helloapp.c first. Use sugarat_pixel.h for procedural art on the 120 × 120 grid. Choose the scene and palette for the requested function. Use sugarat_platform.h, retain the app shell and pause, resume and exit callbacks, and keep essential content inside the central 240 × 240 pixels. Keep GPIO7 power hold and side-key behavior. Add network support and Chinese font subsets only when required.
 

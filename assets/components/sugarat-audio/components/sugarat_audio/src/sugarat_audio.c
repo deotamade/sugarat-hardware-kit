@@ -2,8 +2,8 @@
  * Sugarat audio component: tones, PCM/WAV playback, recording, microphone level and streaming.
  * SPDX-License-Identifier: Apache-2.0
  *
- * I2S pin, slot and clock settings follow the SDGOODS BSP (sdgoods_audio.c,
- * Copyright (c) 2026 SDGOODS, Apache-2.0), which documents the board's working setup.
+ * I2S pin, slot and clock settings follow the Sugarat BSP (sugarat_board_audio.c,
+ * Copyright (c) 2026 Sugarat, Apache-2.0), which documents the board's working setup.
  */
 #include "sugarat_audio.h"
 
@@ -21,7 +21,7 @@
 #include "freertos/queue.h"
 #include "freertos/stream_buffer.h"
 #include "freertos/task.h"
-#include "sdgoods_audio.h"
+#include "sugarat_board_audio.h"
 
 static const char *TAG = "sugarat_audio";
 
@@ -140,7 +140,7 @@ static void pa_set(bool on)
 
 static uint8_t current_volume(void)
 {
-    int v = s_cfg.follow_system_volume ? sdgoods_audio_get_volume() : s_cfg.volume_percent;
+    int v = s_cfg.follow_system_volume ? sugarat_board_audio_get_volume() : s_cfg.volume_percent;
     v = v < 0 ? 0 : v > 100 ? 100 : v;
     portENTER_CRITICAL(&s_lock);
     s_status.volume_percent = (uint8_t)v;
@@ -748,7 +748,7 @@ esp_err_t sugarat_audio_init(const sugarat_audio_config_t *config)
     pa_set(false);
     err = create_channels();
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "I2S ports unavailable (%s); sdgoods_audio_init() must not run in the same firmware",
+        ESP_LOGE(TAG, "I2S ports unavailable (%s); sugarat_board_audio_init() must not run in the same firmware",
                  esp_err_to_name(err));
         release_channels();
         return err;

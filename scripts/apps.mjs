@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { installLocalPlay, validateApplication } from './local-play.mjs'
+import { factoryProject, installLocalPlay, validateApplication } from './local-play.mjs'
 
 const usage = `List ports:      node apps.mjs --list-ports
 Check a build:   node apps.mjs --bin BUILD/PROJECT.bin
@@ -68,16 +68,21 @@ const dir = dirname(file)
 const image = readFileSync(file)
 const config = JSON.parse(readFileSync(join(dir, 'config/sdkconfig.json'), 'utf8'))
 const { project } = validateApplication(image)
-if (!/^[a-zA-Z0-9_.-]{1,32}$/.test(project) || project === 'SDGOODS_LAUNCHER' ||
+if (!/^[a-zA-Z0-9_.-]{1,32}$/.test(project) || project === factoryProject ||
     image[0] !== 0xe9 || image.readUInt16LE(12) !== 9 || image.readUInt32LE(32) !== 0xabcd5432 ||
-    !image.includes('sc_boot\0') || !image.includes('SDGOODS_LAUNCHER\0') ||
+    !image.includes('sc_boot\0') || !image.includes(factoryProject + '\0') ||
     config.IDF_TARGET !== 'esp32s3' || !(config.BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH || config.SPI_FLASH_QUAD_32BIT_ADDR_ENABLE))
   throw new Error('Use the original play build with its 32-bit flash mapping settings')
 const map = readFileSync(join(dir, project + '.map'), 'utf8')
-for (const symbol of ['sdgoods_device_is_managed_app', 'sdgoods_return_to_launcher', 'sdgoods_cc_open']) {
-  if (!new RegExp('^' + symbol + '\\s+[^\\n]*libsdgoods_launcher\\.a', 'm').test(map))
-    throw new Error('Missing launcher integration in link map')
-}
+// All three entry points must resolve from the same generation of the launcher SDK.
+const hooks = ['device_is_managed_app', 'return_to_launcher', 'cc_open']
+const families = ['sugarat', factoryProject.split('_')[0].toLowerCase()]
+const linked = (prefix, hook) => new RegExp(
+  '^' + prefix + '_' + hook + '\\s+[^\\n]*\\blib' + prefix + '_launcher\\.a\\b', 'm',
+).test(map)
+const active = families.filter(prefix => hooks.some(hook => linked(prefix, hook)))
+if (active.length !== 1 || !hooks.every(hook => linked(active[0], hook)))
+  throw new Error('Missing launcher integration in link map')
 if (!values.port && !plan && !values['allow-reset']) {
   console.log(JSON.stringify({ status: 'build_checked', project, bytes: image.length, deviceAccess: false }))
 } else {

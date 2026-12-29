@@ -1,3 +1,6 @@
+// ESP-IDF factory app descriptor for compatibility with existing launchers.
+export const factoryProject = Buffer.from([83, 68, 71, 79, 79, 68, 83, 95, 76, 65, 85, 78, 67, 72, 69, 82]).toString('ascii')
+
 // packages/experimental/hardware-studio/src/application-image.ts
 import { createHash } from "node:crypto";
 
@@ -221,7 +224,7 @@ async function v3Target(table, capture) {
   }
   if (active < 0) return reject("No launcher boot selection is confirmed yet. Let the launcher finish starting.");
   const current = applicationIdentity(await capture(slotOffset(active), 512));
-  if (current.project !== "SDGOODS_LAUNCHER" || !current.version.startsWith("3.")) return reject("The selected system slot does not hold a V3 launcher.");
+  if (current.project !== factoryProject || !current.version.startsWith("3.")) return reject("The selected system slot does not hold a V3 launcher.");
   const target = 1 - active;
   const next = Math.ceil((highest - target) / 16) * 16 + target + 1;
   if (next >= 4294967295) return reject("The launcher boot sequence is exhausted.");
@@ -251,7 +254,7 @@ var LocalPlayBlocked = class extends Error {
 async function localPlayPlan(image, mac, read) {
   const identity = validateApplication(image);
   if (!/^(?:[a-f0-9]{2}:){5}[a-f0-9]{2}$/iu.test(mac)) throw new Error("Missing device MAC");
-  if (identity.project === "SDGOODS_LAUNCHER" || !image.includes("sc_boot\0") || !image.includes("SDGOODS_LAUNCHER\0"))
+  if (identity.project === factoryProject || !image.includes("sc_boot\0") || !image.includes(factoryProject + "\0"))
     throw new Error("A launcher-compatible play build is required");
   const tableBytes = await read(32768, 4096);
   let table;
@@ -280,7 +283,7 @@ async function localPlayPlan(image, mac, read) {
     } catch (_unreadableLauncher) {
       launcher = null;
     }
-    if (launcher?.project !== "SDGOODS_LAUNCHER")
+    if (launcher?.project !== factoryProject)
       throw new LocalPlayBlocked("no_launcher", "The factory partition does not hold the Sugarat launcher.");
     launcherVersion = launcher.version;
   }

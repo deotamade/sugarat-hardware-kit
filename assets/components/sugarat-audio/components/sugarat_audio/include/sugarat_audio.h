@@ -1,13 +1,13 @@
 /*
- * Sugarat audio component for the SDGOODS ESP32-S3 round badge.
+ * Sugarat audio component for the Sugarat ESP32-S3 round badge.
  * SPDX-License-Identifier: Apache-2.0
  *
  * Ownership: this component owns the speaker (I2S0 TX + PA enable GPIO) and the
- * microphone (I2S1 RX). It replaces sdgoods_audio_init(): an application calls
+ * microphone (I2S1 RX). It replaces sugarat_board_audio_init(): an application calls
  * one of them, never both, because the ESP32-S3 has only these two I2S ports.
- * BSP calls that remain safe: sdgoods_audio_get_volume/set_volume (the control
- * center volume; playback follows it by default) and sdgoods_audio_bgm_stop
- * (a no-op without sdgoods_audio_init). sdgoods_audio_bgm_start, record and play
+ * BSP calls that remain safe: sugarat_board_audio_get_volume/set_volume (the control
+ * center volume; playback follows it by default) and sugarat_board_audio_bgm_stop
+ * (a no-op without sugarat_board_audio_init). sugarat_board_audio_bgm_start, record and play
  * fail while this component owns the ports. The foundation BSP's set_volume switches
  * the PA off while BSP music is idle; playback switches it back on at the next block,
  * so a volume change during playback pops unless the BSP limits that call to its own
@@ -72,7 +72,7 @@ typedef struct {
     uint8_t mic_shift;
     /** Remove DC/rumble and normalize loudness after recording. */
     bool process_recording;
-    /** Scale playback by sdgoods_audio_get_volume(); otherwise by volume_percent. */
+    /** Scale playback by sugarat_board_audio_get_volume(); otherwise by volume_percent. */
     bool follow_system_volume;
     uint8_t volume_percent;
     sugarat_audio_event_cb_t on_event;
@@ -112,7 +112,7 @@ sugarat_audio_config_t sugarat_audio_default_config(void);
 
 /**
  * Take ownership of I2S0/I2S1 and the PA pin and start the audio task.
- * Call after LVGL and touch initialization (internal RAM budget), instead of sdgoods_audio_init().
+ * Call after LVGL and touch initialization (internal RAM budget), instead of sugarat_board_audio_init().
  * @param config Configuration copied by the component; NULL uses defaults.
  * @returns ESP_OK; ESP_ERR_INVALID_STATE if already initialized; ESP_ERR_INVALID_ARG;
  *          ESP_ERR_NO_MEM; or the I2S driver error when another owner holds a port.

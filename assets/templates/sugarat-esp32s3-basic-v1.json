@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "sugarat-esp32s3-basic-v1",
-  "version": 2,
+  "version": 3,
   "productId": "sugarat-esp32s3-round",
   "source": "https://github.com/deotamade/sugarat-hardware-kit",
   "lvgl": "8.3.11",
   "idf": "5.5.4",
-  "archiveBytes": 3855212,
-  "archiveSha256": "86043ef92847e307e250ac15c49f54ad3dff7d9d308257ca768561eab1af90f9",
-  "unpackedBytes": 16235449,
+  "archiveBytes": 3847108,
+  "archiveSha256": "1d69120a3e27b0a10fefcace3258b1623e58da55a6ae1e00a0dc8b22a8676d76",
+  "unpackedBytes": 16201233,
   "files": [
     {
       "path": ".gitignore",
@@ -17,38 +17,28 @@
     },
     {
       "path": "CMakeLists.txt",
-      "bytes": 591,
-      "sha256": "dcaea451673bc6b0f090f8ad16673a123b2934f20a0c170c7f3d9e9631ab7451"
+      "bytes": 584,
+      "sha256": "7d8731332a99fdc17b95a4688bce88979ee72d063f5d7aac8194516293938110"
     },
     {
       "path": "LICENSE",
-      "bytes": 12720,
-      "sha256": "b790712831144257231ff5b3e56bf94b744e96337b0a383a1eb1b44e7a9aacd8"
-    },
-    {
-      "path": "LICENSING.md",
-      "bytes": 3450,
-      "sha256": "8a8b2587d12b3be1ce8f309288fea3fb9c51eda661dbaa8ad0a5fd07ab9d4225"
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
       "path": "NOTICE",
-      "bytes": 4473,
-      "sha256": "7378d590be85976b67f7f6525455f6bfba2d9035ccd4ca5d5481167283ed8632"
+      "bytes": 2409,
+      "sha256": "20f05ba9c38146588c9284462cfe769dfe1cd0f02bd2188551aaf07ceb3ec150"
     },
     {
       "path": "SUGARAT_TEMPLATE.md",
       "bytes": 3499,
-      "sha256": "bc9af8849ef4f07573f655709b5100a4c093e1217ecd021296b4e42ca6370d5b"
-    },
-    {
-      "path": "TRADEMARK.md",
-      "bytes": 3197,
-      "sha256": "9b8e3422c599fa7c2c3d6a36731d06a86a4b289144a26e14cc93f216c202f0c6"
+      "sha256": "ba854ec5a23f84dead7c3a06e5a961f46616ef1c7e2e70bc563033be6b006db1"
     },
     {
       "path": "components/jpegenc/CMakeLists.txt",
-      "bytes": 855,
-      "sha256": "9b08ca5c06467b52cc981e2c9596274bbe1b5c74fffe7481df1d9855aa1ea09c"
+      "bytes": 813,
+      "sha256": "5cf5f70b78081867ef95019d56331ece2c204d7ee50d9c90bd58aa8ff7d3bdba"
     },
     {
       "path": "components/jpegenc/JPEGENC.cpp",
@@ -2006,389 +1996,389 @@
       "sha256": "fa85ec38fbaf3211726c150ddcc0f997781fe555f16209a0f4a66a2736365af5"
     },
     {
-      "path": "components/sdgoods_board/CMakeLists.txt",
-      "bytes": 2111,
-      "sha256": "df22dfe59c195a1dad9acacef34a0b602f07f2bafc2b412423661e7c34624214"
+      "path": "components/sugarat_board/CMakeLists.txt",
+      "bytes": 2117,
+      "sha256": "18243db257d2d471f94953d5cbe54cf48420b78e229e6428c560da62f2e8707a"
     },
     {
-      "path": "components/sdgoods_board/Kconfig",
+      "path": "components/sugarat_board/Kconfig",
       "bytes": 531,
-      "sha256": "0a4a00ba86e7434b3f696fd7617cd6309dc3893096226eab930d4ed2b54cacff"
+      "sha256": "c87d9ebb82df873ca9b14f26ee1b7f1c163128fad8d4b544d99ff9eb8cfc593e"
     },
     {
-      "path": "components/sdgoods_board/LICENSE",
+      "path": "components/sugarat_board/LICENSE",
       "bytes": 11358,
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     {
-      "path": "components/sdgoods_board/fonts/OFL.txt",
+      "path": "components/sugarat_board/fonts/OFL.txt",
       "bytes": 5306,
-      "sha256": "136f54c8e581b878be030aa833e11a85e4354460693e602357c8b9df63215fe9"
+      "sha256": "ea382c61925019ad5287654ba9aab1d858fbc770f8aea7b6fb0bfd23bf5ab40e"
     },
     {
-      "path": "components/sdgoods_board/fonts/README.md",
+      "path": "components/sugarat_board/fonts/README.md",
       "bytes": 1210,
-      "sha256": "89caa3dfbf3b6a92436fce5dfd0f27f0e40ec5f326181f7fc10e4336fa618aed"
+      "sha256": "b6d083e171c79c183d64ba6b09270f8b1d2a3262fe27d49f77e3b5f2d98827c6"
     },
     {
-      "path": "components/sdgoods_board/fonts/si_yuan_black_icon_14.c",
+      "path": "components/sugarat_board/fonts/si_yuan_black_icon_14.c",
       "bytes": 98429,
-      "sha256": "94cf0fcac6cdf25db6f53a08a636261bb56333ab6ac8fe979b1aa8a775eef7a4"
+      "sha256": "822b3f4cfe0e028054f16eee74a03a5c5267b89afd6252b983ff8506daf17d20"
     },
     {
-      "path": "components/sdgoods_board/fonts/si_yuan_black_icon_16.c",
+      "path": "components/sugarat_board/fonts/si_yuan_black_icon_16.c",
       "bytes": 115777,
-      "sha256": "7b95e251432f9b1aa1ae2ce4500e1086969d35056e49df8cb1ffc2474e9a20fc"
+      "sha256": "d864e69f93c379907ee380db410d956b492d9d2d0f57da6539be2c3696343fd6"
     },
     {
-      "path": "components/sdgoods_board/idf_component.yml",
+      "path": "components/sugarat_board/idf_component.yml",
       "bytes": 51,
       "sha256": "0d07e02a951f40860d28c137e2c591b79bb476e6462ca3822e786654f210c8b5"
     },
     {
-      "path": "components/sdgoods_board/include/board_pins.h",
-      "bytes": 2359,
-      "sha256": "994492a59d66986cebcad083d5506bc8a397b49c1b2ef3cac8ff9a4f17bf3a66"
+      "path": "components/sugarat_board/include/board_pins.h",
+      "bytes": 1986,
+      "sha256": "3b15a909d814278fe3d3ac9f48e7f0c69004b2b3f010d0b1a1d2eb112f1ceffd"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_app_shell.h",
-      "bytes": 2441,
-      "sha256": "8ea3ec4ef361acbbd317b9c9abef54a3c14f10e4e4a1d24741da8a1661d9b037"
+      "path": "components/sugarat_board/include/sugarat_app_shell.h",
+      "bytes": 2068,
+      "sha256": "8318834d5eadcf2cee89f8371e698e40bd70a9d6c35f3bae420299598caef402"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_audio.h",
-      "bytes": 2083,
-      "sha256": "1eedcca59fff6283e47ee29225fc1877e61cdc4b7248c24a1d0320182233c2e9"
+      "path": "components/sugarat_board/include/sugarat_board.h",
+      "bytes": 2630,
+      "sha256": "3fd24bccf68bb074b8dd33300f094bb7f6ba3c7831cd5425f16ff10f0d389f5b"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_board.h",
-      "bytes": 3013,
-      "sha256": "65fa6a022e8631d86787676a77c70c2e6e2dd9e42db8a2bd33a7c1c2850be912"
+      "path": "components/sugarat_board/include/sugarat_board_audio.h",
+      "bytes": 1764,
+      "sha256": "0343314bd1465ecb018c60cc05397b883dc164b4844fc3c6dedb4b129dd9a91f"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_boot_skip.h",
-      "bytes": 1566,
-      "sha256": "6d0cc121df45abbfb7eaa58a7cff4229aeaaf88a9e2e5ea6ca97fad99fed93bd"
+      "path": "components/sugarat_board/include/sugarat_boot_skip.h",
+      "bytes": 1193,
+      "sha256": "74a38d857985f542ebaf0e0ec6fa757587185817a76566673b4629dd6871f71e"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_caps.h",
-      "bytes": 2086,
-      "sha256": "f9c71adc7489c5cade1b66d28ec71e1a44a6852d2794a2871823ae3efff3d00f"
+      "path": "components/sugarat_board/include/sugarat_caps.h",
+      "bytes": 1713,
+      "sha256": "ad1f01c9f9ee59da761ba620a70551c491c8c87a76d2bac1ce3eabf968881992"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_console.h",
-      "bytes": 1882,
-      "sha256": "7856b52ee82f7902210e2526f76caafa9b17485c2e3a6cdce239bec190a978b6"
+      "path": "components/sugarat_board/include/sugarat_console.h",
+      "bytes": 1509,
+      "sha256": "89ded648d7eaf435444d4c8ac328dba84559d5024b8e10b9fffad4da0cb703aa"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_gesture.h",
-      "bytes": 3593,
-      "sha256": "2224bba7567a1a61cc96c57c817da25d4ec6829ccc278d214147f30c62a0a33a"
+      "path": "components/sugarat_board/include/sugarat_gesture.h",
+      "bytes": 3220,
+      "sha256": "b658afee4c31f039b7fb9857a0aa97ae984174cb8e151fc4b6668ac77127bbb9"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_hooks.h",
-      "bytes": 6647,
-      "sha256": "9fb52dbabb910d3b6bb0446590dc2bec4221785d6ba30f3c871a59c4a5a3d54f"
+      "path": "components/sugarat_board/include/sugarat_hooks.h",
+      "bytes": 6274,
+      "sha256": "dd83dfdab4dcf506f68080e99ad91b79a6c1731363859b7050336ba06f3b8718"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_hw_info.h",
-      "bytes": 871,
-      "sha256": "995e52c44118c90222654b414725e04d4ff66d1e400dd5578bb9e735b7308753"
+      "path": "components/sugarat_board/include/sugarat_hw_info.h",
+      "bytes": 498,
+      "sha256": "b7d15934a4af0352d615f2113e9d612a98ac7531c97e50c6db177887e91d8aef"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_i18n.h",
-      "bytes": 2890,
-      "sha256": "16773b67d914d7d2147ceb57946730242647159ed9a14618a22da9b0698639fd"
+      "path": "components/sugarat_board/include/sugarat_i18n.h",
+      "bytes": 2267,
+      "sha256": "28a2d867a1b63a645fde8b221095250ef4a6380e1b0c6c702f11344aae807444"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_input.h",
-      "bytes": 4110,
-      "sha256": "df32cbf81b0b9b6abf386084c2a688cfa837c9a93cf5782e831dd271408cdd46"
+      "path": "components/sugarat_board/include/sugarat_input.h",
+      "bytes": 3737,
+      "sha256": "1e97cafbfa0acc4553bcfc5ad20c477c83cd16beea4e5787b820aad1b03d2976"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_jpeg.h",
-      "bytes": 1461,
-      "sha256": "a12b08592509bbd253d48665817c9f017ae5de229559f636308a1c88cb8f024f"
+      "path": "components/sugarat_board/include/sugarat_jpeg.h",
+      "bytes": 1088,
+      "sha256": "e2fe3c08163a7805ca5b12976ff2163800ba4800d64c4d513b9f5e7a52f70d75"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_lcd.h",
-      "bytes": 12239,
-      "sha256": "524bc62134990e6b817be1bd26bead41feeec64846cf1429ec72f3cd671c81f0"
+      "path": "components/sugarat_board/include/sugarat_lcd.h",
+      "bytes": 11866,
+      "sha256": "8af8a3d334900f6060bf62283d6fb946604bcb8e57a47d4e84723b43e1ecffd9"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_lvgl.h",
-      "bytes": 8097,
-      "sha256": "cbbed5c247ee5a53c7db3a161aa0116372d508937328ae1633528af8e0cc6235"
+      "path": "components/sugarat_board/include/sugarat_lvgl.h",
+      "bytes": 7724,
+      "sha256": "8b0c08d8491fab0f4e52f6936e5e81b0c23ea30467be9c8bf00e632559edf55e"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_nvs.h",
-      "bytes": 1876,
-      "sha256": "7a0ca2cdc2abb956e6a76716560940b7ed550dba5e55438d5a9948202959d83d"
+      "path": "components/sugarat_board/include/sugarat_nvs.h",
+      "bytes": 1503,
+      "sha256": "fc3e87477db0efaa272ebee3fba1f1fd43e68a98418549668fe96446727ad65c"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_power.h",
-      "bytes": 5825,
-      "sha256": "9881c6b4c6cf65b6c0d7465e79492350f99d20b5fd07cabf770b308e87dddc1b"
+      "path": "components/sugarat_board/include/sugarat_power.h",
+      "bytes": 5452,
+      "sha256": "8110520193521d702aa01b7d1f639cfb3d36a0df09902244a7bea324cd8e4196"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_screenshot.h",
-      "bytes": 2971,
-      "sha256": "b8fdb9d9095f3cf33083baa1f76ce5b4f785f219b8a5b10e3ed0fb57876ed8a3"
+      "path": "components/sugarat_board/include/sugarat_screenshot.h",
+      "bytes": 2598,
+      "sha256": "3f6c52c79c42e22246766304b29f0b0f83d5375c5a9772376eac8da29224eb50"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_swipe_back.h",
-      "bytes": 1035,
-      "sha256": "fb64d029a5c28ccd3118c9c293c3790187dad343a306fe3321267d33b6296ebd"
+      "path": "components/sugarat_board/include/sugarat_swipe_back.h",
+      "bytes": 662,
+      "sha256": "9b9eb8760de27b12328c1f68d567ebe1438905c1ce262dad7df7acec26fa46dd"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_swipe_up.h",
-      "bytes": 1159,
-      "sha256": "a92ccfeb1f74ed40ce3211d38e8d6e9b56befdc301e00c92f2d72cf65a8b8586"
+      "path": "components/sugarat_board/include/sugarat_swipe_up.h",
+      "bytes": 786,
+      "sha256": "4436bc91b5cb8bea7bd35f169cad9d461550f95252535dfa9024f0338298aa7a"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_tap.h",
-      "bytes": 12809,
-      "sha256": "ee2b8ba4e7ad6fb74bacc1850637290adf40b91478ef99658b6dd8175e7af989"
+      "path": "components/sugarat_board/include/sugarat_tap.h",
+      "bytes": 12436,
+      "sha256": "459b96daa46865864c6356d06c9e1fc32296574718cd67e8557e9166f505c93c"
     },
     {
-      "path": "components/sdgoods_board/include/sdgoods_ui.h",
-      "bytes": 5059,
-      "sha256": "ce087cbcf261521dfda3e1ed127a6bafdb73a3525293aaf37cdf642069f87292"
+      "path": "components/sugarat_board/include/sugarat_ui.h",
+      "bytes": 4686,
+      "sha256": "c4831f53e454e65f4cfc82b6953f27346b4102aa61a4778a9199cafeb52cad85"
     },
     {
-      "path": "components/sdgoods_board/lcd/esp_lcd_st77916/esp_lcd_st77916.c",
-      "bytes": 7396,
-      "sha256": "39732e551f83c4516bb6c44d417f3da64a8f70b065a1241b989e230484426098"
+      "path": "components/sugarat_board/lcd/esp_lcd_st77916/esp_lcd_st77916.c",
+      "bytes": 7023,
+      "sha256": "138b556fecedd1808cf33ac4b84e91bc40c43d2730ff6a017328bf5a17449778"
     },
     {
-      "path": "components/sdgoods_board/lcd/esp_lcd_st77916/esp_lcd_st77916.h",
-      "bytes": 1513,
-      "sha256": "9cb2975e308baf397ed68b6f3dd726940c810346a863d22889f0d19d2f83c7bb"
+      "path": "components/sugarat_board/lcd/esp_lcd_st77916/esp_lcd_st77916.h",
+      "bytes": 1140,
+      "sha256": "db0d8b340b2391debf05a766b2b90da422639f78201e1ade1835ed3ea5138398"
     },
     {
-      "path": "components/sdgoods_board/lcd/sdgoods_lcd.c",
-      "bytes": 43627,
-      "sha256": "19dc2b65e30c4cf8715b886f120082002a924d6c81edee8b266752059fb2385a"
-    },
-    {
-      "path": "components/sdgoods_board/lcd/st77916_vendor_init.inc",
+      "path": "components/sugarat_board/lcd/st77916_vendor_init.inc",
       "bytes": 7007,
       "sha256": "dc68629ebac12bad38eeb320082ecd78f65ac9427750be5304959f30495ffc34"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_app_shell.c",
-      "bytes": 20150,
-      "sha256": "5d2cb0972c4a910f611737bc4e084fd76af6c60da25bb4eb9d21c59c9a72478f"
+      "path": "components/sugarat_board/lcd/sugarat_lcd.c",
+      "bytes": 43254,
+      "sha256": "d2b624a2d38fc1e0df586842ee0f5a6b07a931cc18de504f609199cb186893b1"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_audio.c",
-      "bytes": 23339,
-      "sha256": "3d3b9c0c9276b65a2894698cb13106e60aec8f3404b4e4c19ac45f42934ce9c5"
+      "path": "components/sugarat_board/src/sugarat_app_shell.c",
+      "bytes": 19873,
+      "sha256": "306c2c3778332758402fb64ddfaa2e959dad6dfdfb12f20edda1c62191e384c2"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_boot_skip.c",
-      "bytes": 2067,
-      "sha256": "d789ae99433fe15b34d5b093a1f0bc2823497bf0365f0ee7a7d24ba454917c1d"
+      "path": "components/sugarat_board/src/sugarat_board_audio.c",
+      "bytes": 23050,
+      "sha256": "6de6ce147f46a8635631b766d3f381e3ab862e65728ab229fdba1d5656fcbadd"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_caps.c",
-      "bytes": 1730,
-      "sha256": "f6ecfef05eb8745c040e48b52b5038f362e443bafc56c3e657451b130df8bbb3"
+      "path": "components/sugarat_board/src/sugarat_boot_skip.c",
+      "bytes": 1747,
+      "sha256": "13aee12a07fa2ce58b58d53c3c713d62f975c4d214ce14c1e039c1b050002dde"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_console.c",
-      "bytes": 33279,
-      "sha256": "7738435182f189279e6fa3262b5ed9f142d12227438d5b8cf104ed5e9e0d7f03"
+      "path": "components/sugarat_board/src/sugarat_caps.c",
+      "bytes": 1357,
+      "sha256": "6c8adcb508f9fa59016ca9206171d5fe97841ab0f93fff7cd5cdd4625ae7ba2d"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_gesture.c",
-      "bytes": 1385,
-      "sha256": "5ed4290d5bcaa1e00ea7a9d86362f575a9328123f29597c61fa09d97b1abca13"
+      "path": "components/sugarat_board/src/sugarat_console.c",
+      "bytes": 32906,
+      "sha256": "d91b431461bd1113b4cf29484d3184bfafe1e6552fc8a22c095016e35f995f11"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_hooks.c",
-      "bytes": 3022,
-      "sha256": "76840e64e425cbb50bf0c42e173c6966adafa1b4d7a8efcbf3e47c8a200adbd0"
+      "path": "components/sugarat_board/src/sugarat_gesture.c",
+      "bytes": 1012,
+      "sha256": "70073861e2d19e94b980ed10ba82ecb7a87cb3be619439c900b61edf8b1abcda"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_hw_info.c",
-      "bytes": 6181,
-      "sha256": "caba827a4998427dee00f7f436da275a478cd83ba1421939ec27b9e9dace0063"
+      "path": "components/sugarat_board/src/sugarat_hooks.c",
+      "bytes": 2649,
+      "sha256": "632e2b2171e257c49d9a7a472b003e02a2335afe15b9e28d2b752875e65721d7"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_i18n.c",
-      "bytes": 2968,
-      "sha256": "5850ee9e35502ebcb7fd163e8eeccaabd1f7d8c72cd1f8b5e7e1a638096e9961"
+      "path": "components/sugarat_board/src/sugarat_hw_info.c",
+      "bytes": 5808,
+      "sha256": "9a0c4e243cb6ca87f8ecda0c8d036e3405c09e65aa464367a78c65f7e4f3fde0"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_input.c",
-      "bytes": 20864,
-      "sha256": "d95f994b463577d17d08d51162c1ada7d69927b1bb6a6bcf00613859fb2738f2"
+      "path": "components/sugarat_board/src/sugarat_i18n.c",
+      "bytes": 2640,
+      "sha256": "af603cfe61e5a7f0ce555a56db7c1dea2eb5bbcee869979fd4f9906aa8f6386d"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_jpeg.cpp",
-      "bytes": 1797,
-      "sha256": "c2e2a4308c0da6adb98a0f9d4f165a669c2b6e79138f1696db0cac9032e46702"
+      "path": "components/sugarat_board/src/sugarat_input.c",
+      "bytes": 20491,
+      "sha256": "466474c463a852757dc8e155eace960e6b2f8b6f279ec2e20431af04136130eb"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_lvgl.c",
-      "bytes": 51087,
-      "sha256": "5ec726e30c33f36639032a6ffed886a6f9309fee58ff7a295f37c03a5ffb957a"
+      "path": "components/sugarat_board/src/sugarat_jpeg.cpp",
+      "bytes": 1424,
+      "sha256": "e559b30f7db0949e9e86b5b64a402019b1e69421e7afad26dca19542c0f708af"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_nvs.c",
-      "bytes": 1406,
-      "sha256": "fcdb62c40fa714138f18b8d4645cfba6e594ff23df47bea5f9a3b165182d5e56"
+      "path": "components/sugarat_board/src/sugarat_lvgl.c",
+      "bytes": 50714,
+      "sha256": "c4b9e642cf02d7981220f5bcc5cbd69bae8ca987631ce776f53f6d08d06cd85f"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_power.c",
-      "bytes": 11464,
-      "sha256": "be96fdd3ba9fb5747ba748bac0f6c8cb6e32478685d80938387352928046d875"
+      "path": "components/sugarat_board/src/sugarat_nvs.c",
+      "bytes": 1033,
+      "sha256": "60928235ae2ea9fa4fc7808284be137f7f58de92fee7442f9538b40fc608d9b8"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_screenshot.c",
-      "bytes": 13792,
-      "sha256": "d7c4488c92f8a9f200107fcf69e2ef345568ee60fcad44c7b10d29fae63f6f68"
+      "path": "components/sugarat_board/src/sugarat_power.c",
+      "bytes": 11091,
+      "sha256": "372850299b47964fb714d77a414770cda1cc8eac0625aaaf0377b5650bd87fe9"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_swipe_back.c",
-      "bytes": 4354,
-      "sha256": "60469df382b03180db73c6f18caeb0109d4879c08ba403eff4cb322fdf174a1e"
+      "path": "components/sugarat_board/src/sugarat_screenshot.c",
+      "bytes": 13419,
+      "sha256": "cf11e7ac195a86c4d91a809e7dd375ebd4c1bc30aafc37e458ba7903b6ea9ac2"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_swipe_up.c",
-      "bytes": 7403,
-      "sha256": "9e0e2016730092ff0929f7b8dbc27547e5451b00f2b6a1dddbe11f421ea4644b"
+      "path": "components/sugarat_board/src/sugarat_swipe_back.c",
+      "bytes": 3981,
+      "sha256": "5c152b40000d9f67b4021ae87bfe47088ee6c4060c0e62136392f175530e9143"
     },
     {
-      "path": "components/sdgoods_board/src/sdgoods_tap.c",
-      "bytes": 14106,
-      "sha256": "63acb5f0d5f9a2e2c8c09c5cfacc20b7ed6cbec103b8358145409efa7ce19902"
+      "path": "components/sugarat_board/src/sugarat_swipe_up.c",
+      "bytes": 7030,
+      "sha256": "28b687dc830886d31fd955b452b0cb9a73f7ebfa63ae8492da152966569fdec7"
     },
     {
-      "path": "components/sdgoods_launcher/CMakeLists.txt",
+      "path": "components/sugarat_board/src/sugarat_tap.c",
+      "bytes": 13733,
+      "sha256": "6b27c8542c238f3310ea1c7d150fa0406c7fcb73fed959aa5160c010986c5b59"
+    },
+    {
+      "path": "components/sugarat_launcher/CMakeLists.txt",
       "bytes": 3920,
-      "sha256": "525acb52d7f14583538896303f15e412828f6eae717913d6627098d30b84c1fe"
+      "sha256": "602f57c6bdadbf15542ac7bd8f0ed4c58d0324c3166ffce1bc93ad5c9c31acb9"
     },
     {
-      "path": "components/sdgoods_launcher/Kconfig",
+      "path": "components/sugarat_launcher/Kconfig",
       "bytes": 896,
-      "sha256": "3bd581317c94de955b93d6427a26841afb6b0ef350415b27e592cb98b84efa5f"
+      "sha256": "bccb1d4b4a95ced95725280cb38e2213bb77058531a70eaea87222bf71f60587"
     },
     {
-      "path": "components/sdgoods_launcher/include/sdgoods_app_sdk.h",
-      "bytes": 6292,
-      "sha256": "9b661d0093d9f513d5ddc714dc472aed4be3b05f5806f4dc7b9082263415e591"
+      "path": "components/sugarat_launcher/include/sugarat_app_sdk.h",
+      "bytes": 5939,
+      "sha256": "e6397680eb1da0ac24b112558fe0c2839dd2b6775c4bc2f6fd877157aab6bbdd"
     },
     {
-      "path": "components/sdgoods_launcher/include/sdgoods_cc.h",
-      "bytes": 5831,
-      "sha256": "8cc289ae0a02b3110c369e929115875a614105d1daee788f6c97276f49a71b8d"
+      "path": "components/sugarat_launcher/include/sugarat_cc.h",
+      "bytes": 5458,
+      "sha256": "b743311fb067d9353628e1af5ba679af8d97b311cca4a251e5835ee4a599acbc"
     },
     {
-      "path": "components/sdgoods_launcher/include/sdgoods_device_mode.h",
-      "bytes": 6557,
-      "sha256": "c77372c30451ec4d39c62b06cafbae1f3a645821524aeddead441627a1f1d812"
+      "path": "components/sugarat_launcher/include/sugarat_device_mode.h",
+      "bytes": 6257,
+      "sha256": "1368cdf60c2ed4dc5595186ac3876cb213731afc79c5f9003e77d9e04373fb8e"
     },
     {
-      "path": "components/sdgoods_launcher/include/sdgoods_launcher.h",
-      "bytes": 10506,
-      "sha256": "826699b4c9ecfdc2b5356700733ecaea9e9f4b12d03cd7ad45e9b055d26f97f8"
+      "path": "components/sugarat_launcher/include/sugarat_launcher.h",
+      "bytes": 10133,
+      "sha256": "268806ed69915cb460632f4e4f3105d5609289803910e493faec70bf923ed374"
     },
     {
-      "path": "components/sdgoods_launcher/include/sdgoods_slot_cover.h",
-      "bytes": 12967,
-      "sha256": "cfcccdc093f50981fa0e9f84b51d69aa8a1b35ac2555db66ab5d360068eaab57"
+      "path": "components/sugarat_launcher/include/sugarat_slot_cover.h",
+      "bytes": 12594,
+      "sha256": "abae85139a99452ca807466f6546ceb7383ae0ba026ab8ea24346eea2b7a67b0"
     },
     {
-      "path": "components/sdgoods_launcher/src/app_sdk.c",
-      "bytes": 11576,
-      "sha256": "876558d1f3e313503906c7c8577aae9f6bc6c8962526a64c189d7bc7a6b8ba39"
+      "path": "components/sugarat_launcher/src/app_sdk.c",
+      "bytes": 11488,
+      "sha256": "bb7c32326d0bf91058200944601e5723c154f332fcbc2d5ea8a1921e038ce677"
     },
     {
-      "path": "components/sdgoods_launcher/src/device_mode.c",
-      "bytes": 7181,
-      "sha256": "7b7c65f4c9854bb8d93696f4a28019070910fd3ad8e9211f71a5549af9483b85"
+      "path": "components/sugarat_launcher/src/device_mode.c",
+      "bytes": 6808,
+      "sha256": "7373f32d0090d5047229e4290be0842a2decc6315597addc9fd684e461387162"
     },
     {
-      "path": "components/sdgoods_launcher/src/launcher.c",
-      "bytes": 2938,
-      "sha256": "cd31a05374dad6e24c4bd799661a74a580b6e2a096e35da3617794a02ff19acb"
+      "path": "components/sugarat_launcher/src/launcher.c",
+      "bytes": 2850,
+      "sha256": "49e5ec51c7ad53505aca8d3fa2c7de7ca54fb817b0450f0cabab74d9c06babbe"
     },
     {
-      "path": "components/sdgoods_launcher/src/sdgoods_cc.c",
-      "bytes": 94400,
-      "sha256": "3c3ce17ce7a8742744a4d6b23862d6da2774c7a5b4480f12547b6e50c24e7b5e"
+      "path": "components/sugarat_launcher/src/slot_cover.c",
+      "bytes": 15025,
+      "sha256": "d9b306757594af7d166321589edc3e212b1e5dc5a4cc3f19108d75d8d05a36c9"
     },
     {
-      "path": "components/sdgoods_launcher/src/sdgoods_launcher_int.h",
-      "bytes": 7259,
-      "sha256": "ac4efae78ad8986716b162b70930787de1d992513c58e6688b7e1614cddd5212"
+      "path": "components/sugarat_launcher/src/slot_manifest.c",
+      "bytes": 34563,
+      "sha256": "cf8d1045b406bb1313b4dd39f5f993cf009dd46dcd709bbf15d98260a3dd09a9"
     },
     {
-      "path": "components/sdgoods_launcher/src/slot_cover.c",
-      "bytes": 15398,
-      "sha256": "a09b62b47279fb75d450701c41705e7de292f001ab7a7bb948be0ea214277a99"
+      "path": "components/sugarat_launcher/src/sugarat_cc.c",
+      "bytes": 94135,
+      "sha256": "fd42d1d8a3b7d5aa8bd69ef12d998f6c5151ba2f8e4015e70ab15bbf17d9724e"
     },
     {
-      "path": "components/sdgoods_launcher/src/slot_manifest.c",
-      "bytes": 34627,
-      "sha256": "1d1c9546cae2ae737e2c99ea8bb80b8e1f5378079aca504fbf8e5610cb45a8f0"
+      "path": "components/sugarat_launcher/src/sugarat_launcher_int.h",
+      "bytes": 7273,
+      "sha256": "eafa12e253a73a4a2c295a18b1c63648a1b7ed8c1602bde021f41b43a8fb0ef9"
     },
     {
-      "path": "components/sdgoods_launcher/tools/gen_app_info.py",
+      "path": "components/sugarat_launcher/tools/gen_app_info.py",
       "bytes": 2127,
-      "sha256": "4df1fc43fe2ae7328af679ab4d703fac93794dda7f66683f17bc8dad87e27e93"
+      "sha256": "ef2e44b9b732261dac3cfb66ebc4524e29a539ec872be0f542a27c8bf07bb181"
     },
     {
       "path": "main/CMakeLists.txt",
       "bytes": 2830,
-      "sha256": "07e4c92c6429d96c464263ad8fa95e52d8111c737525ddf75c96c32e06e51109"
+      "sha256": "690f09da82340c842f4ea305063742f1e1825bb2f3686dd971e205ba072ca675"
     },
     {
       "path": "main/app_data_store.c",
-      "bytes": 8497,
-      "sha256": "e98f7281731a4d004e5fc4b389b8dd85c5edd920b15a61a04e1f26c9e70a4284"
+      "bytes": 8353,
+      "sha256": "43c8908b71ccfe6c2f6eac5f58ace3dcf86aa353d07ea4d5fa2faabb145a4d34"
     },
     {
       "path": "main/app_data_store.h",
-      "bytes": 1925,
-      "sha256": "caf7256e467bc510087e17056758c18762c08a2d1a6bdc46e6bce14ab4e8b786"
+      "bytes": 1781,
+      "sha256": "2a1e88bb809704b26683526fcb07af0baf2f24383733992dce4a7aee790beba5"
     },
     {
       "path": "main/apps/app_template.c",
-      "bytes": 10571,
-      "sha256": "935ebebf8113c5e1cf030277952eebccda529d3b9f0cbab8d400673618f38aba"
+      "bytes": 10204,
+      "sha256": "6ed778a7b52c0af5199678c78dca3aed532464fc009e2c2c42e19e0ac53ecab1"
     },
     {
       "path": "main/apps/app_template.h",
-      "bytes": 1366,
-      "sha256": "7a0f8fb5ce034bc77a7b2f1de7d7a6efd021ca1d8d889df61363f7ff5d9bbb36"
+      "bytes": 993,
+      "sha256": "fbac4b6c5d7fb2af45c32daf06fa1716c40efce007cd137f52bc4e765c1aeda5"
     },
     {
       "path": "main/apps/apps_registry.c",
-      "bytes": 4340,
-      "sha256": "d5e14810e1f100ac7a4bd9b2d451557d1e3d729873cd3c8e58395a3651e73464"
+      "bytes": 4196,
+      "sha256": "2dfd0649a60d41b6c548529ba461c05d0c9f318523c4d7c36a78491c3eac33b1"
     },
     {
       "path": "main/apps/apps_registry.h",
-      "bytes": 2802,
-      "sha256": "adda3b0eb8a8833dc644a37bbd1c080c8c95eed92bdc6fc2a15a666a2a85234d"
+      "bytes": 2429,
+      "sha256": "5f6aa66377f397e7e1994564d6ec839f848bd2b25878bbfdee9105014064f975"
     },
     {
       "path": "main/apps/ui_helloapp.c",
-      "bytes": 5509,
-      "sha256": "aca5a58972836e7995afcd605b138b4805801a3a56577a396f5b5f2ae1550dad"
+      "bytes": 5365,
+      "sha256": "9672460197c70feaa85a31d2b9142ddf69424f1687bd548d70fdd319ce0ba8c8"
     },
     {
       "path": "main/apps/ui_helloapp.h",
-      "bytes": 840,
-      "sha256": "40fc0d32961ec9551d92598b05764bedf06109f9345a0328e9df2a4f9d840dde"
+      "bytes": 696,
+      "sha256": "873717627650dc80970b4b822ff0d4c24955e123ccaf0950877dde496616602d"
     },
     {
       "path": "main/gen_build_version.cmake",
-      "bytes": 2297,
-      "sha256": "7ec007f4de7abc4c829295b3814306d682edbc80e07e201f28d6d6337b6c7b33"
+      "bytes": 661,
+      "sha256": "cc9dcdacd3d293b677bf94fb53b6d6bad382f7b47ef245f8ece97c5cf6df54a7"
     },
     {
       "path": "main/idf_component.yml",
@@ -2397,8 +2387,8 @@
     },
     {
       "path": "main/main.c",
-      "bytes": 8090,
-      "sha256": "5efbe481193d6f90934f8ca8ca3c1cb013421451d094b29d77cfb92da9863ee9"
+      "bytes": 7015,
+      "sha256": "d4b083389527c7f47b89ad2e960e3264dd002e6c6128caa36f90bd4736f90c06"
     },
     {
       "path": "main/patches/README.md",
@@ -2427,28 +2417,28 @@
     },
     {
       "path": "platform/partitions.csv",
-      "bytes": 3069,
-      "sha256": "f13017bc73aca65e063dd497cd6b9ff55358bb4b8d42901e61c60a75ffc7932e"
+      "bytes": 2381,
+      "sha256": "502b797b383dcf93a2a71c0817b56bb69c72edf09d5ca67518f5f5c637efa2ec"
     },
     {
       "path": "sdkconfig.defaults",
       "bytes": 2734,
-      "sha256": "8e6c3e8dddccd82fd79f5b8b3ab2a455447743f3e94392fc74e55998f1bc41b3"
+      "sha256": "1653c67cc18561b6c1522228c069385c4808bc8d9bc86c396be3e11dca931723"
     },
     {
       "path": "tools/check_build.py",
-      "bytes": 2551,
-      "sha256": "343bef826803527a32124eb08daacd72db0e59bbc377b9acc856d54953edaded"
+      "bytes": 2581,
+      "sha256": "47e5be06cbadae31393c773794d1234f7914c43b783aa7c1f07a62252b82a431"
     },
     {
       "path": "tools/check_exit.py",
       "bytes": 1883,
-      "sha256": "2f77b53c99ba0f3aa35665d715786f767ae34af6bec1681df6a1a760fa473a8d"
+      "sha256": "4eb46113b6a0590fa0b6d143a3711cc1973e457636bc2c53f4f8ae74cfaee05a"
     },
     {
       "path": "tools/exit_test.c.in",
-      "bytes": 2607,
-      "sha256": "a948d139f675a918d7612eca29edcb23b3719209160e676905260c1b13f6cdbe"
+      "bytes": 2686,
+      "sha256": "2422c34378d077219860e3c44a215eb87fea34fe60c6f19fec3f654253c2ef76"
     },
     {
       "path": "version.txt",

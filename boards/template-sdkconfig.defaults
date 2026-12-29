@@ -11,7 +11,7 @@ CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="32MB"
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="platform/partitions.csv"
-CONFIG_SDGOODS_APP_SLOTS=4
+CONFIG_SUGARAT_APP_SLOTS=4
 # CONFIG_PARTITION_TABLE_SINGLE_APP is not set
 # CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE is not set
 
@@ -41,13 +41,13 @@ CONFIG_LV_USE_SNAPSHOT=y
 #   · 固件体积省下约 1MB（Bluedroid + Wi-Fi 协议栈 + PHY）
 #   · 内部 RAM 也不再被 Wi-Fi 静态 RX 缓冲占用（对显示管线是净收益）
 # 想加回来：删掉 sdkconfig 与 sdkconfig.defaults 里这两组开关的关闭项，
-#   再把 components/sdgoods_board/{src,include} 下的 sdgoods_wifi/ble 文件与本表
+#   再把 components/sugarat_board/{src,include} 下的 sugarat_wifi/ble 文件与本表
 #   里那些 SRCS / REQUIRES 改动还原（或直接用 --no-trim 重新派生）。
 # CONFIG_BT_ENABLED is not set
 
 # appdata 分区按 app_id 建目录（/appdata/<app_id>/），而 app_id 来自 IDF 的
 # esp_app_desc_t.project_name —— 最长 32 字符，**远超 FAT 的 8.3 短名限制**。
-# 不开长文件名时 f_mkdir("SDGOODS_EBADGE") 会返回 FR_INVALID_NAME ⇒ VFS 报 EINVAL ⇒
+# 不开长文件名时 f_mkdir("SUGARAT_EBADGE") 会返回 FR_INVALID_NAME ⇒ VFS 报 EINVAL ⇒
 # 目录建不出来，app 的持久化数据静默落空（2026-09-19 真机抓到，见 SKILL 红线 ⑧）。
 # LFN_HEAP：长名缓冲区按需从堆取（单次约 (MAX_LFN+1)*2 字节，用完即还），
 # 不占栈也不常驻。MAX_LFN 取 64 足够（app_id ≤ 32 + 文件名）。
