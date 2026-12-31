@@ -28,6 +28,8 @@ class KitTests(unittest.TestCase):
         result = kit.initialize(kit.ROOT, project, "my_badge", ["sugarat-imu"])
         self.assertEqual(result["components"], ["sugarat-imu"])
         self.assertIn("project(my_badge)", (project / "CMakeLists.txt").read_text())
+        launcher = (project / "components/sugarat_launcher/CMakeLists.txt").read_text(encoding="utf-8")
+        self.assertIn('COMMAND "${PYTHON}"', launcher)
         for name in ("sugarat_board", "lvgl", "sugarat_imu"):
             self.assertTrue((project / "components" / name / "CMakeLists.txt").is_file())
         self.assertIn("Hello my_badge!", (project / "main/apps/ui_helloapp.c").read_text())
@@ -40,7 +42,7 @@ class KitTests(unittest.TestCase):
         self.assertIn("sg_sprite_n(", pixel)
         self.assertEqual(kit.install(kit.ROOT, project, ["sugarat-pixel"])["writtenFiles"], [])
         defaults = (project / "sdkconfig.defaults").read_bytes()
-        self.assertEqual(defaults, (kit.ROOT / "boards/template-sdkconfig.defaults").read_bytes())
+        self.assertEqual(kit.digest(defaults), kit.resource_digest(kit.ROOT / "boards/template-sdkconfig.defaults"))
         self.assertIn(b"CONFIG_BOOTLOADER_CACHE_32BIT_ADDR_QUAD_FLASH=y", defaults.splitlines())
         for tool in ("check_build.py", "check_exit.py", "exit_test.c.in"):
             self.assertTrue((project / "tools" / tool).is_file())

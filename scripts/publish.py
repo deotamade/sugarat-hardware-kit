@@ -120,8 +120,9 @@ def http_request(method: str, url: str, data: bytes | None = None, headers: dict
         with opener.open(request, timeout=timeout) as response:
             return response.status, response.headers, response.read()
     except urlerror.HTTPError as failure:
-        body = failure.read() if failure.fp is not None else b""
-        return failure.code, failure.headers, body
+        with failure:
+            body = failure.read() if failure.fp is not None else b""
+            return failure.code, failure.headers, body
     except urlerror.URLError as failure:
         raise PublishError("network", f"{urlparse.urlsplit(url).netloc}: {failure.reason}") from failure
     except TimeoutError as failure:
@@ -176,8 +177,9 @@ def save_token(origin: str, token: str) -> Path:
         pass
     handle, temporary = tempfile.mkstemp(prefix=".token-", dir=directory)
     try:
-        os.fchmod(handle, 0o600)
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            if os.name == "posix":
+                os.fchmod(stream.fileno(), 0o600)
             json.dump({"version": 1, "origin": origin, "token": token}, stream)
         os.replace(temporary, token_path())
     finally:
@@ -662,12 +664,17 @@ def _items(value: object) -> list:
     return value if isinstance(value, list) else []
 
 
-def list_inventory(api: BotApi) -> tuple[list, list, list, dict]:
-    """Load hardware id, categories, owns products and firmware pages."""
+def sugarat_hardware(api: BotApi) -> dict:
     hardwares = _items(api.call("GET", "/api/product-hardwares/all"))
     hardware = next((row for row in hardwares if isinstance(row, dict) and row.get("name") == HARDWARE_NAME), None)
     if hardware is None or not _positive_int(hardware.get("id")):
         raise PublishError("hardware_unavailable", f"账号平台未配置 {HARDWARE_NAME} 硬件")
+    return hardware
+
+
+def list_inventory(api: BotApi) -> tuple[list, list, list, dict]:
+    """Load hardware id, categories, owns products and firmware pages."""
+    hardware = sugarat_hardware(api)
     categories = _items(api.call("GET", "/api/product-categories/all"))
     products_page = api.call("GET", f"/api/firmware/products?scope=mine&hardware_id={hardware['id']}&page=1&page_size=100")
     products = _items(products_page.get("items") if isinstance(products_page, dict) else None)
@@ -772,15 +779,28 @@ def _product_payload(spec: dict, existing: dict | None, category_id: int, custom
     return payload
 
 
-def _firmware_payload(spec: dict, product_id: int, image: dict, filename: str, s3_key: str, s3_source: str) -> dict:
+def upload_firmware(api: BotApi, product_id: int, filename: str, data: bytes, image: dict,
+                    changelog: str, *, is_public: bool, creator_links=None) -> dict:
+    """Upload a validated Sugarat application without changing product metadata."""
+    grant = api.call("POST", "/api/firmware/presigned-put",
+                     {"product_id": product_id, "filename": filename, "file_type": "application/octet-stream",
+                      "file_size": image["sizeBytes"]})
+    if not isinstance(grant, dict) or not grant.get("url") or not grant.get("file_key") or not grant.get("s3_source"):
+        raise PublishError("invalid_response", "固件预签名响应无效")
+    api.put_bytes(grant["url"], data, "application/octet-stream")
     extra_info = {"sha256": image["sha256"], "app_project": image["project"]}
-    if spec["creatorLinks"]:
-        extra_info["creator_links"] = spec["creatorLinks"]
-    return {"product_id": product_id, "version": image["version"], "version_code": image["versionCode"],
-            "firmware_type": "ota", "flash_address": "0x10000", "file_name": filename,
-            "file_size": image["sizeBytes"], "file_md5": image["md5"], "s3_key": s3_key, "s3_source": s3_source,
-            "changelog": spec["changelog"], "is_forced": False, "min_support_version": None,
-            "is_public": spec["isPublic"], "extra_info": extra_info}
+    if creator_links:
+        extra_info["creator_links"] = creator_links
+    firmware = api.call("POST", "/api/firmware/create", {
+        "product_id": product_id, "version": image["version"], "version_code": image["versionCode"],
+        "firmware_type": "ota", "flash_address": "0x10000", "file_name": filename,
+        "file_size": image["sizeBytes"], "file_md5": image["md5"], "s3_key": grant["file_key"],
+        "s3_source": grant["s3_source"], "changelog": changelog, "is_forced": False,
+        "min_support_version": None, "is_public": is_public, "extra_info": extra_info,
+    }, timeout=60)
+    if not isinstance(firmware, dict) or not _positive_int(firmware.get("id")):
+        raise PublishError("invalid_response", "固件创建响应缺少 ID，请先核对已上传版本")
+    return firmware
 
 
 def plan_summary(spec: dict, plan: dict) -> dict:
@@ -840,16 +860,8 @@ def submit(origin: str, spec_path: Path, yes: bool, dry_run: bool, opener=open_b
     product_id = product["id"]
     product_key = product.get("product_key")
     filename = Path(spec["firmwarePath"]).name
-    grant = api.call("POST", "/api/firmware/presigned-put",
-                     {"product_id": product_id, "filename": filename, "file_type": "application/octet-stream",
-                      "file_size": spec["image"]["sizeBytes"]})
-    if not isinstance(grant, dict) or not grant.get("url") or not grant.get("file_key") or not grant.get("s3_source"):
-        raise PublishError("invalid_response", "固件预签名响应无效")
-    api.put_bytes(grant["url"], spec["firmware"], "application/octet-stream")
-    firmware = api.call("POST", "/api/firmware/create",
-                        _firmware_payload(spec, product_id, spec["image"], filename, grant["file_key"], grant["s3_source"]),
-                        timeout=60)
-    firmware_info = firmware if isinstance(firmware, dict) else {}
+    firmware_info = upload_firmware(api, product_id, filename, spec["firmware"], spec["image"],
+                                    spec["changelog"], is_public=spec["isPublic"], creator_links=spec["creatorLinks"])
     return {"status": "submitted", "action": plan["action"], "productId": product_id, "productKey": product_key,
             "title": spec["title"], "version": spec["image"]["version"], "firmwareId": firmware_info.get("id"),
             "isPublic": spec["isPublic"], "reviewStatus": firmware_info.get("review_status", "pending" if spec["isPublic"] else "none"),

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Regenerate the release inventory after intentionally updating distributed resources."""
 
-import hashlib
 from pathlib import Path
+
+from kit import resource_digest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,8 +26,8 @@ def main():
             if path.is_file() and "__pycache__" not in path.parts:
                 files.append(path)
     entries = []
-    for path in sorted(files):
-        checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+    for path in sorted(files, key=lambda item: item.as_posix()):
+        checksum = resource_digest(path)
         entries.append(f"{checksum}  {path.relative_to(ROOT).as_posix()}\n")
     (ROOT / "checksums.sha256").write_text("".join(entries), encoding="utf-8")
     print(f"Recorded {len(entries)} release files")

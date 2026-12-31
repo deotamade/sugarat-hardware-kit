@@ -30,6 +30,19 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def resource_digest(path):
+    """Hash text in Git's LF form across checkouts with different core.autocrlf settings."""
+    data = path.read_bytes()
+    if b"\r\n" in data and b"\0" not in data:
+        try:
+            data.decode("utf-8")
+        except UnicodeDecodeError:
+            pass
+        else:
+            data = data.replace(b"\r\n", b"\n")
+    return digest(data)
+
+
 def child(root, name):
     """Reject noncanonical paths and symlink traversal before accessing a resource."""
     parts = PurePosixPath(name).parts
@@ -81,7 +94,7 @@ def verify_files(root, names=(), directories=(), full=False):
         if not full and name not in names and not name.startswith(prefixes):
             continue
         path = child(root, name)
-        if not path.is_file() or digest(path.read_bytes()) != checksum:
+        if not path.is_file() or resource_digest(path) != checksum:
             raise ValueError(f"Resource missing or SHA-256 mismatch: {name}")
         tracked.add(name)
     for name in names:
@@ -259,6 +272,9 @@ def initialize(root, directory, name, ids, fetch=False):
         if b"SUGARAT_TEMPLATE" not in files[filename]:
             raise ValueError(f"Template project-name anchor missing: {filename}")
         files[filename] = files[filename].replace(b"SUGARAT_TEMPLATE", name.encode("ascii"))
+    # Windows IDF environments often provide only python.exe, even in an activated shell.
+    launcher = "components/sugarat_launcher/CMakeLists.txt"
+    files[launcher] = files[launcher].replace(b"COMMAND python3 ", b'COMMAND "${PYTHON}" ')
     if "sugarat-pixel" in selected:
         extra.pop("main/apps/sugarat_pixel.h")
     if set(files).intersection(extra):
@@ -337,7 +353,7 @@ def prompt(repository, ref, task):
     repo = repository.rstrip("/").removesuffix(".git")
     link = f"{repo}/blob/{quote(ref, safe='')}/AGENTS.md"
     request = " ".join(task.split())
-    return f"请先阅读 {link}，未指定来源的新玩法先找社区相似作品，已有项目直接检查，只获取所需源码或模板和依赖，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：{request}；先检查项目和环境，保留已有代码，每次开发主动优化无效耗电并验证功能和唤醒，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。"
+    return f"请先阅读 {link}，任务中心需求按任务流程执行，未指定来源的新玩法先找社区相似作品，已有项目直接检查，只获取所需源码或模板和依赖，按其中的 Skill 为我的 Sugarat ESP32-S3 圆形徽章开发：{request}；先检查项目和环境，保留已有代码，每次开发主动优化无效耗电并验证功能和唤醒，设备重启或覆盖固件前取得我的授权，并分别报告编译、烧录和真机验证结果。"
 
 
 def main():
